@@ -159,6 +159,7 @@ tasks.named('processResources', ProcessResources).configure {
             mod_license            : mod_license,
             mod_version            : mod_version,
             mod_authors            : mod_authors,
+            mod_repository         : "https://github.com/${mod_authors}/LesRaisinsArmor-1.21.1-Unofficial-Port",
             mod_description        : mod_description,
             geckolib_version       : geckolib_version,
     ]

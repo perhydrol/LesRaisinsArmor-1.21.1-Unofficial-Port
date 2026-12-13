@@ -1,11 +1,13 @@
 modLoader="javafml" #mandatory
 loaderVersion="${loader_version_range}" #mandatory This is typically bumped every Minecraft version by NeoForge.
 license="${mod_license}"
+issueTrackerURL="${mod_repository}/issues"
 [[mods]] #mandatory
 modId="${mod_id}" #mandatory
 version="${mod_version}" #mandatory
 displayName="${mod_name}" #mandatory
-authors="${mod_authors}" #optional
+authors="${mod_authors} (https://github.com/${mod_authors})"
+displayURL="${mod_repository}"
 description='''${mod_description}'''
 [[mixins]]
 config="lrarmor.mixins.json"
