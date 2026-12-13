@@ -10,6 +10,7 @@
     "ServerPlayerExhaustionMixin"
   ],
   "client": [
+    "client.ClientConfigurationResourcesMixin",
     "client.LivingEntityRendererMixin"
   ],
   "injectors": {
