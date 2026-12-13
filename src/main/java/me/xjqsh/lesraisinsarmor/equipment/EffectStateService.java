@@ -100,7 +100,17 @@ public final class EffectStateService {
     }
 
     public static Optional<EffectStates> read(LivingEntity entity, EffectSource source) {
-        ItemStack stack = ownerStack(entity, source);
+        return read(entity, source, null);
+    }
+
+    /**
+     * Read-only state lookup with an optional already-resolved snapshot. The client loadout view
+     * passes its cached snapshot so suit ownership checks do not parse equipment again on every
+     * HUD tick. Server writes never use a caller-provided snapshot.
+     */
+    public static Optional<EffectStates> read(LivingEntity entity, EffectSource source,
+            @Nullable EquipmentSnapshot snapshot) {
+        ItemStack stack = ownerStack(entity, source, snapshot);
         if (stack == null) {
             return Optional.empty();
         }
@@ -203,7 +213,8 @@ public final class EffectStateService {
     }
 
     @Nullable
-    private static ItemStack ownerStack(LivingEntity entity, EffectSource source) {
+    private static ItemStack ownerStack(LivingEntity entity, EffectSource source,
+            @Nullable EquipmentSnapshot snapshot) {
         ItemStack armorStack = entity.getItemBySlot(source.armorSlot().getSlot());
         if (armorStack.isEmpty()) {
             return null;
@@ -213,8 +224,8 @@ public final class EffectStateService {
                     .equals(BuiltInRegistries.ITEM.getKey(armorStack.getItem())) ? armorStack : null;
             case EffectSource.Suit suit -> {
                 ArmorDefinition definition = ArmorDataMaps.armor(armorStack);
-                EquipmentSnapshot.SuitStatus status = EquipmentService.snapshot(entity).suit(suit.suit())
-                        .orElse(null);
+                EquipmentSnapshot current = snapshot != null ? snapshot : EquipmentService.snapshot(entity);
+                EquipmentSnapshot.SuitStatus status = current.suit(suit.suit()).orElse(null);
                 yield definition != null && status != null && status.contributes()
                         && status.carrierSlot() == suit.armorSlot()
                         && status.definition().accepts(status.suitId(), suit.armorSlot(), definition.suitId())
