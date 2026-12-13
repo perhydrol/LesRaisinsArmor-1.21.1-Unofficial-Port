@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Reads the four humanoid armor slots into pure input records. This is the only equipment-reading
@@ -23,10 +24,14 @@ public final class LivingEquipmentReader {
     }
 
     public static List<RawArmor> read(LivingEntity entity) {
+        return readSlots(entity::getItemBySlot);
+    }
+
+    public static List<RawArmor> readSlots(Function<EquipmentSlot, ItemStack> equipment) {
         List<RawArmor> result = new ArrayList<>(4);
         for (ArmorItem.Type type : ArmorSlots.HUMANOID) {
             EquipmentSlot slot = type.getSlot();
-            ItemStack stack = entity.getItemBySlot(slot);
+            ItemStack stack = equipment.apply(slot);
             if (stack.isEmpty()) {
                 continue;
             }
