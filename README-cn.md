@@ -28,6 +28,16 @@
 
 **第一人称外观**随胸甲变化。模组将对应套装的护臂纹理投影到原版袖子上，普通手臂和细手臂都保持原版粗细。第三人称仍显示立体护甲。
 
+### 装备移动音效
+
+移植版新增了随脚步响起的**尼龙摩擦声**。背包的窸窣声里偶尔夹着轻微的金属碰撞。24 段混音会打乱顺序轮换播放，减少长时间行走时的重复感。狙击者和愚者散件的声音更轻，穿齐愚者礼服或作战混搭套装后，装备声完全静音。
+
+感谢以下三位创作者在 Freesound 以 CC0 分享录音。我们分别从这三段素材中选取了尼龙摩擦声、背包翻动声和金属轻响。
+
+- **IENBA** · [Nylon Jacket or Raincoat](https://freesound.org/people/IENBA/sounds/658410/)
+- **breadparticles** · [backpack rustling sounds](https://freesound.org/people/breadparticles/sounds/657832/)
+- **serøutōnin--deprivəd** · [A pistol being moved around and handled w/ foley](https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725400/)
+
 ### 使用矿物扫描
 
 1. 穿齐 **IRS 执勤队**四件装备，确保头盔剩余耐久高于 2 点。
@@ -40,15 +50,7 @@
 
 扫描面板默认在**经验条上方居中**，显示快捷键、扫描状态、剩余冷却和高亮时间。耐久不足、服务端禁用扫描或结果位于未加载区块时，面板也会说明原因。
 
-如果面板与其他模组的界面重叠，可在 `config/lrarmor-client.toml` 的 `[abilityHud]` 下调整锚点（`anchor`）、偏移（`offsetX`、`offsetY`）和缩放（`scale`）。设置 `onlyWhenActive = true` 可在就绪且没有扫描结果时隐藏面板。输入 `/lrarmorhud reset` 可恢复面板的全部默认设置。
-
-### 关闭矿物扫描
-
-矿物扫描默认开启。首次启动游戏或服务器后，即可按以下步骤关闭。
-
-1. 单人游戏请退出游戏，打开当前游戏实例目录下的 `config/lrarmor-common.toml`。多人游戏请由管理员停止服务器，打开服务器目录下的同名配置文件。
-2. 在 `[general]` 下，将 `enableActiveScan = true` 改为 `enableActiveScan = false`。
-3. 保存文件并重新启动游戏或服务器。将该值改回 `true` 即可恢复扫描。
+想调低装备声、调整扫描面板，或在服务器上关闭矿物扫描？请查看 [Wiki 配置指南](wiki/Configuration.md)。
 
 ## 套装速查
 

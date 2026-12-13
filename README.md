@@ -28,6 +28,16 @@ If your loadout qualifies for multiple tiers of the same bonus, only the highest
 
 **In first person**, your sleeves show the arm texture from your chestplate's set. The texture fits both standard and slim Minecraft arms without adding bulk. In third person, you still see the full 3D armor.
 
+### Gear movement sounds
+
+This port adds a soft **nylon rustle** to each step, layered with backpack movement and an occasional metallic click. The game shuffles 24 mixes to keep long walks from sounding repetitive. Sniper and Joker pieces are quieter. Both the full Joker dress set and the complete mixed Joker set mute gear sounds entirely.
+
+Thank you to the three Freesound creators who shared these recordings under CC0. We sampled the fabric swish, backpack rustle, and metallic clicks from the following tracks, respectively.
+
+- **IENBA** · [Nylon Jacket or Raincoat](https://freesound.org/people/IENBA/sounds/658410/)
+- **breadparticles** · [backpack rustling sounds](https://freesound.org/people/breadparticles/sounds/657832/)
+- **serøutōnin--deprivəd** · [A pistol being moved around and handled w/ foley](https://freesound.org/people/ser%C3%B8ut%C5%8Dnin--depriv%C9%99d/sounds/725400/)
+
 ### How to scan for ores
 
 1. Equip all four pieces of the **IRS Service Suit**. Make sure your helmet has more than 2 durability points left.
@@ -40,15 +50,7 @@ Each completed scan uses **2 points of helmet durability** and starts a **30-sec
 
 The scan HUD is **centered above the experience bar** by default. It shows the key binding, scan status, and time left on the cooldown and ore highlights. It also tells you when your helmet lacks durability, the server has disabled scanning, or the results are in unloaded chunks.
 
-If the HUD overlaps another mod's interface, open `config/lrarmor-client.toml` and adjust `anchor`, `offsetX`, `offsetY`, or `scale` under `[abilityHud]`. Set `onlyWhenActive = true` to hide the HUD when the scan is ready and there are no results to show. Use `/lrarmorhud reset` to restore all HUD defaults.
-
-### Disabling ore scans
-
-Ore scanning is enabled by default. Start the game or server once to generate the configuration file.
-
-1. For single-player, close Minecraft and open `config/lrarmor-common.toml` in your game instance folder. For multiplayer, the administrator should stop the server and open the same file in the server's `config` folder.
-2. Under `[general]`, change `enableActiveScan = true` to `enableActiveScan = false`.
-3. Save the file and restart the game or server. To restore scanning, change the value back to `true`.
+To turn down gear sounds, reposition the scan HUD, or disable scanning on a server, see the [configuration wiki](wiki/Configuration.md).
 
 ## Armor sets at a glance
 
