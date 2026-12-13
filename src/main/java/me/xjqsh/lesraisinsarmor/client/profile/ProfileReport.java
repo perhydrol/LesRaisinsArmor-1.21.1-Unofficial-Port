@@ -28,7 +28,7 @@ public record ProfileReport(int formatVersion, String createdAt, String mode, St
         long[] frameTimeNanos, long[] frameIntervalNanos, long[] frameRenderNanos,
         int[] visibilityNormalCalls, int[] visibilityEpicFightCalls, int[] armorDrawCalls,
         int[] efPrepareCalls, int[] animationCalls, int[] animationSkippedCalls) {
-    public static final int FORMAT_VERSION = 2;
+    public static final int FORMAT_VERSION = 3;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping()
             .serializeNulls().create();
 
@@ -90,6 +90,16 @@ public record ProfileReport(int formatVersion, String createdAt, String mode, St
         counters.addProperty("scan_shadow_skips", this.counters.scanShadowSkips());
         counters.addProperty("scan_surface_submissions", this.counters.scanSurfaceSubmissions());
         counters.addProperty("scan_outline_submissions", this.counters.scanOutlineSubmissions());
+        counters.addProperty("equipment_view_rebuilds", this.counters.equipmentViewRebuilds());
+        counters.addProperty("equipment_view_cache_hits", this.counters.equipmentViewCacheHits());
+        counters.addProperty("hud_layout_builds", this.counters.hudLayoutBuilds());
+        counters.addProperty("hud_text_updates", this.counters.hudTextUpdates());
+        counters.addProperty("hud_draws", this.counters.hudDraws());
+        counters.addProperty("tooltip_static_builds", this.counters.tooltipStaticBuilds());
+        counters.addProperty("viewer_catalog_builds", this.counters.viewerCatalogBuilds());
+        counters.addProperty("viewer_catalog_records", this.counters.viewerCatalogRecords());
+        counters.addProperty("viewer_plugin_pairs", this.counters.viewerPluginPairs());
+        counters.addProperty("viewer_duplicate_ids", this.counters.viewerDuplicateIds());
         counters.addProperty("first_seen_dropped", this.firstSeenDropped);
         root.add("counters", counters);
 

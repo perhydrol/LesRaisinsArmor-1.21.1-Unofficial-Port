@@ -1,8 +1,11 @@
 package me.xjqsh.lesraisinsarmor.handler;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
+import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
+import me.xjqsh.lesraisinsarmor.network.ScanFeedbackPayload;
 import me.xjqsh.lesraisinsarmor.scan.ScanService;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -25,31 +28,50 @@ public final class ScanEventHandler {
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        ScanService.cancel(event.getEntity().getUUID());
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ScanService.cancel(player.getUUID());
+        }
     }
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        ScanService.cancel(event.getEntity().getUUID());
+        // Scan jobs only exist for server players. Client-side and non-player deaths must never
+        // touch the server job maps in an integrated server JVM.
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ScanService.cancel(player, ScanFeedbackPayload.Reason.DEATH);
+        }
     }
 
     @SubscribeEvent
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ScanService.cancel(player.getUUID());
+            ScanService.cancel(player, ScanFeedbackPayload.Reason.DIMENSION);
         }
     }
 
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            ScanService.cancel(player.getUUID());
+        if (event.getEntity() instanceof ServerPlayer player
+                && ArmorSlots.EQUIPMENT.contains(event.getSlot())) {
+            ScanService.cancel(player, ScanFeedbackPayload.Reason.EQUIPMENT_CHANGED);
         }
     }
 
     @SubscribeEvent
     public static void onLeaveLevel(EntityLeaveLevelEvent event) {
-        ScanService.cancel(event.getEntity().getUUID());
+        // EntityLeaveLevelEvent also fires on the logical client for remote entities. The scan
+        // jobs are server-thread state, so only real server players may trigger offline cleanup.
+        if (event.getEntity() instanceof ServerPlayer player
+                && event.getLevel() instanceof net.minecraft.server.level.ServerLevel) {
+            ScanService.cancel(player.getUUID());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDatapackSync(OnDatapackSyncEvent event) {
+        if (event.getPlayer() == null) {
+            ScanService.cancelAllForReload(event.getPlayerList().getServer());
+        }
     }
 
     @SubscribeEvent

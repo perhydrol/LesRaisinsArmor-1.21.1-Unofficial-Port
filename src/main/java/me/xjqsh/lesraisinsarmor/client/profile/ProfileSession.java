@@ -52,6 +52,12 @@ public final class ProfileSession {
         ORE_COLOR_CLUSTER(-1),
         SCAN_GEOMETRY_BUILD(-1),
         SCAN_RENDER_SUBMIT(-1),
+        EQUIPMENT_VIEW_REBUILD(-1),
+        HUD_LAYOUT(-1),
+        HUD_DRAW(-1),
+        HUD_TEXT_UPDATE(-1),
+        TOOLTIP_STATIC(-1),
+        VIEWER_CATALOG_BUILD(-1),
         PROFILE_SELF(-1);
 
         private final int frameColumn;
@@ -119,6 +125,16 @@ public final class ProfileSession {
     private long scanShadowSkips;
     private long scanSurfaceSubmissions;
     private long scanOutlineSubmissions;
+    private long equipmentViewRebuilds;
+    private long equipmentViewCacheHits;
+    private long hudLayoutBuilds;
+    private long hudTextUpdates;
+    private long hudDraws;
+    private long tooltipStaticBuilds;
+    private long viewerCatalogBuilds;
+    private long viewerCatalogRecords;
+    private long viewerPluginPairs;
+    private long viewerDuplicateIds;
 
     ProfileSession(Mode mode, long warmupNanos, long durationNanos, int maxFrames, int maxSamples,
             int maxFirstSeen) {
@@ -341,6 +357,51 @@ public final class ProfileSession {
         }
     }
 
+    void recordEquipmentView(boolean rebuilt) {
+        if (this.phase != Phase.RECORDING) {
+            return;
+        }
+        if (rebuilt) {
+            this.equipmentViewRebuilds++;
+        } else {
+            this.equipmentViewCacheHits++;
+        }
+    }
+
+    void recordHudLayout() {
+        if (this.phase == Phase.RECORDING) {
+            this.hudLayoutBuilds++;
+        }
+    }
+
+    void recordHudText() {
+        if (this.phase == Phase.RECORDING) {
+            this.hudTextUpdates++;
+        }
+    }
+
+    void recordHudDraw() {
+        if (this.phase == Phase.RECORDING) {
+            this.hudDraws++;
+        }
+    }
+
+    void recordTooltipStatic() {
+        if (this.phase == Phase.RECORDING) {
+            this.tooltipStaticBuilds++;
+        }
+    }
+
+    void recordViewerCatalog(int records, int pluginPairs, int duplicates) {
+        if (this.phase != Phase.RECORDING) {
+            return;
+        }
+        this.viewerCatalogBuilds++;
+        this.viewerCatalogRecords += Math.max(0, records);
+        this.viewerPluginPairs += Math.max(0, pluginPairs);
+        this.viewerDuplicateIds += Math.max(0, duplicates);
+    }
+
     /**
      * Records the profiler's own frame-boundary bookkeeping cost. One sample is added per frame
      * callback; this does not include the off-state branch in rendering code.
@@ -428,6 +489,16 @@ public final class ProfileSession {
                 this.metrics[Probe.SCAN_GEOMETRY_BUILD.ordinal()].stats(1_000.0));
         metricStats.put("scan_render_submit_us",
                 this.metrics[Probe.SCAN_RENDER_SUBMIT.ordinal()].stats(1_000.0));
+        metricStats.put("equipment_view_rebuild_us",
+                this.metrics[Probe.EQUIPMENT_VIEW_REBUILD.ordinal()].stats(1_000.0));
+        metricStats.put("hud_layout_us", this.metrics[Probe.HUD_LAYOUT.ordinal()].stats(1_000.0));
+        metricStats.put("hud_draw_us", this.metrics[Probe.HUD_DRAW.ordinal()].stats(1_000.0));
+        metricStats.put("hud_text_update_us",
+                this.metrics[Probe.HUD_TEXT_UPDATE.ordinal()].stats(1_000.0));
+        metricStats.put("tooltip_static_us",
+                this.metrics[Probe.TOOLTIP_STATIC.ordinal()].stats(1_000.0));
+        metricStats.put("viewer_catalog_build_us",
+                this.metrics[Probe.VIEWER_CATALOG_BUILD.ordinal()].stats(1_000.0));
         metricStats.put("profile_self_us",
                 this.metrics[Probe.PROFILE_SELF.ordinal()].stats(1_000.0));
 
@@ -442,7 +513,10 @@ public final class ProfileSession {
                 this.oreColorSamples, this.scanResultsReceived, this.scanBlocksReceived,
                 this.scanResultBytes, this.scanGeometryBlocks, this.scanGeometryVertices,
                 this.scanMainSubmissions, this.scanShadowSkips, this.scanSurfaceSubmissions,
-                this.scanOutlineSubmissions);
+                this.scanOutlineSubmissions, this.equipmentViewRebuilds,
+                this.equipmentViewCacheHits, this.hudLayoutBuilds, this.hudTextUpdates,
+                this.hudDraws, this.tooltipStaticBuilds, this.viewerCatalogBuilds,
+                this.viewerCatalogRecords, this.viewerPluginPairs, this.viewerDuplicateIds);
 
         return new ProfileReport(ProfileReport.FORMAT_VERSION, createdAt, this.mode.id(),
                 termination, (int) (this.durationNanos / 1_000_000_000L),
@@ -473,7 +547,10 @@ public final class ProfileSession {
             long oreColorRebuilt, long oreColorSamples, long scanResultsReceived,
             long scanBlocksReceived, long scanResultBytes, long scanGeometryBlocks,
             long scanGeometryVertices, long scanMainSubmissions, long scanShadowSkips,
-            long scanSurfaceSubmissions, long scanOutlineSubmissions) {
+            long scanSurfaceSubmissions, long scanOutlineSubmissions, long equipmentViewRebuilds,
+            long equipmentViewCacheHits, long hudLayoutBuilds, long hudTextUpdates, long hudDraws,
+            long tooltipStaticBuilds, long viewerCatalogBuilds, long viewerCatalogRecords,
+            long viewerPluginPairs, long viewerDuplicateIds) {
     }
 
     private static final class Metric {

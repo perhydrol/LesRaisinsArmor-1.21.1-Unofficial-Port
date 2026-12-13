@@ -225,6 +225,48 @@ public final class RenderProfiler {
         }
     }
 
+    public static void recordEquipmentView(boolean rebuilt) {
+        ProfileSession current = session;
+        if (current != null) {
+            current.recordEquipmentView(rebuilt);
+        }
+    }
+
+    public static void recordHudLayout() {
+        ProfileSession current = session;
+        if (current != null) {
+            current.recordHudLayout();
+        }
+    }
+
+    public static void recordHudText() {
+        ProfileSession current = session;
+        if (current != null) {
+            current.recordHudText();
+        }
+    }
+
+    public static void recordHudDraw() {
+        ProfileSession current = session;
+        if (current != null) {
+            current.recordHudDraw();
+        }
+    }
+
+    public static void recordTooltipStatic() {
+        ProfileSession current = session;
+        if (current != null) {
+            current.recordTooltipStatic();
+        }
+    }
+
+    public static void recordViewerCatalog(int records, int pluginPairs, int duplicates) {
+        ProfileSession current = session;
+        if (current != null) {
+            current.recordViewerCatalog(records, pluginPairs, duplicates);
+        }
+    }
+
     public static void markFirstSeen(Object itemKey, String itemName) {
         ProfileSession current = session;
         if (current != null) {

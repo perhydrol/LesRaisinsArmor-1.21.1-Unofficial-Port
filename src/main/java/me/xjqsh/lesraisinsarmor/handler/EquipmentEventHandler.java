@@ -52,6 +52,7 @@ public final class EquipmentEventHandler {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             EquipmentService.refresh(player);
+            me.xjqsh.lesraisinsarmor.network.ModNetwork.sendAbilityConfig(player);
         }
     }
 
@@ -115,6 +116,7 @@ public final class EquipmentEventHandler {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
             EquipmentService.reloadAll(server);
+            me.xjqsh.lesraisinsarmor.network.ModNetwork.broadcastAbilityConfig(server);
         }
     }
 

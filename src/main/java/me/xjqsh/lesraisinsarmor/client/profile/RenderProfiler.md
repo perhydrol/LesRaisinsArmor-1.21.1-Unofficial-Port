@@ -24,6 +24,8 @@
 - `ef_prepare` 只是本模组 `PREPARE_MODEL_TO_RENDER` 回调自身耗时，不代表整个 Epic Fight 渲染。
 - `first_seen` 只是首次观察时间，不能证明模型缓存命中或未命中。
 - `scan_main_submissions`、`scan_shadow_skips`、`scan_surface_submissions`、`scan_outline_submissions` 按扫描 pass 计数；阴影跳过不会同时增加主画面或耗时统计。
+- `equipment_view_rebuild_us` 只覆盖缓存重建；命中只计数不读时钟。`hud_layout_us` 只在布局键变化时采样，`hud_draw_us` 覆盖单层 HUD 绘制，`tooltip_static_us` 覆盖静态定义行，`viewer_catalog_build_us` 覆盖 JEI/EMI 目录构建。
+- HUD 计数支持验收：无能力时 `hud_draws` 不增长；稳定布局时 `hud_layout_builds` 只增长一次；冷却整数秒变化才增加 `hud_text_updates`。
 - 无样本指标输出 `null` 并标记 `available=false`。
 
 使用说明见 [doc/cookbook/performance-profiling.md](../../../../../../../../doc/cookbook/performance-profiling.md)，设计依据见 [doc/rendering-plan.md](../../../../../../../../doc/rendering-plan.md)。

@@ -58,7 +58,6 @@ public final class AbilityCache {
         int exposureTicks = 0;
         boolean exposeOnAttack = false;
         boolean exposeOnHurt = false;
-        ResolvedEffect.Scan scan = null;
         double exhaustionGeneral = 1.0D;
         double exhaustionSprint = 1.0D;
 
@@ -83,19 +82,17 @@ public final class AbilityCache {
                 exposureTicks = Math.max(exposureTicks, exposure.ticks());
                 exposeOnAttack |= exposure.onAttack();
                 exposeOnHurt |= exposure.onHurt();
-            } else if (effect instanceof ResolvedEffect.Scan value) {
-                if (scan == null || value.radius() > scan.radius()) {
-                    scan = value;
-                }
             } else if (effect instanceof ResolvedEffect.Exhaustion value) {
                 exhaustionGeneral *= value.generalMultiplier();
                 exhaustionSprint *= value.sprintMultiplier();
             }
         }
 
+        ScanAbility scan = ScanAbility.first(contributions);
         return new WearerAbilities(stepSilence, stepSilenceSuit,
                 visibility, visibilityNonSuit, stillTicks, stillVisibility, stillVisibilityNonSuit,
-                exposureTicks, exposeOnAttack, exposeOnHurt, scan,
+                exposureTicks, exposeOnAttack, exposeOnHurt,
+                scan == null ? null : scan.effect(),
                 exhaustionGeneral, exhaustionSprint);
     }
 

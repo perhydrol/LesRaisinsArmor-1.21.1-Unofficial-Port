@@ -41,6 +41,27 @@ class ScanClientStateResultTest {
         assertTrue(result.expired(1101L));
     }
 
+    @Test
+    void remainingSecondsCoverBoundaryTicksAndHideAtEndTick() {
+        ScanClientState.Result result = result(1000L, 1100L);
+        assertEquals(5, result.remainingSeconds(1000L));
+        assertEquals(1, result.remainingSeconds(1099L));
+        assertEquals(0, result.remainingSeconds(1100L));
+        assertEquals(0, result.remainingSeconds(1105L));
+        assertTrue(result.visibleAt(1099L));
+        assertFalse(result.visibleAt(1100L));
+    }
+
+    @Test
+    void serverEmptyIsDistinctFromClientSideFilteredResults() {
+        ScanClientState.Result empty = new ScanClientState.Result(1, OVERWORLD, BlockPos.ZERO, 12,
+                100, 1000L, 1100L, List.of(), 0);
+        ScanClientState.Result filtered = new ScanClientState.Result(1, OVERWORLD, BlockPos.ZERO, 12,
+                100, 1000L, 1100L, List.of(), 3);
+        assertTrue(empty.serverEmpty());
+        assertFalse(filtered.serverEmpty());
+    }
+
     private static ScanClientState.Result result(long startTick, long endTick) {
         return new ScanClientState.Result(1, OVERWORLD, BlockPos.ZERO, 12, 100,
                 startTick, endTick, List.of(BlockPos.ZERO));

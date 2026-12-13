@@ -14,6 +14,7 @@ public final class ScanReloadListener extends SimplePreparableReloadListener<Voi
     @Override
     protected void apply(Void value, ResourceManager resourceManager, ProfilerFiller profiler) {
         ScanClientState.reload();
+        me.xjqsh.lesraisinsarmor.client.equipment.ClientEquipmentView.invalidate();
         OreColorService.onResourceReload();
     }
 }

@@ -5,9 +5,15 @@
 ## 键
 
 - `scan.renderMode`：`AUTO` / `FULL` / `OUTLINE_ONLY`，默认 `AUTO`。含义见 [ScanRenderMode](../client/scan/ScanRenderMode.md)。
+- `abilityHud.enabled`：是否绘制主动能力 HUD，默认开启；关闭不影响按键、费用与世界高亮。
+- `abilityHud.anchor`：快捷栏左/右或屏幕四角锚点。
+- `abilityHud.offsetX` / `offsetY`：锚点后的 GUI 缩放坐标偏移。
+- `abilityHud.scale`：0.5..2.0 的 HUD 缩放。
+- `abilityHud.onlyWhenActive`：仅等待、冷却、结果或反馈时显示。
 
 ## 生命周期
 
 - 只在物理客户端注册为 `ModConfig.Type.CLIENT`。
-- 读取发生在扫描渲染帧内；值变化不触发颜色提取或扫描结果重建。
+- 扫描渲染帧读取 `scan.renderMode`；HUD 每 tick 读取配置，布局键包含锚点、偏移、缩放和按键宽度。
+- `/lrarmorhud reset` 恢复 HUD 默认值。
 - 配置缺失或解析失败由 NeoForge 回退到默认值。

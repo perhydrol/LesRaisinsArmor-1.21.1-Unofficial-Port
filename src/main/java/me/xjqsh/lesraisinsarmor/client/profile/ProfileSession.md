@@ -21,4 +21,5 @@
 - 详细指标每 16 次调用采一次，采样位置逐块轮换，避免固定采样某个装备槽。
 - 扫描 pass 单独记录主画面提交、阴影跳过、表面提交和轮廓提交；一个 pass 只进入其中一组，不重复统计。
 - `ORE_COLOR_CLUSTER` 是唯一允许后台任务写入的测点：取色重建同一时刻最多一个任务，写入只是一次 `Metric.add`；其余测点仍在客户端线程。
+- 新增测点：`EQUIPMENT_VIEW_REBUILD`、`HUD_LAYOUT`、`HUD_DRAW`、`HUD_TEXT_UPDATE`、`TOOLTIP_STATIC`、`VIEWER_CATALOG_BUILD`。配装缓存命中、HUD 绘制/布局/文字更新、目录记录/重复 ID 同时计入计数器。
 - 报告结构见 [ProfileReport](ProfileReport.md)。
