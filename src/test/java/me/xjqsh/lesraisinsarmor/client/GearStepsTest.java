@@ -1,6 +1,7 @@
 package me.xjqsh.lesraisinsarmor.client;
 
 import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
+import me.xjqsh.lesraisinsarmor.config.ClientConfig;
 import me.xjqsh.lesraisinsarmor.datagen.SuitDataProvider;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentResolver;
 import me.xjqsh.lesraisinsarmor.equipment.GearVolume;
@@ -21,6 +22,17 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GearStepsTest {
+    @Test
+    void volumeControlPreservesReleasedLevelsAndSilence() {
+        float normal = volume("medical");
+        float quiet = volume("sniper");
+        assertEquals(0.128F, GearSteps.scaledVolume(normal, ClientConfig.DEFAULT_GEAR_VOLUME_PERCENT), 1e-6F);
+        assertEquals(0.044F, GearSteps.scaledVolume(quiet, ClientConfig.DEFAULT_GEAR_VOLUME_PERCENT), 1e-6F);
+        assertEquals(0F, GearSteps.scaledVolume(normal, 0));
+        assertEquals(0.16F, GearSteps.scaledVolume(normal, 100), 1e-6F);
+        assertEquals(0F, GearSteps.scaledVolume(volume("joker", "joker", "joker", "joker"), 100));
+    }
+
     @Test
     void shuffleUsesEveryClipAndAvoidsBoundaryRepeats() {
         GearSteps steps = new GearSteps();

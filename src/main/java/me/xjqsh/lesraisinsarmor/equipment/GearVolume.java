@@ -21,6 +21,6 @@ public final class GearVolume {
         boolean quiet = abilities.stepSilence() != null || abilities.visibilityNormal() < 1
                 || abilities.visibilityStillNormal() < 1
                 || snapshot.pieces().stream().anyMatch(piece -> QUIET.contains(piece.suitId()));
-        return quiet ? 0.044F : 0.128F;
+        return quiet ? 0.055F : 0.16F;
     }
 }

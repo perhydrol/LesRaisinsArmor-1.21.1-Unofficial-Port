@@ -5,6 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Client-only presentation options. Kept separate from gameplay common config. */
 public final class ClientConfig {
+    public static final int DEFAULT_GEAR_VOLUME_PERCENT = 80;
     public static final boolean DEFAULT_HUD_ENABLED = true;
     public static final HudAnchor DEFAULT_HUD_ANCHOR = HudAnchor.ABOVE_EXPERIENCE;
     public static final int DEFAULT_HUD_OFFSET_X = 0;
@@ -12,6 +13,7 @@ public final class ClientConfig {
     public static final double DEFAULT_HUD_SCALE = 1.0D;
     public static final boolean DEFAULT_HUD_ONLY_WHEN_ACTIVE = false;
 
+    public static ModConfigSpec.IntValue gearVolumePercent;
     public static ModConfigSpec.EnumValue<ScanRenderMode> scanRenderMode;
 
     public static ModConfigSpec.BooleanValue hudEnabled;
@@ -26,6 +28,13 @@ public final class ClientConfig {
 
     public static ModConfigSpec init() {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        builder.push("audio");
+        gearVolumePercent = builder.comment(
+                        "Armor movement volume in percent. 0 mutes gear, 100 restores the original volume.",
+                        "Does not change footsteps or override silent suits.")
+                .defineInRange("gearVolumePercent", DEFAULT_GEAR_VOLUME_PERCENT, 0, 100);
+        builder.pop();
+
         builder.push("scan");
         scanRenderMode = builder.comment(
                         "Ore scan presentation. AUTO: outline only while an Iris shader pack is active, "

@@ -1,6 +1,7 @@
 package me.xjqsh.lesraisinsarmor.client;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
+import me.xjqsh.lesraisinsarmor.config.ClientConfig;
 import me.xjqsh.lesraisinsarmor.effect.StepSilenceRules;
 import me.xjqsh.lesraisinsarmor.equipment.AbilityCache;
 import net.minecraft.resources.ResourceLocation;
@@ -39,7 +40,7 @@ public final class GearSteps {
                 || entity.isInWater() || entity.isPassenger() || StepSilenceRules.shouldSilence(entity)) {
             return;
         }
-        float volume = AbilityCache.entry(entity).gearVolume();
+        float volume = scaledVolume(AbilityCache.entry(entity).gearVolume(), ClientConfig.gearVolumePercent.get());
         if (volume <= 0) {
             return;
         }
@@ -52,6 +53,10 @@ public final class GearSteps {
         entity.level().playLocalSound(entity.getX(), entity.getY(), entity.getZ(), steps.next(),
                 entity.getSoundSource(), volume * steps.random.nextFloat(0.9F, 1.1F),
                 steps.random.nextFloat(0.95F, 1.05F), false);
+    }
+
+    static float scaledVolume(float base, int percent) {
+        return base * percent / 100F;
     }
 
     SoundEvent next() {
