@@ -31,8 +31,7 @@ public final class OreColorEvents {
         }
     }
 
-    @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT,
-            bus = EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT)
     public static final class Mod {
         private Mod() {
         }

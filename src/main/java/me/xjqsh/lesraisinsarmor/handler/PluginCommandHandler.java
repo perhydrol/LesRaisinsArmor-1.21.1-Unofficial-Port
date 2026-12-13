@@ -33,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 
 import java.util.List;
 
@@ -234,7 +235,7 @@ public final class PluginCommandHandler {
             InstalledPlugins persisted = InstalledPlugins.CODEC.parse(ops, encoded).getOrThrow();
 
             RegistryFriendlyByteBuf buffer = RegistryFriendlyByteBuf
-                    .decorator(context.getSource().getServer().registryAccess())
+                    .decorator(context.getSource().getServer().registryAccess(), ConnectionType.OTHER)
                     .apply(Unpooled.buffer());
             InstalledPlugins.STREAM_CODEC.encode(buffer, value);
             InstalledPlugins network = InstalledPlugins.STREAM_CODEC.decode(buffer);
@@ -294,7 +295,7 @@ public final class PluginCommandHandler {
                             EffectStates.EMPTY));
 
             RegistryFriendlyByteBuf armorBuffer = RegistryFriendlyByteBuf
-                    .decorator(context.getSource().getServer().registryAccess())
+                    .decorator(context.getSource().getServer().registryAccess(), ConnectionType.OTHER)
                     .apply(Unpooled.buffer());
             ItemStack.STREAM_CODEC.encode(armorBuffer, armorStack);
             ItemStack armorNetwork = ItemStack.STREAM_CODEC.decode(armorBuffer);

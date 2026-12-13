@@ -1,9 +1,10 @@
 package me.xjqsh.lesraisinsarmor.test;
 
+import io.netty.buffer.Unpooled;
 import me.xjqsh.lesraisinsarmor.component.EffectStates;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import io.netty.buffer.Unpooled;
+import net.neoforged.neoforge.network.connection.ConnectionType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -61,8 +62,8 @@ class EffectStatesTest {
         EffectStates states = EffectStates.EMPTY
                 .withCooldown("suit/rescue", 12345L)
                 .withCooldown("innate/rescue", 67890L);
-        RegistryFriendlyByteBuf buffer = RegistryFriendlyByteBuf.decorator(RegistryAccess.EMPTY)
-                .apply(Unpooled.buffer());
+        RegistryFriendlyByteBuf buffer = RegistryFriendlyByteBuf
+                .decorator(RegistryAccess.EMPTY, ConnectionType.OTHER).apply(Unpooled.buffer());
         try {
             EffectStates.STREAM_CODEC.encode(buffer, states);
             assertEquals(states, EffectStates.STREAM_CODEC.decode(buffer));

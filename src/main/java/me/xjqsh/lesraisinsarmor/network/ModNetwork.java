@@ -20,7 +20,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * effective-config messages are additional optional channels, so old peers still work through the
  * action-bar fallback.</p>
  */
-@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID)
 public final class ModNetwork {
     private ModNetwork() {
     }

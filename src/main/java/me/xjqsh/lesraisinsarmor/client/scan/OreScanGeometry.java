@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -71,14 +72,15 @@ public final class OreScanGeometry {
                 if (occluded) {
                     continue;
                 }
-                List<BakedQuad> faceQuads = model.getQuads(state, direction, random);
+                List<BakedQuad> faceQuads = model.getQuads(state, direction, random,
+                        ModelData.EMPTY, null);
                 for (BakedQuad quad : faceQuads) {
                     quads.add(new Quad(pos, quad, tint));
                     vertices += 4;
                 }
                 addFaceEdges(visible, pos, direction, color);
             }
-            List<BakedQuad> unculled = model.getQuads(state, null, random);
+            List<BakedQuad> unculled = model.getQuads(state, null, random, ModelData.EMPTY, null);
             for (BakedQuad quad : unculled) {
                 quads.add(new Quad(pos, quad, tint));
                 vertices += 4;

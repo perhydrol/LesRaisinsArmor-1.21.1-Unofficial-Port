@@ -18,7 +18,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 /** Installs the client-only result, feedback and effective-config handlers after client setup. */
 @OnlyIn(Dist.CLIENT)
-@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT)
 public final class ScanClientNetwork {
     private ScanClientNetwork() {
     }

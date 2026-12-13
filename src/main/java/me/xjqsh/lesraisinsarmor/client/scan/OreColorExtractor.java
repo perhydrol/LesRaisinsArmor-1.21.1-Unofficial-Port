@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -113,9 +114,9 @@ public final class OreColorExtractor {
         RandomSource random = RandomSource.create(0x1A2B3C4DL);
         List<BakedQuad> quads = new ArrayList<>();
         for (Direction direction : Direction.values()) {
-            quads.addAll(model.getQuads(state, direction, random));
+            quads.addAll(model.getQuads(state, direction, random, ModelData.EMPTY, null));
         }
-        quads.addAll(model.getQuads(state, null, random));
+        quads.addAll(model.getQuads(state, null, random, ModelData.EMPTY, null));
         Set<TextureAtlasSprite> sprites = new LinkedHashSet<>();
         long modelHash = 0xCBF29CE484222325L;
         for (BakedQuad quad : quads) {
@@ -127,7 +128,7 @@ public final class OreColorExtractor {
             }
         }
         if (sprites.isEmpty()) {
-            sprites.add(model.getParticleIcon());
+            sprites.add(model.getParticleIcon(ModelData.EMPTY));
         }
         ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         List<OreColorAlgorithm.SampleBuffer> samples = new ArrayList<>();
@@ -201,7 +202,7 @@ public final class OreColorExtractor {
     @Nullable
     private static BackgroundCandidate background(Block block, ResourceLocation id) {
         BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(block.defaultBlockState());
-        TextureAtlasSprite sprite = model.getParticleIcon();
+        TextureAtlasSprite sprite = model.getParticleIcon(ModelData.EMPTY);
         if (sprite == null || sprite.contents() == null) {
             return null;
         }

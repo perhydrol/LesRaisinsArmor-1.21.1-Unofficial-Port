@@ -480,7 +480,7 @@ public final class AbilityHud {
         TIME
     }
 
-    @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT)
     public static final class Registration {
         private Registration() {
         }
