@@ -89,5 +89,18 @@
     "effect.lrarmor.rescue": "便携自愈设备",
     "item.lrarmor.test_plugin": "强化板（测试插件）",
     "item.lrarmor.reinforced_plate": "强化装甲板",
-    "tooltip.lramrmor.suit": "%s: %s"
+    "tooltip.lramrmor.suit": "%s: %s",
+
+    "command.lrarmor.profile.started": "渲染性能采集 %s 已开始，%s 秒，预热 %s 秒",
+    "command.lrarmor.profile.busy": "已有渲染性能采集在进行中",
+    "command.lrarmor.profile.writing": "上一份渲染性能报告仍在写出",
+    "command.lrarmor.profile.invalid_duration": "时长必须在 %s 至 %s 秒之间",
+    "command.lrarmor.profile.status.off": "渲染性能采集：关闭",
+    "command.lrarmor.profile.status.writing": "渲染性能采集：正在写出报告",
+    "command.lrarmor.profile.status.active": "渲染性能采集：%s（%s），剩余 %s 秒，%s 帧，%s 次异常",
+    "command.lrarmor.profile.stop": "渲染性能采集已停止，正在写出报告",
+    "command.lrarmor.profile.cancel": "渲染性能采集已取消，不输出报告",
+    "command.lrarmor.profile.no_session": "当前没有渲染性能采集",
+    "command.lrarmor.profile.written": "渲染性能报告：%s",
+    "command.lrarmor.profile.failed": "渲染性能报告写出失败：%s"
 }

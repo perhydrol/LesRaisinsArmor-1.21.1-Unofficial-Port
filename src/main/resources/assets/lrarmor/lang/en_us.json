@@ -89,5 +89,18 @@
     "effect.lrarmor.rescue": "Self-Healing Device",
     "item.lrarmor.test_plugin": "Reinforced Plate (Test Plugin)",
     "item.lrarmor.reinforced_plate": "Reinforced Armor Plate",
-    "tooltip.lramrmor.suit": "%s: %s"
+    "tooltip.lramrmor.suit": "%s: %s",
+
+    "command.lrarmor.profile.started": "Render profile %s started for %s s (warmup %s s)",
+    "command.lrarmor.profile.busy": "A render profile session is already active",
+    "command.lrarmor.profile.writing": "A render profile report is still being written",
+    "command.lrarmor.profile.invalid_duration": "Duration must be between %s and %s seconds",
+    "command.lrarmor.profile.status.off": "Render profile: off",
+    "command.lrarmor.profile.status.writing": "Render profile: writing report",
+    "command.lrarmor.profile.status.active": "Render profile: %s (%s), %s s left, %s frames, %s errors",
+    "command.lrarmor.profile.stop": "Render profile stopped; writing report",
+    "command.lrarmor.profile.cancel": "Render profile cancelled; no report written",
+    "command.lrarmor.profile.no_session": "No render profile session is active",
+    "command.lrarmor.profile.written": "Render profile report: %s",
+    "command.lrarmor.profile.failed": "Failed to write render profile report to %s"
 }

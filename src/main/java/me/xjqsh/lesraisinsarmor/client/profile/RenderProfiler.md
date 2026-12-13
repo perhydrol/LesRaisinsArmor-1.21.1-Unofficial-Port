@@ -1,0 +1,28 @@
+# RenderProfiler
+
+独立客户端性能监控入口。默认关闭，不依赖服务端、装备业务或具体渲染器。
+
+## 关闭状态
+
+- `isActive()` 只读一个静态字段。关闭时所有测点、帧回调、首次观察和状态查询都不读取 `System.nanoTime()`，不构造标签、不写集合、不写日志、不启动线程。
+- 渲染代码可以无条件调用 `begin`/`end`；关闭时直接返回 0。
+
+## 开启状态
+
+- 会话状态由 [ProfileSession](ProfileSession.md) 持有，只在客户端线程读写。
+- 帧边界来自 `RenderFrameEvent.Pre/Post`；开始、自动结束和手动结束都丢弃不完整帧。
+- 资源重载或离开世界结束会话并记录终止原因，不把重载前后数据合并。没有有效帧时终止原因追加 `_no_frames`。
+- 结束后由 [ProfileReporter](ProfileReporter.md) 在公共线程池一次性写出，客户端线程只接收完成回调。若写出完成回调在退出时序中丢失，60 秒后自动解除 `writing` 状态，避免永久阻止新会话。
+- 详细测点每 16 次调用采样一次，采样位置按块轮换；计数值覆盖全部调用，耗时只包含实际样本。
+- `profile_self_us` 记录监控自身的帧边界 bookkeeping 开销；关闭/开启的端到端差异仍需外部对照。
+
+## 指标边界
+
+- 所有耗时都是客户端线程单调时钟差，不是 GPU 时间。
+- `armor_draw` 包含嵌套的 `animation`，两项不能相加。
+- `visibility_resolve_*` 区分普通与 Epic Fight 路径；`visibility_apply` 与 `visibility_restore` 分别计时。
+- `ef_prepare` 只是本模组 `PREPARE_MODEL_TO_RENDER` 回调自身耗时，不代表整个 Epic Fight 渲染。
+- `first_seen` 只是首次观察时间，不能证明模型缓存命中或未命中。
+- 无样本指标输出 `null` 并标记 `available=false`。
+
+使用说明见 [doc/cookbook/performance-profiling.md](../../../../../../../../doc/cookbook/performance-profiling.md)，设计依据见 [doc/rendering-plan.md](../../../../../../../../doc/rendering-plan.md)。
