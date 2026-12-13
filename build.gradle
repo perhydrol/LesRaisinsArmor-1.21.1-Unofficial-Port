@@ -94,6 +94,20 @@ repositories {
             includeGroup 'maven.modrinth'
         }
     }
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com/'
+        content {
+            includeGroup 'mezz.jei'
+        }
+    }
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases/'
+        content {
+            includeGroup 'dev.emi'
+        }
+    }
 }
 
 dependencies {
@@ -102,6 +116,27 @@ dependencies {
     // Compile-time only. The compatibility classes are never loaded unless Epic Fight is present.
     compileOnly("maven.modrinth:epic-fight:${epicfight_version}") {
         transitive = false
+    }
+
+    // Optional recipe-viewer APIs. Adapters are isolated and only loaded by their own viewer.
+    // The published jars are self-contained for these APIs, so metadata transitives are ignored.
+    compileOnly("mezz.jei:jei-1.21.1-neoforge:${jei_version}") {
+        transitive = false
+    }
+    compileOnly("dev.emi:emi-neoforge:${emi_version}:api") {
+        transitive = false
+    }
+
+    def viewers = (project.findProperty('recipe_viewers') ?: 'both').toString().toLowerCase()
+    if (viewers == 'jei' || viewers == 'both') {
+        runtimeOnly("mezz.jei:jei-1.21.1-neoforge:${jei_version}") {
+            transitive = false
+        }
+    }
+    if (viewers == 'emi' || viewers == 'both') {
+        runtimeOnly("dev.emi:emi-neoforge:${emi_version}") {
+            transitive = false
+        }
     }
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
