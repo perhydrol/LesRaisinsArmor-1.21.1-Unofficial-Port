@@ -13,7 +13,10 @@
 ## 生命周期
 
 - `RenderFrameEvent.Pre/Post` 驱动帧边界。
+- `ClientPlayerNetworkEvent.LoggingIn` 在本进程首次登录时自动开始一次 120 秒 `detail` 会话；同一进程再次登录不会重复开始。
+- 自动会话受 `-Dlrarmor.profile.auto=false` 控制。未设置该属性时默认开启；属性只影响自动开始，手动命令不受影响。
+- 自动开始发生在进入世界阶段，10 秒预热可能覆盖部分加载过程。需要干净的游戏内基线时，用 `/lrarprofile cancel` 丢弃自动会话后再手动开始。
 - `ClientPlayerNetworkEvent.LoggingOut` 以 `disconnect` 结束会话。
 - `ReloadListener` 在客户端资源重载后以 `resource_reload` 结束会话。
 
-设计契约见 [RenderProfiler](RenderProfiler.md)。
+报告写入 `<gameDir>/lrarmor-profiles/<timestamp>-<mode>-<suffix>/summary.json` 与同目录 `frames.csv`。设计契约见 [RenderProfiler](RenderProfiler.md)。

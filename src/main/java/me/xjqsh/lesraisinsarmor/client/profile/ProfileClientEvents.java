@@ -21,6 +21,9 @@ import org.jetbrains.annotations.NotNull;
  */
 @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT)
 public final class ProfileClientEvents {
+    private static final int AUTO_PROFILE_SECONDS = 120;
+    private static boolean autoProfileStarted;
+
     private ProfileClientEvents() {
     }
 
@@ -59,6 +62,29 @@ public final class ProfileClientEvents {
     @SubscribeEvent
     public static void onFramePost(RenderFrameEvent.Post event) {
         RenderProfiler.onFramePost();
+    }
+
+    /**
+     * Starts one bounded detail session per client process. The release is intended for in-modpack
+     * testing, so collection is on by default; {@code -Dlrarmor.profile.auto=false} disables it.
+     */
+    @SubscribeEvent
+    public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        if (autoProfileStarted) {
+            return;
+        }
+        autoProfileStarted = true;
+        if (!Boolean.parseBoolean(System.getProperty("lrarmor.profile.auto", "true"))) {
+            return;
+        }
+        RenderProfiler.StartResult result = RenderProfiler.start(ProfileSession.Mode.DETAIL,
+                AUTO_PROFILE_SECONDS);
+        if (result == RenderProfiler.StartResult.STARTED) {
+            LesRaisinsArmor.LOGGER.info("Started automatic {}-second detail render profile",
+                    AUTO_PROFILE_SECONDS);
+        } else {
+            LesRaisinsArmor.LOGGER.info("Automatic render profile was not started: {}", result);
+        }
     }
 
     @SubscribeEvent
