@@ -1,6 +1,5 @@
-package me.xjqsh.lesraisinsarmor.init;
+package me.xjqsh.lesraisinsarmor.compat;
 
-import me.xjqsh.lesraisinsarmor.compat.EpicFightCompat;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;

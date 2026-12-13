@@ -2,7 +2,9 @@ package me.xjqsh.lesraisinsarmor;
 
 import com.mojang.logging.LogUtils;
 import me.xjqsh.lesraisinsarmor.config.CommonConfig;
+import me.xjqsh.lesraisinsarmor.init.ModArmorMaterials;
 import me.xjqsh.lesraisinsarmor.init.ModCreativeTabs;
+import me.xjqsh.lesraisinsarmor.init.ModDataComponents;
 import me.xjqsh.lesraisinsarmor.init.ModEffects;
 import me.xjqsh.lesraisinsarmor.init.ModItems;
 import net.neoforged.bus.api.IEventBus;
@@ -20,6 +22,8 @@ public class LesRaisinsArmor {
     public LesRaisinsArmor(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, CommonConfig.init());
 
+        ModArmorMaterials.REGISTER.register(modEventBus);
+        ModDataComponents.REGISTER.register(modEventBus);
         ModItems.REGISTER.register(modEventBus);
         ModEffects.REGISTER.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);

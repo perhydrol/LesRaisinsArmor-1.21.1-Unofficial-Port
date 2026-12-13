@@ -1,0 +1,996 @@
+{
+  "values": {
+    "lrarmor:armored_chemical_boots": {
+      "defense": 1,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 122,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "boots",
+      "suit": "armored_chemical",
+      "toughness": 0.0
+    },
+    "lrarmor:armored_chemical_chestplate": {
+      "defense": 5,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 160,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "chestplate",
+      "suit": "armored_chemical",
+      "toughness": 0.0
+    },
+    "lrarmor:armored_chemical_helmet": {
+      "defense": 2,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 102,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "helmet",
+      "suit": "armored_chemical",
+      "toughness": 0.0
+    },
+    "lrarmor:armored_chemical_leggings": {
+      "defense": 3,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 134,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "leggings",
+      "suit": "armored_chemical",
+      "toughness": 0.0
+    },
+    "lrarmor:atf_boots": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 48,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "atf",
+      "toughness": 0.0
+    },
+    "lrarmor:atf_chestplate": {
+      "defense": 4,
+      "enchantment_value": 14,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 104,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "chestplate",
+      "suit": "atf",
+      "toughness": 0.0
+    },
+    "lrarmor:atf_helmet": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 50,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "helmet",
+      "suit": "atf",
+      "toughness": 0.0
+    },
+    "lrarmor:atf_leggings": {
+      "defense": 2,
+      "enchantment_value": 14,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 96,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "leggings",
+      "suit": "atf",
+      "toughness": 0.0
+    },
+    "lrarmor:atf_vest_boots": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 48,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "atf_vest",
+      "toughness": 0.0
+    },
+    "lrarmor:atf_vest_chestplate": {
+      "defense": 7,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 296,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "chestplate",
+      "suit": "atf_vest",
+      "toughness": 3.0
+    },
+    "lrarmor:atf_vest_helmet": {
+      "defense": 3,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 180,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "helmet",
+      "suit": "atf_vest",
+      "toughness": 0.0
+    },
+    "lrarmor:atf_vest_leggings": {
+      "defense": 2,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 80,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "leggings",
+      "suit": "atf_vest",
+      "toughness": 0.0
+    },
+    "lrarmor:attacker_boots": {
+      "defense": 2,
+      "enchantment_value": 14,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 210,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "boots",
+      "suit": "attacker",
+      "toughness": 0.0
+    },
+    "lrarmor:attacker_chestplate": {
+      "defense": 6,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 312,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "chestplate",
+      "suit": "attacker",
+      "toughness": 5.0
+    },
+    "lrarmor:attacker_helmet": {
+      "defense": 2,
+      "enchantment_value": 14,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 156,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "helmet",
+      "suit": "attacker",
+      "toughness": 0.0
+    },
+    "lrarmor:attacker_leggings": {
+      "defense": 5,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 288,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "leggings",
+      "suit": "attacker",
+      "toughness": 2.0
+    },
+    "lrarmor:chemical_protective_boots": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 78,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "chemical_protective",
+      "toughness": 0.0
+    },
+    "lrarmor:chemical_protective_chestplate": {
+      "defense": 4,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 124,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "chestplate",
+      "suit": "chemical_protective",
+      "toughness": 0.0
+    },
+    "lrarmor:chemical_protective_helmet": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 65,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "helmet",
+      "suit": "chemical_protective",
+      "toughness": 0.0
+    },
+    "lrarmor:chemical_protective_leggings": {
+      "defense": 2,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 98,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "leggings",
+      "suit": "chemical_protective",
+      "toughness": 0.0
+    },
+    "lrarmor:dea_armed_boots": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 66,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "dea_armed",
+      "toughness": 0.0
+    },
+    "lrarmor:dea_armed_chestplate": {
+      "defense": 7,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 296,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "chestplate",
+      "suit": "dea_armed",
+      "toughness": 3.0
+    },
+    "lrarmor:dea_armed_helmet": {
+      "defense": 3,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 180,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "helmet",
+      "suit": "dea_armed",
+      "toughness": 0.0
+    },
+    "lrarmor:dea_armed_leggings": {
+      "defense": 2,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 76,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "leggings",
+      "suit": "dea_armed",
+      "toughness": 0.0
+    },
+    "lrarmor:dea_boots": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 40,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "dea",
+      "toughness": 0.0
+    },
+    "lrarmor:dea_chestplate": {
+      "defense": 3,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 94,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "chestplate",
+      "suit": "dea",
+      "toughness": 0.0
+    },
+    "lrarmor:dea_helmet": {
+      "defense": 1,
+      "enchantment_value": 16,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 50,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "helmet",
+      "suit": "dea",
+      "toughness": 0.0
+    },
+    "lrarmor:dea_leggings": {
+      "defense": 2,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 92,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "leggings",
+      "suit": "dea",
+      "toughness": 0.0
+    },
+    "lrarmor:defender_boots": {
+      "defense": 4,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 331,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:diamond"
+      },
+      "slot": "boots",
+      "suit": "defender",
+      "toughness": 2.0
+    },
+    "lrarmor:defender_chestplate": {
+      "defense": 10,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.3,
+      "max_durability": 496,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:diamond"
+      },
+      "slot": "chestplate",
+      "suit": "defender",
+      "toughness": 4.0
+    },
+    "lrarmor:defender_helmet": {
+      "defense": 4,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 295,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:diamond"
+      },
+      "slot": "helmet",
+      "suit": "defender",
+      "toughness": 2.0
+    },
+    "lrarmor:defender_leggings": {
+      "defense": 6,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.2,
+      "max_durability": 420,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:diamond"
+      },
+      "slot": "leggings",
+      "suit": "defender",
+      "toughness": 2.0
+    },
+    "lrarmor:fbi_armed_boots": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 66,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "fbi_armed",
+      "toughness": 0.0
+    },
+    "lrarmor:fbi_armed_chestplate": {
+      "defense": 7,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 296,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "chestplate",
+      "suit": "fbi_armed",
+      "toughness": 3.0
+    },
+    "lrarmor:fbi_armed_helmet": {
+      "defense": 3,
+      "enchantment_value": 12,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 180,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "helmet",
+      "suit": "fbi_armed",
+      "toughness": 0.0
+    },
+    "lrarmor:fbi_armed_leggings": {
+      "defense": 2,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 86,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "leggings",
+      "suit": "fbi_armed",
+      "toughness": 0.0
+    },
+    "lrarmor:fbi_boots": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 45,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "fbi",
+      "toughness": 0.0
+    },
+    "lrarmor:fbi_chestplate": {
+      "defense": 4,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 96,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "chestplate",
+      "suit": "fbi",
+      "toughness": 0.0
+    },
+    "lrarmor:fbi_helmet": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 50,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "helmet",
+      "suit": "fbi",
+      "toughness": 0.0
+    },
+    "lrarmor:fbi_leggings": {
+      "defense": 2,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 86,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "leggings",
+      "suit": "fbi",
+      "toughness": 0.0
+    },
+    "lrarmor:irs_boots": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 66,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "irs",
+      "toughness": 0.0
+    },
+    "lrarmor:irs_chestplate": {
+      "defense": 4,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 96,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "chestplate",
+      "suit": "irs",
+      "toughness": 0.0
+    },
+    "lrarmor:irs_helmet": {
+      "defense": 1,
+      "enchantment_value": 20,
+      "equip_sound": "minecraft:item.armor.equip_gold",
+      "knockback_resistance": 0.0,
+      "max_durability": 26,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:glass"
+      },
+      "slot": "helmet",
+      "suit": "irs",
+      "toughness": 0.0
+    },
+    "lrarmor:irs_leggings": {
+      "defense": 2,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 76,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "leggings",
+      "suit": "irs",
+      "toughness": 0.0
+    },
+    "lrarmor:joker_armed_chestplate": {
+      "defense": 5,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 225,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "chestplate",
+      "suit": "joker_armed",
+      "toughness": 0.0
+    },
+    "lrarmor:joker_armed_helmet": {
+      "defense": 3,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 195,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "helmet",
+      "suit": "joker_armed",
+      "toughness": 0.0
+    },
+    "lrarmor:joker_boots": {
+      "defense": 1,
+      "enchantment_value": 3,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 66,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "joker",
+      "toughness": 0.0
+    },
+    "lrarmor:joker_chestplate": {
+      "defense": 3,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 72,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "chestplate",
+      "suit": "joker",
+      "toughness": 0.0
+    },
+    "lrarmor:joker_helmet": {
+      "defense": 1,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 35,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "helmet",
+      "suit": "joker",
+      "toughness": 0.0
+    },
+    "lrarmor:joker_leggings": {
+      "defense": 2,
+      "enchantment_value": 68,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 15,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "leggings",
+      "suit": "joker",
+      "toughness": 0.0
+    },
+    "lrarmor:medical_boots": {
+      "defense": 1,
+      "enchantment_value": 3,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 42,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "medical",
+      "toughness": 0.0
+    },
+    "lrarmor:medical_chestplate": {
+      "defense": 5,
+      "enchantment_value": 16,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 192,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "chestplate",
+      "suit": "medical",
+      "toughness": 0.0
+    },
+    "lrarmor:medical_helmet": {
+      "defense": 3,
+      "enchantment_value": 16,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 130,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "helmet",
+      "suit": "medical",
+      "toughness": 0.0
+    },
+    "lrarmor:medical_leggings": {
+      "defense": 3,
+      "enchantment_value": 16,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 178,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "leggings",
+      "suit": "medical",
+      "toughness": 0.0
+    },
+    "lrarmor:scout_boots": {
+      "defense": 2,
+      "enchantment_value": 16,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 136,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "scout",
+      "toughness": 0.0
+    },
+    "lrarmor:scout_chestplate": {
+      "defense": 4,
+      "enchantment_value": 15,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 196,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "chestplate",
+      "suit": "scout",
+      "toughness": 0.0
+    },
+    "lrarmor:scout_helmet": {
+      "defense": 1,
+      "enchantment_value": 18,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 56,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "helmet",
+      "suit": "scout",
+      "toughness": 0.0
+    },
+    "lrarmor:scout_leggings": {
+      "defense": 4,
+      "enchantment_value": 16,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 176,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "leggings",
+      "suit": "scout",
+      "toughness": 0.0
+    },
+    "lrarmor:sniper_boots": {
+      "defense": 1,
+      "enchantment_value": 20,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 42,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "boots",
+      "suit": "sniper",
+      "toughness": 0.0
+    },
+    "lrarmor:sniper_chestplate": {
+      "defense": 4,
+      "enchantment_value": 20,
+      "equip_sound": "minecraft:item.armor.equip_iron",
+      "knockback_resistance": 0.0,
+      "max_durability": 132,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "slot": "chestplate",
+      "suit": "sniper",
+      "toughness": 0.0
+    },
+    "lrarmor:sniper_helmet": {
+      "defense": 2,
+      "enchantment_value": 20,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 76,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "helmet",
+      "suit": "sniper",
+      "toughness": 0.0
+    },
+    "lrarmor:sniper_leggings": {
+      "defense": 3,
+      "enchantment_value": 20,
+      "equip_sound": "minecraft:item.armor.equip_leather",
+      "knockback_resistance": 0.0,
+      "max_durability": 96,
+      "plugin_slots": [
+        "main"
+      ],
+      "repair_ingredient": {
+        "item": "minecraft:leather"
+      },
+      "slot": "leggings",
+      "suit": "sniper",
+      "toughness": 0.0
+    }
+  }
+}

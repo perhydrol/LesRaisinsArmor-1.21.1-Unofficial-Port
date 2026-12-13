@@ -1,162 +1,145 @@
 package me.xjqsh.lesraisinsarmor.item;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
-import me.xjqsh.lesraisinsarmor.armor.AbstractArmorMaterial;
-import me.xjqsh.lesraisinsarmor.armor.LrArmorMaterial;
-import me.xjqsh.lesraisinsarmor.client.renderer.BedrockArmorRenderer;
+import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
+import me.xjqsh.lesraisinsarmor.client.ArmorTooltip;
 import me.xjqsh.lesraisinsarmor.config.CommonConfig;
-import me.xjqsh.lesraisinsarmor.resource.ArmorDataManager.ArmorDataSupplier;
-import me.xjqsh.lesraisinsarmor.resource.data.ArmorData;
-import me.xjqsh.lesraisinsarmor.resource.data.ArmorPartData;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HumanoidModel;
+import me.xjqsh.lesraisinsarmor.data.ArmorDataMaps;
+import me.xjqsh.lesraisinsarmor.data.ArmorDefinition;
+import me.xjqsh.lesraisinsarmor.init.ModArmorMaterials;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoItem;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.constant.DefaultAnimations;
-import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.object.PlayState;
-import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
-
 
 public class LrArmorItem extends ArmorItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final String suitIdf;
+    private final String defaultSuitIdf;
     private final @Nullable Supplier<MobEffect> suitEffect;
-    private ArmorData armorData;
-    private ArmorMaterial material;
 
-    @Override
-    public Rarity getRarity(ItemStack pStack) {
-        return super.getRarity(pStack);
-    }
-
-    public LrArmorItem(String suitIdf, ArmorItem.Type slot, Item.Properties properties, @Nullable Supplier<MobEffect> suitEffect) {
-        super(LrArmorMaterial.DEFAULT, slot, properties);
-        this.suitIdf = suitIdf;
+    public LrArmorItem(String suitIdf, ArmorItem.Type slot, Item.Properties properties,
+            @Nullable Supplier<MobEffect> suitEffect) {
+        super(ModArmorMaterials.DEFAULT, slot, properties);
+        this.defaultSuitIdf = suitIdf;
         this.suitEffect = suitEffect;
     }
+
+    /**
+     * The suit ID comes from the data map when it is available, otherwise the ID captured at
+     * registration. The renderer and tooltip use the same value.
+     */
     public String getSuitIdf() {
-        return suitIdf;
+        ArmorDefinition definition = ArmorDataMaps.armor(this);
+        return definition == null ? defaultSuitIdf : definition.suit();
     }
 
-    public void setArmorData(ArmorDataSupplier supplier){
-        this.armorData = supplier.get();
-        this.material = new AbstractArmorMaterial(this);
-    }
-
-    @NotNull
-    @Override
-    public ArmorMaterial getMaterial() {
-        return material==null ? super.getMaterial() : material;
+    public String getDefaultSuitIdf() {
+        return defaultSuitIdf;
     }
 
     @Override
     public int getDefense() {
-        return ArmorData.getByType(this.armorData, this.type, 0, ArmorPartData::getDefense);
+        ArmorDefinition definition = ArmorDataMaps.armor(this);
+        return definition == null ? super.getDefense() : definition.defense();
     }
 
     @Override
     public float getToughness() {
-        return ArmorData.getByType(this.armorData, this.type, 0f, ArmorPartData::getToughness);
+        ArmorDefinition definition = ArmorDataMaps.armor(this);
+        return definition == null ? super.getToughness() : definition.toughness();
+    }
+
+    public float getKnockbackResistance() {
+        ArmorDefinition definition = ArmorDataMaps.armor(this);
+        return definition == null ? 0.0F : definition.knockbackResistance();
     }
 
     @Override
     public int getMaxDamage(ItemStack stack) {
-        return getMaxDurability();
+        ArmorDefinition definition = ArmorDataMaps.armor(stack);
+        return definition == null ? stack.getOrDefault(DataComponents.MAX_DAMAGE, 0) : definition.maxDurability();
     }
 
-    public int getMaxDurability() {
-        return ArmorData.getByType(this.armorData, this.type, 0, ArmorPartData::getMaxDurability);
-    }
-
-    public float getKnockbackResistance() {
-        return ArmorData.getByType(this.armorData, this.type, 0f, ArmorPartData::getKnockbackResistance);
+    public int getMaxDurability(ItemStack stack) {
+        return getMaxDamage(stack);
     }
 
     @Override
-    public int getEnchantmentValue() {
-        return ArmorData.getByType(this.armorData, this.type, 5, ArmorPartData::getEnchantmentValue);
+    public int getEnchantmentValue(ItemStack stack) {
+        ArmorDefinition definition = ArmorDataMaps.armor(stack);
+        return definition == null ? super.getEnchantmentValue() : definition.enchantmentValue();
     }
 
     @Override
-    public boolean isDamageable(ItemStack stack) {
-        return getMaxDamage(stack) > 0;
-    }
-
-    public boolean canBeDepleted() {
-        return getMaxDurability() > 0;
+    public @NotNull Holder<SoundEvent> getEquipSound() {
+        ArmorDefinition definition = ArmorDataMaps.armor(this);
+        return definition == null ? super.getEquipSound() : definition.equipSound();
     }
 
     @Override
-    public @NotNull SoundEvent getEquipSound() {
-        return ArmorData.getByType(this.armorData, this.type, SoundEvents.ARMOR_EQUIP_LEATHER, ArmorPartData::getEquipSound);
-    }
-
-    @Override
-    public boolean isValidRepairItem(@NotNull ItemStack pToRepair, @NotNull ItemStack pRepair) {
-        Ingredient ingredient = getIngredient();
-        if (ingredient != null) {
-            return ingredient.test(pRepair);
+    public boolean isValidRepairItem(@NotNull ItemStack toRepair, @NotNull ItemStack repair) {
+        ArmorDefinition definition = ArmorDataMaps.armor(toRepair);
+        if (definition == null) {
+            return super.isValidRepairItem(toRepair, repair);
         }
-        return false;
-    }
-
-    @Nullable
-    public Ingredient getIngredient() {
-        return ArmorData.getByType(this.armorData, this.type, null, ArmorPartData::getRepairIngredient);
+        Ingredient ingredient = definition.repairIngredient();
+        return !ingredient.isEmpty() && ingredient.test(repair);
     }
 
     @Override
-    public @NotNull Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(@NotNull EquipmentSlot pEquipmentSlot) {
-        return CommonConfig.enableArmorAttribute.get() && pEquipmentSlot == this.type.getSlot() ?
-                ArmorData.getByType(this.armorData, this.type, ImmutableMultimap.of(), ArmorPartData::getAttributes) :
-                ImmutableMultimap.of();
-    }
-
-    @Override
-    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private GeoArmorRenderer<?> renderer;
-
-            @Override
-            public @NotNull HumanoidModel<?> getHumanoidArmorModel(LivingEntity livingEntity, ItemStack itemStack, EquipmentSlot equipmentSlot, HumanoidModel<?> original) {
-                if (this.renderer == null)
-                    this.renderer = new BedrockArmorRenderer(getSuitIdf());
-
-                this.renderer.prepForRender(livingEntity, itemStack, equipmentSlot, original);
-
-                return this.renderer;
-            }
-        });
+    public @NotNull ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        if (!CommonConfig.enableArmorAttribute.get()) {
+            return ItemAttributeModifiers.EMPTY;
+        }
+        ArmorDefinition definition = ArmorDataMaps.armor(stack);
+        if (definition == null) {
+            return super.getDefaultAttributeModifiers(stack);
+        }
+        ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
+        EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(getType().getSlot());
+        builder.add(Attributes.ARMOR, new AttributeModifier(
+                ArmorModifierIds.base(this, Attributes.ARMOR),
+                definition.defense(),
+                AttributeModifier.Operation.ADD_VALUE), group);
+        builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(
+                ArmorModifierIds.base(this, Attributes.ARMOR_TOUGHNESS),
+                definition.toughness(),
+                AttributeModifier.Operation.ADD_VALUE), group);
+        if (definition.knockbackResistance() > 0.0F) {
+            builder.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(
+                    ArmorModifierIds.base(this, Attributes.KNOCKBACK_RESISTANCE),
+                    definition.knockbackResistance(),
+                    AttributeModifier.Operation.ADD_VALUE), group);
+        }
+        return builder.build();
     }
 
     @Override
@@ -172,85 +155,55 @@ public class LrArmorItem extends ArmorItem implements GeoItem {
         return this.cache;
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
-    public void appendHoverText(@Nonnull ItemStack stack, @Nullable Level world, @Nonnull List<Component> list, @Nonnull TooltipFlag tooltipFlag) {
-        if (Minecraft.getInstance().player != null) {
-            Player player = Minecraft.getInstance().player;
-            Component title = Component.translatable("tooltip.lramrmor.suit",
-                    Component.translatable("suit.lrarmor." + this.suitIdf),
-                    Component.literal(String.format("(%d/4)", getSuitCount(player, stack)))
-            ).withStyle(ChatFormatting.GRAY);
-            list.add(title);
-
-            boolean flag = true;
-            LrArmorItem item = (LrArmorItem) stack.getItem();
-            ItemStack equipItem = player.getItemBySlot(item.getEquipmentSlot());
-            if(!stack.equals(equipItem)){
-                flag = false;
-            }
-
-            for(ArmorItem.Type slot : ArmorItem.Type.values()){
-                MutableComponent part = Component.translatable("item.lrarmor." + this.suitIdf + "_" + slot.getName());
-
-                if(flag && isPartEquipped(player, slot)) {
-                    part.withStyle(ChatFormatting.GREEN);
-                }else {
-                    part.withStyle(ChatFormatting.GRAY);
-                }
-
-                list.add(part);
-            }
-
+    public void appendHoverText(@Nonnull ItemStack stack, Item.TooltipContext context,
+            @Nonnull List<Component> tooltipComponents, @Nonnull TooltipFlag tooltipFlag) {
+        if (FMLEnvironment.dist.isClient()) {
+            ArmorTooltip.append(this, stack, tooltipComponents);
         }
     }
-    @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-        return "lrarmor:textures/item/armor/" + this.suitIdf + ".png";
-    }
 
-    public void applyEffect(Player player){
-        if(suitEffect == null) return;
+    public void applyEffect(Player player) {
+        if (suitEffect == null) {
+            return;
+        }
         MobEffect effect = suitEffect.get();
-        if(effect != null){
-            player.addEffect(new MobEffectInstance(effect, 250));
+        if (effect != null) {
+            player.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), 250));
         }
     }
 
-    public boolean isPartEquipped(Player player, ArmorItem.Type slot){
+    public boolean isPartEquipped(Player player, ArmorItem.Type slot) {
         ItemStack equipItem = player.getItemBySlot(slot.getSlot());
-        if(equipItem.getItem() instanceof LrArmorItem item){
-            return item.getSuitIdf().equals(this.suitIdf);
+        if (equipItem.getItem() instanceof LrArmorItem item) {
+            return item.getSuitIdf().equals(this.getSuitIdf());
         }
         return false;
     }
 
-    public int getSuitCount(Player player, @Nonnull ItemStack stack){
-        if(!(stack.getItem() instanceof LrArmorItem item)) return 0;
-
-        ItemStack equipItem = player.getItemBySlot(item.getEquipmentSlot());
-        if(!stack.equals(equipItem)){
+    public int getSuitCount(Player player, @Nonnull ItemStack stack) {
+        if (!(stack.getItem() instanceof LrArmorItem item)) {
             return 0;
         }
-
+        ItemStack equipItem = player.getItemBySlot(item.getEquipmentSlot());
+        if (!stack.equals(equipItem)) {
+            return 0;
+        }
         return getSuitCount(player);
     }
 
-    public int getSuitCount(Player player){
-        return getSuitCount(player, this.suitIdf);
+    public int getSuitCount(Player player) {
+        return getSuitCount(player, this.getSuitIdf());
     }
 
-    public static int getSuitCount(Player player, String suitIdf){
-        int cnt = 0;
-
-        for(ArmorItem.Type slot : ArmorItem.Type.values()){
-            ItemStack stack1 = player.getItemBySlot(slot.getSlot());
-            if(stack1.getItem() instanceof LrArmorItem item1){
-                if(item1.getSuitIdf().equals(suitIdf)){
-                    cnt++;
-                }
+    public static int getSuitCount(Player player, String suitIdf) {
+        int count = 0;
+        for (EquipmentSlot slot : ArmorSlots.EQUIPMENT) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (stack.getItem() instanceof LrArmorItem item && item.getSuitIdf().equals(suitIdf)) {
+                count++;
             }
         }
-        return cnt;
+        return count;
     }
 }

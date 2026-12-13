@@ -1,18 +1,23 @@
 package me.xjqsh.lesraisinsarmor.init;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
-import me.xjqsh.lesraisinsarmor.armor.LrArmorMaterial;
+import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
 import me.xjqsh.lesraisinsarmor.item.LrArmorItem;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
 public class ModItems {
-    public static final DeferredRegister<Item> REGISTER = DeferredRegister.create(ForgeRegistries.ITEMS, LesRaisinsArmor.MOD_ID);
+    public static final int PLACEHOLDER_DURABILITY = 128;
+    public static final DeferredRegister.Items REGISTER = DeferredRegister.createItems(LesRaisinsArmor.MOD_ID);
+
+    public static final DeferredItem<Item> TEST_PLUGIN =
+            REGISTER.register("test_plugin", () -> new Item(new Item.Properties()));
 
     static {
         registerInBatch("armored_chemical");
@@ -34,26 +39,22 @@ public class ModItems {
         registerSingle(ArmorItem.Type.CHESTPLATE, "joker_armed");
     }
 
-    public static void registerSingle(ArmorItem.Type slotType, String name){
-        String slotName = slotType.getName();
-        REGISTER.register(name + "_" + slotName, ()->new LrArmorItem(name, slotType,
-                new Item.Properties(),null));
+    public static void registerSingle(ArmorItem.Type slotType, String name) {
+        register(name, slotType, null);
     }
 
-    public static void registerInBatch(String name){
-        for (ArmorItem.Type slotType : ArmorItem.Type.values()){
-            String slotName = slotType.getName();
-            REGISTER.register(name + "_" + slotName,
-                    ()->new LrArmorItem(name, slotType, new Item.Properties(),null));
+    public static void registerInBatch(String name) {
+        registerInBatch(name, null);
+    }
+
+    public static void registerInBatch(String name, @Nullable Supplier<MobEffect> supplier) {
+        for (ArmorItem.Type slotType : ArmorSlots.HUMANOID) {
+            register(name, slotType, supplier);
         }
     }
 
-    public static void registerInBatch(String name, Supplier<MobEffect> supplier){
-        for (ArmorItem.Type slotType : ArmorItem.Type.values()){
-            String slotName = slotType.getName();
-            REGISTER.register(name + "_" + slotName,
-                    ()->new LrArmorItem(name, slotType, new Item.Properties(),supplier));
-        }
+    private static void register(String name, ArmorItem.Type slotType, @Nullable Supplier<MobEffect> supplier) {
+        REGISTER.register(name + "_" + slotType.getName(), () -> new LrArmorItem(
+                name, slotType, new Item.Properties().durability(PLACEHOLDER_DURABILITY), supplier));
     }
-
 }

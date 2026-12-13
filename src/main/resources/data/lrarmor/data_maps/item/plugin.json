@@ -1,0 +1,15 @@
+{
+  "values": {
+    "lrarmor:test_plugin": {
+      "behavior": "lrarmor:attribute",
+      "params": {
+        "attribute": "minecraft:generic.armor",
+        "amount": "2.0",
+        "operation": "add_value"
+      },
+      "compatible_slots": [
+        "main"
+      ]
+    }
+  }
+}

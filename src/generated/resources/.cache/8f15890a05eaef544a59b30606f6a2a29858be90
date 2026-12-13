@@ -1,4 +1,4 @@
-// 1.20.1	2024-08-03T00:20:10.2069137	Item Models: lrarmor
+// 1.21.1	2026-12-13T12:04:29.2706718	Item Models: lrarmor
 65d78cc3bc65f0461ed69d7f70f781af23b187ce assets/lrarmor/models/item/armored_chemical_boots.json
 dd2df720e07ab75e54cf40625365e38ff00f2ffa assets/lrarmor/models/item/armored_chemical_chestplate.json
 cb9826f939b10ecade410676b14e8210ee04de0e assets/lrarmor/models/item/armored_chemical_helmet.json
@@ -61,3 +61,4 @@ ee08a3c08cf608723eaf4408b26e80d6dab0c624 assets/lrarmor/models/item/sniper_boots
 00c99c86ab3a8932f13f84d1d7fd4cf0d4f14a41 assets/lrarmor/models/item/sniper_chestplate.json
 53b4d1b976ff93af2b3b3bdc51a3dd29f059e5e8 assets/lrarmor/models/item/sniper_helmet.json
 1b00089d02218463e8237f7754368af18649beaf assets/lrarmor/models/item/sniper_leggings.json
+7fe473fd3c01bce7c76ba6ef35bf00c7b3d96578 assets/lrarmor/models/item/test_plugin.json

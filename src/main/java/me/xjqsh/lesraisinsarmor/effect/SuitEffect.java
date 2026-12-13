@@ -10,22 +10,19 @@ import javax.annotation.Nonnull;
 
 public class SuitEffect extends MobEffect {
     private final String suitIdf;
+
     public SuitEffect(MobEffectCategory effectType, int color, String suitIdf) {
         super(effectType, color);
         this.suitIdf = suitIdf;
     }
 
     @Override
-    public void applyEffectTick(@Nonnull LivingEntity entity, int amplifier){
-        if(entity instanceof Player player){
-            if(LrArmorItem.getSuitCount(player, suitIdf) != 4){
-                player.removeEffect(this);
-            }
-        }
+    public boolean applyEffectTick(@Nonnull LivingEntity entity, int amplifier) {
+        return !(entity instanceof Player player) || LrArmorItem.getSuitCount(player, suitIdf) == 4;
     }
 
     @Override
-    public boolean isDurationEffectTick(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return duration % 10 == 0;
     }
 }

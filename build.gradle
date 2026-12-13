@@ -16,6 +16,10 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+}
+
 neoForge {
     version = project.neo_version
 
@@ -46,6 +50,8 @@ neoForge {
         data {
             data()
             gameDirectory = project.file('run-data')
+            systemProperty 'lrarmor.legacyArmorDir',
+                    project.file('src/main/legacy/armor_data').getAbsolutePath()
 
             // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
             programArguments.addAll '--mod', project.mod_id, '--all',
