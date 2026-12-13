@@ -4,6 +4,7 @@ import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.equipment.AttributeDiff.AttributeDesired;
 import me.xjqsh.lesraisinsarmor.effect.EffectContribution;
 import me.xjqsh.lesraisinsarmor.effect.ResolvedEffect;
+import me.xjqsh.lesraisinsarmor.init.ModAttachments;
 import me.xjqsh.lesraisinsarmor.item.ArmorModifierIds;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,16 +17,15 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * The single writer for dynamic (non-vanilla-item) attribute contributions. It only removes IDs it
  * previously applied, verifies the live attribute instance before writing, and never re-adds an
- * unchanged modifier. Entries are keyed by the entity instance, never by UUID, so a respawned
- * entity cannot inherit stale runtime records.
+ * unchanged modifier. The applied set is a non-persistent attachment on the entity instance, so a
+ * respawned entity or the client-side copy of the same numeric entity ID cannot inherit stale
+ * runtime records.
  */
 public final class AttributeEffectManager {
-    private static final Map<LivingEntity, Map<ResourceLocation, AttributeDesired>> APPLIED = new WeakHashMap<>();
     private static final java.util.Set<String> LOGGED_MISSING = new java.util.LinkedHashSet<>();
 
     private AttributeEffectManager() {
@@ -33,7 +33,11 @@ public final class AttributeEffectManager {
 
     public static void apply(LivingEntity entity, Iterable<EffectContribution> contributions) {
         Map<ResourceLocation, AttributeDesired> desired = collect(contributions);
-        Map<ResourceLocation, AttributeDesired> previous = APPLIED.getOrDefault(entity, Map.of());
+        Map<ResourceLocation, AttributeDesired> previous = entity.getExistingDataOrNull(
+                ModAttachments.ATTRIBUTE_STATE);
+        if (previous == null) {
+            previous = Map.of();
+        }
 
         List<AttributeDesired> removals = AttributeDiff.removals(previous, desired);
         for (AttributeDesired removal : removals) {
@@ -62,22 +66,19 @@ public final class AttributeEffectManager {
         }
 
         if (desired.isEmpty()) {
-            APPLIED.remove(entity);
+            entity.removeData(ModAttachments.ATTRIBUTE_STATE);
         } else {
-            APPLIED.put(entity, desired);
+            entity.setData(ModAttachments.ATTRIBUTE_STATE, Map.copyOf(desired));
         }
     }
 
     public static void clear(LivingEntity entity) {
-        Map<ResourceLocation, AttributeDesired> previous = APPLIED.remove(entity);
+        Map<ResourceLocation, AttributeDesired> previous = entity.removeData(
+                ModAttachments.ATTRIBUTE_STATE);
         if (previous == null) {
             return;
         }
         previous.values().forEach(removal -> remove(entity, removal));
-    }
-
-    public static void clearAll() {
-        APPLIED.clear();
     }
 
     private static Map<ResourceLocation, AttributeDesired> collect(Iterable<EffectContribution> contributions) {

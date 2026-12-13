@@ -56,20 +56,20 @@ public final class EquipmentService {
     }
 
     public static void clearAll() {
-        AttributeEffectManager.clearAll();
-        AbilityCache.clearAll();
-        VisibilityTracker.clearAll();
+        // Runtime state lives on the entity instances themselves. A stopped server or a
+        // disconnected client discards those instances, so there is no global map to clear.
         LOGGED_PROBLEMS.clear();
     }
 
     public static void reloadAll(MinecraftServer server) {
         LOGGED_PROBLEMS.clear();
         EffectTypes.clearCache();
-        AbilityCache.clearAll();
         for (ServerLevel level : server.getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
                 if (entity instanceof LivingEntity living) {
                     AttributeEffectManager.clear(living);
+                    AbilityCache.clear(living);
+                    VisibilityTracker.clear(living);
                     if (WearerTags.isWearer(living)) {
                         BaseAttributeSync.repair(living);
                         refresh(living);

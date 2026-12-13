@@ -1,50 +1,49 @@
 package me.xjqsh.lesraisinsarmor.equipment;
 
+import me.xjqsh.lesraisinsarmor.data.ArmorDataMaps;
 import me.xjqsh.lesraisinsarmor.effect.EffectContribution;
 import me.xjqsh.lesraisinsarmor.effect.EffectSource;
 import me.xjqsh.lesraisinsarmor.effect.ResolvedEffect;
-import me.xjqsh.lesraisinsarmor.data.ArmorDataMaps;
+import me.xjqsh.lesraisinsarmor.init.ModAttachments;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Per-entity derived ability cache. Server refresh and client prediction both resolve through the
- * same pure rules. A cheap equipment-component fingerprint invalidates the entry immediately when
- * a piece, plugin or exposure state changes; a 10-tick TTL bounds the cost of deadline expiry.
+ * same pure rules. The cache lives in a non-persistent data attachment on the entity instance, so
+ * integrated-server and client entities never share entries even when their numeric IDs collide.
+ * Equipment changes clear it explicitly; the 10-tick TTL catches component changes made by paths
+ * that do not fire an equipment event.
  */
 public final class AbilityCache {
     private static final int TTL_TICKS = 10;
-    private static final Map<LivingEntity, Entry> CACHE = new WeakHashMap<>();
 
     private AbilityCache() {
     }
 
     public static WearerAbilities get(LivingEntity entity) {
         if (!WearerTags.isWearer(entity)) {
-            CACHE.remove(entity);
+            entity.removeData(ModAttachments.ABILITY_CACHE);
             return WearerAbilities.NONE;
         }
         long now = entity.level().getGameTime();
-        int fingerprint = fingerprint(entity);
-        Entry entry = CACHE.get(entity);
-        if (entry != null && entry.equipmentFingerprint == fingerprint && now - entry.gameTime < TTL_TICKS) {
-            return entry.abilities;
+        Entry entry = entity.getExistingDataOrNull(ModAttachments.ABILITY_CACHE);
+        if (entry != null && entry.gameTime() != Long.MIN_VALUE
+                && now >= entry.gameTime() && now - entry.gameTime() < TTL_TICKS) {
+            return entry.abilities();
         }
         if (!hasModArmor(entity)) {
-            CACHE.remove(entity);
+            entity.removeData(ModAttachments.ABILITY_CACHE);
             return WearerAbilities.NONE;
         }
         EquipmentSnapshot snapshot = EquipmentService.snapshot(entity);
         EffectResolver.Resolution resolution = EffectResolver.resolve(
                 snapshot, EffectResolver.Options.current());
         WearerAbilities abilities = derive(resolution.contributions());
-        CACHE.put(entity, new Entry(now, fingerprint, abilities));
+        entity.setData(ModAttachments.ABILITY_CACHE, new Entry(now, abilities));
         return abilities;
     }
 
@@ -52,10 +51,10 @@ public final class AbilityCache {
         ResolvedEffect.StepSilence.Mode stepSilence = null;
         boolean stepSilenceSuit = false;
         double visibility = 1.0D;
-        double visibilitySuit = 1.0D;
+        double visibilityNonSuit = 1.0D;
         int stillTicks = 0;
         double stillVisibility = 1.0D;
-        double stillVisibilitySuit = 1.0D;
+        double stillVisibilityNonSuit = 1.0D;
         int exposureTicks = 0;
         boolean exposeOnAttack = false;
         boolean exposeOnHurt = false;
@@ -73,12 +72,12 @@ public final class AbilityCache {
             } else if (effect instanceof ResolvedEffect.Visibility value) {
                 visibility *= value.multiplier();
                 stillVisibility *= value.stillMultiplier();
+                if (contribution.source().sourceKind() != EffectSource.SourceKind.SUIT) {
+                    visibilityNonSuit *= value.multiplier();
+                    stillVisibilityNonSuit *= value.stillMultiplier();
+                }
                 if (value.stillTicks() > 0) {
                     stillTicks = Math.max(stillTicks, value.stillTicks());
-                }
-                if (contribution.source().sourceKind() == EffectSource.SourceKind.SUIT) {
-                    visibilitySuit *= value.multiplier();
-                    stillVisibilitySuit *= value.stillMultiplier();
                 }
             } else if (effect instanceof ResolvedEffect.Exposure exposure) {
                 exposureTicks = Math.max(exposureTicks, exposure.ticks());
@@ -94,29 +93,14 @@ public final class AbilityCache {
             }
         }
 
-        double visibilityExposed = visibilitySuit == 0.0D ? visibility : visibility / visibilitySuit;
-        double stillExposed = stillVisibilitySuit == 0.0D ? stillVisibility : stillVisibility / stillVisibilitySuit;
         return new WearerAbilities(stepSilence, stepSilenceSuit,
-                visibility, visibilityExposed, stillTicks, stillVisibility, stillExposed,
+                visibility, visibilityNonSuit, stillTicks, stillVisibility, stillVisibilityNonSuit,
                 exposureTicks, exposeOnAttack, exposeOnHurt, scan,
                 exhaustionGeneral, exhaustionSprint);
     }
 
     public static void clear(LivingEntity entity) {
-        CACHE.remove(entity);
-    }
-
-    public static void clearAll() {
-        CACHE.clear();
-    }
-
-    private static int fingerprint(LivingEntity entity) {
-        int hash = 1;
-        for (ArmorItem.Type type : me.xjqsh.lesraisinsarmor.armor.ArmorSlots.HUMANOID) {
-            ItemStack stack = entity.getItemBySlot(type.getSlot());
-            hash = 31 * hash + (stack.isEmpty() ? 0 : ItemStack.hashItemAndComponents(stack));
-        }
-        return hash;
+        entity.removeData(ModAttachments.ABILITY_CACHE);
     }
 
     private static boolean hasModArmor(LivingEntity entity) {
@@ -129,6 +113,11 @@ public final class AbilityCache {
         return false;
     }
 
-    private record Entry(long gameTime, int equipmentFingerprint, WearerAbilities abilities) {
+    /**
+     * Internal cache payload. It deliberately contains only immutable numbers and enums; the
+     * attachment itself provides instance identity and lifetime.
+     */
+    public record Entry(long gameTime, WearerAbilities abilities) {
+        public static final Entry EMPTY = new Entry(Long.MIN_VALUE, WearerAbilities.NONE);
     }
 }

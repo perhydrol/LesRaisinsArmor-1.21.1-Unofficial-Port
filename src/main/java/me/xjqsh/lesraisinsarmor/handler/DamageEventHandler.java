@@ -63,11 +63,13 @@ public final class DamageEventHandler {
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingDamagePost(LivingDamageEvent.Post event) {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide() || event.getNewDamage() <= 0.0F || !victim.isAlive()) {
+        if (victim.level().isClientSide() || event.getNewDamage() <= 0.0F) {
             return;
         }
 
-        if (WearerTags.isWearer(victim)) {
+        // A lethal hit still counts as an attack for the attacker's exposure rules. The victim's
+        // own rescue and hurt-exposure responses only make sense while it is still alive.
+        if (victim.isAlive() && WearerTags.isWearer(victim)) {
             List<EffectContribution> contributions = EquipmentService.resolve(victim).contributions();
             applyRescue(victim, event.getNewDamage(), contributions);
             applyExposure(victim, contributions, false);

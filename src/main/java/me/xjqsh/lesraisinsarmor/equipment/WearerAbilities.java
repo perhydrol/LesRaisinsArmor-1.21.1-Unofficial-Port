@@ -5,17 +5,18 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Derived, side-effect-free ability flags for one wearer. The cache stores only numbers and enums;
- * it never stores ItemStacks, levels or entities. Visibility products are pre-divided for the
- * exposed case so a perception event performs no equipment resolution.
+ * it never stores ItemStacks, levels or entities. Single-piece visibility is pre-multiplied into
+ * both the crouching and non-crouching values, while suit stealth only applies while crouching and
+ * is removed from the without-suit value used when exposed.
  */
 public record WearerAbilities(
         ResolvedEffect.StepSilence.Mode stepSilence,
         boolean stepSilenceFromSuit,
         double visibilityNormal,
-        double visibilityExposed,
+        double visibilityWithoutSuit,
         int visibilityStillTicks,
         double visibilityStillNormal,
-        double visibilityStillExposed,
+        double visibilityStillWithoutSuit,
         int exposureTicks,
         boolean exposeOnAttack,
         boolean exposeOnHurt,
@@ -37,15 +38,15 @@ public record WearerAbilities(
     }
 
     public double visibility(long gameTime, long exposedUntil, boolean still, boolean crouching) {
-        boolean exposed = exposedUntil > gameTime;
+        boolean suitStealth = crouching && exposedUntil <= gameTime;
         if (still && visibilityStillTicks > 0) {
-            return exposed ? visibilityStillExposed : visibilityStillNormal;
+            return suitStealth ? visibilityStillNormal : visibilityStillWithoutSuit;
         }
-        return exposed ? visibilityExposed : visibilityNormal;
+        return suitStealth ? visibilityNormal : visibilityWithoutSuit;
     }
 
     public boolean hasConditionalVisibility() {
-        return visibilityNormal != 1.0D || visibilityExposed != 1.0D
-                || visibilityStillNormal != 1.0D || visibilityStillExposed != 1.0D;
+        return visibilityNormal != 1.0D || visibilityWithoutSuit != 1.0D
+                || visibilityStillNormal != 1.0D || visibilityStillWithoutSuit != 1.0D;
     }
 }

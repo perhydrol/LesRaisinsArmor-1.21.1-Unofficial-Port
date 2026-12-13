@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import me.xjqsh.lesraisinsarmor.config.ClientConfig;
 import me.xjqsh.lesraisinsarmor.config.CommonConfig;
 import me.xjqsh.lesraisinsarmor.init.ModArmorMaterials;
+import me.xjqsh.lesraisinsarmor.init.ModAttachments;
 import me.xjqsh.lesraisinsarmor.init.ModCreativeTabs;
 import me.xjqsh.lesraisinsarmor.init.ModDataComponents;
 import me.xjqsh.lesraisinsarmor.init.ModEffects;
@@ -28,6 +29,7 @@ public class LesRaisinsArmor {
         }
 
         ModArmorMaterials.REGISTER.register(modEventBus);
+        ModAttachments.REGISTER.register(modEventBus);
         ModDataComponents.REGISTER.register(modEventBus);
         ModItems.REGISTER.register(modEventBus);
         ModEffects.REGISTER.register(modEventBus);

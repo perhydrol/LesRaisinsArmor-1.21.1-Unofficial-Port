@@ -8,17 +8,23 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Set;
-import java.util.WeakHashMap;
 
 /**
  * Scales the duration of a newly applied, finite mob effect once. The instance is mutated in place
  * so amplifier, source, particles, icon visibility, cures and the hidden effect chain are kept.
  * Infinite effects and zero-duration effects are never scaled, and refeeding the same instance
  * cannot compound the multiplier.
+ *
+ * <p>Tracking uses identity rather than equals/hashCode because a mob-effect instance's hash
+ * includes its mutable duration. The bounded identity set avoids retaining effect instances for
+ * the lifetime of the process while keeping the one-shot guarantee for ordinary applications.</p>
  */
 public final class EffectDurationRules {
-    private static final Set<MobEffectInstance> SCALED = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final int MAX_TRACKED_INSTANCES = 4096;
+    private static final Set<MobEffectInstance> SCALED =
+            Collections.newSetFromMap(new IdentityHashMap<>());
 
     private EffectDurationRules() {
     }
@@ -42,6 +48,9 @@ public final class EffectDurationRules {
         }
         if (multiplier == 1.0D) {
             return instance;
+        }
+        if (SCALED.size() >= MAX_TRACKED_INSTANCES) {
+            SCALED.clear();
         }
         if (!SCALED.add(instance)) {
             return instance;
