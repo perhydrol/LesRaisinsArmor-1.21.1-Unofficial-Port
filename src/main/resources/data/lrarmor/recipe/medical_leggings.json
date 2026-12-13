@@ -1,0 +1,21 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "equipment",
+    "pattern": ["STS",
+                "W W",
+                "T T"],
+    "key": {
+        "S":{
+            "tag": "c:leathers"
+        },
+        "W":{
+            "tag": "minecraft:wool"
+        },
+        "T":{
+            "tag": "c:ingots/iron"
+        }
+    },
+    "result": {
+        "id": "lrarmor:medical_leggings"
+    }
+}

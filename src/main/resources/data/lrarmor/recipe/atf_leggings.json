@@ -1,0 +1,21 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "equipment",
+    "pattern": ["STS",
+                "S S",
+                "SBS"],
+    "key": {
+        "T":{
+            "tag": "c:ingots/iron"
+        },
+        "S":{
+            "tag": "c:leathers"
+        },
+        "B":{
+            "tag": "c:dyes/gray"
+        }
+    },
+    "result": {
+        "id": "lrarmor:atf_leggings"
+    }
+}

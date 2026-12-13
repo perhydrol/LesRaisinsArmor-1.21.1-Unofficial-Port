@@ -1,10 +1,10 @@
 package me.xjqsh.lesraisinsarmor.client;
 
-import com.google.common.collect.ImmutableList;
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.client.resource.ArmorRenderConfigManager;
 import me.xjqsh.lesraisinsarmor.client.resource.data.ArmorPartRenderConfig;
 import me.xjqsh.lesraisinsarmor.client.resource.data.ArmorRenderConfig;
+import me.xjqsh.lesraisinsarmor.client.resource.data.PlayerModelPart;
 import me.xjqsh.lesraisinsarmor.item.LrArmorItem;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
@@ -14,131 +14,136 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderLivingEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(value = Dist.CLIENT)
+@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT)
 public class ClientHandler {
-//    @SubscribeEvent(priority = EventPriority.LOW)
-//    public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
-//        PlayerModel<AbstractClientPlayer> model = event.getRenderer().getModel();
-//        Player player = event.getEntity();
-//        resolveVisibleParts(player, EquipmentSlot.HEAD, model);
-//        resolveVisibleParts(player, EquipmentSlot.CHEST, model);
-//        resolveVisibleParts(player, EquipmentSlot.LEGS, model);
-//        resolveVisibleParts(player, EquipmentSlot.FEET, model);
-//    }
+    private static final Map<LivingEntity, Deque<List<VisibilityChange>>> PENDING_RESTORES = new WeakHashMap<>();
 
-    @SubscribeEvent
-    public static void onRenderEntity(RenderLivingEvent.Pre<?,?> event) {
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void onRenderEntity(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity living = event.getEntity();
+        restorePending(living);
+        if (event.isCanceled()) return;
+
         EntityModel<?> model = event.getRenderer().getModel();
-        if (model instanceof PlayerModel<?> playerModel){
-            resolveVisibleParts(living, EquipmentSlot.HEAD, playerModel);
-            resolveVisibleParts(living, EquipmentSlot.CHEST, playerModel);
-            resolveVisibleParts(living, EquipmentSlot.LEGS, playerModel);
-            resolveVisibleParts(living, EquipmentSlot.FEET, playerModel);
-        } else if (model instanceof HumanoidModel<?> humanoidModel){
-            resolveVisibleParts(living, EquipmentSlot.HEAD, humanoidModel);
-            resolveVisibleParts(living, EquipmentSlot.CHEST, humanoidModel);
-            resolveVisibleParts(living, EquipmentSlot.LEGS, humanoidModel);
-            resolveVisibleParts(living, EquipmentSlot.FEET, humanoidModel);
+        List<VisibilityChange> changes = new ArrayList<>();
+        if (model instanceof PlayerModel<?> playerModel) {
+            resolveVisibleParts(living, EquipmentSlot.HEAD, playerModel, changes);
+            resolveVisibleParts(living, EquipmentSlot.CHEST, playerModel, changes);
+            resolveVisibleParts(living, EquipmentSlot.LEGS, playerModel, changes);
+            resolveVisibleParts(living, EquipmentSlot.FEET, playerModel, changes);
+        } else if (model instanceof HumanoidModel<?> humanoidModel) {
+            resolveVisibleParts(living, EquipmentSlot.HEAD, humanoidModel, changes);
+            resolveVisibleParts(living, EquipmentSlot.CHEST, humanoidModel, changes);
+            resolveVisibleParts(living, EquipmentSlot.LEGS, humanoidModel, changes);
+            resolveVisibleParts(living, EquipmentSlot.FEET, humanoidModel, changes);
+        }
+
+        if (!changes.isEmpty()) {
+            PENDING_RESTORES.computeIfAbsent(living, key -> new ArrayDeque<>()).push(changes);
         }
     }
 
     @SubscribeEvent
-    public static void onRenderEntity(RenderLivingEvent.Post<?,?> event) {
-        EntityModel<?> model = event.getRenderer().getModel();
-        if (model instanceof PlayerModel<?> playerModel){
-            playerBodyParts(playerModel).forEach(part -> {
-                if (part!=null) part.visible = true;
-            });
-        } else if (model instanceof HumanoidModel<?> humanoidModel){
-            bodyParts(humanoidModel).forEach(part -> {
-                if (part!=null) part.visible = true;
-            });
+    public static void onRenderEntity(RenderLivingEvent.Post<?, ?> event) {
+        Deque<List<VisibilityChange>> pending = PENDING_RESTORES.get(event.getEntity());
+        if (pending == null || pending.isEmpty()) return;
+
+        restore(pending.pop());
+        if (pending.isEmpty()) {
+            PENDING_RESTORES.remove(event.getEntity());
         }
     }
 
-    private static Iterable<ModelPart> playerBodyParts(PlayerModel<?> playerModel) {
-        return ImmutableList.of(playerModel.body, playerModel.rightArm, playerModel.leftArm,
-                playerModel.rightLeg, playerModel.leftLeg, playerModel.head, playerModel.hat, playerModel.jacket,
-                playerModel.rightSleeve, playerModel.leftSleeve, playerModel.rightPants, playerModel.leftPants);
+    private static void restorePending(LivingEntity entity) {
+        Deque<List<VisibilityChange>> pending = PENDING_RESTORES.remove(entity);
+        if (pending == null) return;
+        while (!pending.isEmpty()) {
+            restore(pending.pop());
+        }
     }
 
-    private static Iterable<ModelPart> bodyParts(HumanoidModel<?> humanoidModel) {
-        return ImmutableList.of(humanoidModel.body, humanoidModel.rightArm, humanoidModel.leftArm,
-                humanoidModel.rightLeg, humanoidModel.leftLeg, humanoidModel.head, humanoidModel.hat);
+    private static void restore(List<VisibilityChange> changes) {
+        for (int i = changes.size() - 1; i >= 0; i--) {
+            VisibilityChange change = changes.get(i);
+            change.part().visible = change.visible();
+        }
     }
 
-    public static void resolveVisibleParts(LivingEntity living, EquipmentSlot slot, HumanoidModel<?> model) {
+    private static void resolveVisibleParts(LivingEntity living, EquipmentSlot slot, HumanoidModel<?> model,
+            List<VisibilityChange> changes) {
         Item item = living.getItemBySlot(slot).getItem();
-        if(item instanceof LrArmorItem lrArmor){
+        if (item instanceof LrArmorItem lrArmor) {
             ArmorRenderConfig config = getConfig(lrArmor);
             if (config == null) return;
             switch (slot) {
-                case HEAD -> setVisibility(config.helmet, model);
-                case CHEST -> setVisibility(config.chestplate, model);
-                case LEGS -> setVisibility(config.leggings, model);
-                case FEET -> setVisibility(config.boots, model);
+                case HEAD -> setVisibility(config.helmet, model, changes);
+                case CHEST -> setVisibility(config.chestplate, model, changes);
+                case LEGS -> setVisibility(config.leggings, model, changes);
+                case FEET -> setVisibility(config.boots, model, changes);
             }
         }
     }
 
-    private static void setVisibility(ArmorPartRenderConfig config, HumanoidModel<?> model) {
-        if (config == null) return;
-        for (var part : config.hideParts) {
-            switch (part){
-                case HEAD -> model.head.visible = false;
-                case HAT -> model.hat.visible = false;
-                case BODY -> model.body.visible = false;
-                case RIGHT_ARM -> model.rightArm.visible = false;
-                case LEFT_ARM -> model.leftArm.visible = false;
-                case RIGHT_LEG -> model.rightLeg.visible = false;
-                case LEFT_LEG -> model.leftLeg.visible = false;
+    private static void setVisibility(ArmorPartRenderConfig config, HumanoidModel<?> model,
+            List<VisibilityChange> changes) {
+        if (config == null || config.hideParts == null) return;
+        for (PlayerModelPart part : config.hideParts) {
+            ModelPart modelPart = getModelPart(part, model);
+            if (modelPart != null && modelPart.visible) {
+                changes.add(new VisibilityChange(modelPart, true));
+                modelPart.visible = false;
             }
         }
     }
 
-    public static void resolveVisibleParts(LivingEntity player, EquipmentSlot slot, PlayerModel<?> model) {
-        Item item = player.getItemBySlot(slot).getItem();
-        if(item instanceof LrArmorItem lrArmor){
-            ArmorRenderConfig config = getConfig(lrArmor);
-            if (config == null) return;
-            switch (slot) {
-                case HEAD -> setVisibility(config.helmet, model);
-                case CHEST -> setVisibility(config.chestplate, model);
-                case LEGS -> setVisibility(config.leggings, model);
-                case FEET -> setVisibility(config.boots, model);
+    private static ModelPart getModelPart(PlayerModelPart part, HumanoidModel<?> model) {
+        if (model instanceof PlayerModel<?> playerModel) {
+            switch (part) {
+                case JACKET:
+                    return playerModel.jacket;
+                case RIGHT_SLEEVE:
+                    return playerModel.rightSleeve;
+                case LEFT_SLEEVE:
+                    return playerModel.leftSleeve;
+                case RIGHT_PANTS:
+                    return playerModel.rightPants;
+                case LEFT_PANTS:
+                    return playerModel.leftPants;
+                default:
+                    break;
             }
         }
-    }
-
-    private static void setVisibility(ArmorPartRenderConfig config, PlayerModel<?> model) {
-        if (config == null) return;
-        for (var part : config.hideParts) {
-            switch (part){
-                case HEAD -> model.head.visible = false;
-                case HAT -> model.hat.visible = false;
-                case BODY -> model.body.visible = false;
-                case JACKET -> model.jacket.visible = false;
-                case RIGHT_ARM -> model.rightArm.visible = false;
-                case RIGHT_SLEEVE -> model.rightSleeve.visible = false;
-                case LEFT_ARM -> model.leftArm.visible = false;
-                case LEFT_SLEEVE -> model.leftSleeve.visible = false;
-                case RIGHT_LEG -> model.rightLeg.visible = false;
-                case RIGHT_PANTS -> model.rightPants.visible = false;
-                case LEFT_LEG -> model.leftLeg.visible = false;
-                case LEFT_PANTS -> model.leftPants.visible = false;
-            }
-        }
+        return switch (part) {
+            case HEAD -> model.head;
+            case HAT -> model.hat;
+            case BODY -> model.body;
+            case RIGHT_ARM -> model.rightArm;
+            case LEFT_ARM -> model.leftArm;
+            case RIGHT_LEG -> model.rightLeg;
+            case LEFT_LEG -> model.leftLeg;
+            default -> null;
+        };
     }
 
     private static ArmorRenderConfig getConfig(LrArmorItem lrArmor) {
         return ArmorRenderConfigManager.getInstance().getConfig(ResourceLocation.tryBuild(LesRaisinsArmor.MOD_ID, lrArmor.getSuitIdf()));
+    }
+
+    private record VisibilityChange(ModelPart part, boolean visible) {
     }
 }

@@ -5,34 +5,23 @@ import me.xjqsh.lesraisinsarmor.config.CommonConfig;
 import me.xjqsh.lesraisinsarmor.init.ModCreativeTabs;
 import me.xjqsh.lesraisinsarmor.init.ModEffects;
 import me.xjqsh.lesraisinsarmor.init.ModItems;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import org.slf4j.Logger;
 
 
-@Mod("lrarmor")
+@Mod(LesRaisinsArmor.MOD_ID)
 public class LesRaisinsArmor {
     public static final Logger LOGGER = LogUtils.getLogger();
     public static final String MOD_ID = "lrarmor";
 
-    public LesRaisinsArmor(){
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CommonConfig.init());
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+    public LesRaisinsArmor(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.COMMON, CommonConfig.init());
 
-        bus.addListener(this::onClientSetup);
-
-        ModItems.REGISTER.register(bus);
-        ModEffects.REGISTER.register(bus);
-        ModCreativeTabs.TABS.register(bus);
-    }
-
-    private void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-//            GeoArmorRenderer.registerArmorRenderer(LrArmorItem.class, BedrockArmorRenderer::new);
-        });
+        ModItems.REGISTER.register(modEventBus);
+        ModEffects.REGISTER.register(modEventBus);
+        ModCreativeTabs.TABS.register(modEventBus);
     }
 }

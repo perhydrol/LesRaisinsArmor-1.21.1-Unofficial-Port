@@ -1,17 +1,17 @@
 package me.xjqsh.lesraisinsarmor.datagen;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
-import me.xjqsh.lesraisinsarmor.item.LrArmorItem;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.world.item.Item;
-import net.minecraftforge.client.model.generators.ItemModelProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT)
 public class Items {
     @SubscribeEvent
     public static void dataGen(GatherDataEvent event) {
@@ -25,14 +25,14 @@ public class Items {
 
         @Override
         protected void registerModels() {
-            for(Item item : ForgeRegistries.ITEMS.getValues()){
-                if(item instanceof LrArmorItem){
-                    getBuilder(item.toString())
-                            .parent(getExistingFile(mcLoc("item/generated")))
-                            .texture("layer0", "item/"+ item);
-                }
-            }
-
+            BuiltInRegistries.ITEM.entrySet().stream()
+                    .filter(entry -> LesRaisinsArmor.MOD_ID.equals(entry.getKey().location().getNamespace()))
+                    .forEach(entry -> {
+                        String path = entry.getKey().location().getPath();
+                        getBuilder(path)
+                                .parent(getExistingFile(mcLoc("item/generated")))
+                                .texture("layer0", ResourceLocation.fromNamespaceAndPath(LesRaisinsArmor.MOD_ID, "item/" + path));
+                    });
         }
     }
 }

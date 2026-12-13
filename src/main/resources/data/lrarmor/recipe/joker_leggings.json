@@ -1,0 +1,24 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "equipment",
+    "pattern": ["SXS",
+                "WBW",
+                "S S"],
+    "key": {
+        "S":{
+            "tag": "c:leathers"
+        },
+        "B":{
+            "tag": "c:dyes/black"
+        },
+        "X":{
+            "tag": "c:dyes/white"
+        },
+        "W":{
+            "tag": "minecraft:wool"
+        }
+    },
+    "result": {
+        "id": "lrarmor:joker_leggings"
+    }
+}

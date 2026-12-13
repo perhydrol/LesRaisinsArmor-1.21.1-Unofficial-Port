@@ -2,17 +2,17 @@ package me.xjqsh.lesraisinsarmor.client;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.client.resource.ArmorRenderConfigManager;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT, modid = LesRaisinsArmor.MOD_ID)
+@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT)
 public class ClientSetupHandler {
     @SubscribeEvent
-    public static void onAddResourceListener(RegisterClientReloadListenersEvent event){
+    public static void onAddResourceListener(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(ArmorRenderConfigManager.getInstance());
     }
 }

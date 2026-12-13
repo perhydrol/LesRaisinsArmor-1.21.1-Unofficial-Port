@@ -1,0 +1,18 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "equipment",
+    "pattern": ["S S",
+                "STS",
+                "STS"],
+    "key": {
+        "T":{
+            "tag": "c:ingots/iron"
+        },
+        "S":{
+            "tag": "c:leathers"
+        }
+    },
+    "result": {
+        "id": "lrarmor:chemical_protective_chestplate"
+    }
+}
