@@ -3,13 +3,10 @@ package me.xjqsh.lesraisinsarmor.effect;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
 import me.xjqsh.lesraisinsarmor.equipment.WearerTags;
 import me.xjqsh.lesraisinsarmor.mixin.MobEffectInstanceDurationAccessor;
+import me.xjqsh.lesraisinsarmor.util.BoundedIdentitySet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.Set;
 
 /**
  * Scales the duration of a newly applied, finite mob effect once. The instance is mutated in place
@@ -22,9 +19,8 @@ import java.util.Set;
  * the lifetime of the process while keeping the one-shot guarantee for ordinary applications.</p>
  */
 public final class EffectDurationRules {
-    private static final int MAX_TRACKED_INSTANCES = 4096;
-    private static final Set<MobEffectInstance> SCALED =
-            Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final BoundedIdentitySet<MobEffectInstance> SCALED =
+            new BoundedIdentitySet<>(4096);
 
     private EffectDurationRules() {
     }
@@ -48,9 +44,6 @@ public final class EffectDurationRules {
         }
         if (multiplier == 1.0D) {
             return instance;
-        }
-        if (SCALED.size() >= MAX_TRACKED_INSTANCES) {
-            SCALED.clear();
         }
         if (!SCALED.add(instance)) {
             return instance;
