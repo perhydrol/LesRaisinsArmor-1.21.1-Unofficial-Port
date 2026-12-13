@@ -25,26 +25,31 @@ public final class AbilityCache {
     }
 
     public static WearerAbilities get(LivingEntity entity) {
+        return entry(entity).abilities();
+    }
+
+    public static Entry entry(LivingEntity entity) {
         if (!WearerTags.isWearer(entity)) {
             entity.removeData(ModAttachments.ABILITY_CACHE);
-            return WearerAbilities.NONE;
+            return Entry.EMPTY;
         }
         long now = entity.level().getGameTime();
         Entry entry = entity.getExistingDataOrNull(ModAttachments.ABILITY_CACHE);
         if (entry != null && entry.gameTime() != Long.MIN_VALUE
                 && now >= entry.gameTime() && now - entry.gameTime() < TTL_TICKS) {
-            return entry.abilities();
+            return entry;
         }
         if (!hasModArmor(entity)) {
             entity.removeData(ModAttachments.ABILITY_CACHE);
-            return WearerAbilities.NONE;
+            return Entry.EMPTY;
         }
         EquipmentSnapshot snapshot = EquipmentService.snapshot(entity);
         EffectResolver.Resolution resolution = EffectResolver.resolve(
                 snapshot, EffectResolver.Options.current());
         WearerAbilities abilities = derive(resolution.contributions());
-        entity.setData(ModAttachments.ABILITY_CACHE, new Entry(now, abilities));
-        return abilities;
+        Entry updated = new Entry(now, abilities, GearVolume.resolve(snapshot, abilities));
+        entity.setData(ModAttachments.ABILITY_CACHE, updated);
+        return updated;
     }
 
     public static WearerAbilities derive(List<EffectContribution> contributions) {
@@ -114,7 +119,7 @@ public final class AbilityCache {
      * Internal cache payload. It deliberately contains only immutable numbers and enums; the
      * attachment itself provides instance identity and lifetime.
      */
-    public record Entry(long gameTime, WearerAbilities abilities) {
-        public static final Entry EMPTY = new Entry(Long.MIN_VALUE, WearerAbilities.NONE);
+    public record Entry(long gameTime, WearerAbilities abilities, float gearVolume) {
+        public static final Entry EMPTY = new Entry(Long.MIN_VALUE, WearerAbilities.NONE, 0);
     }
 }
