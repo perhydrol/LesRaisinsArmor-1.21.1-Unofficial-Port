@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "me.xjqsh.lesraisinsarmor.compat.presencefootsteps.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "PresenceFootstepsMixin"
+  ]
+}
