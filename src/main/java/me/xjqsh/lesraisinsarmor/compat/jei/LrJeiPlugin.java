@@ -22,13 +22,12 @@ import net.neoforged.api.distmarker.OnlyIn;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -247,8 +246,8 @@ public final class LrJeiPlugin implements IModPlugin {
     }
 
     private static final class Category<T> extends AbstractRecipeCategory<T> {
-        private static final int WIDTH = 116;
-        private static final int HEIGHT = 96;
+        private static final int WIDTH = 160;
+        private static final int HEIGHT = 112;
         private final Adapter<T> adapter;
 
         private Category(RecipeType<T> type, Component title, IDrawable icon, Adapter<T> adapter) {
@@ -258,6 +257,11 @@ public final class LrJeiPlugin implements IModPlugin {
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, T recipe, IFocusGroup focuses) {
+            if (recipe instanceof SuitRuleRecord suit) {
+                // Match JEI information pages: R finds every candidate, U uses the visible slots.
+                builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT)
+                        .addItemStacks(stacks(suit.queryItems()));
+            }
             List<List<ResourceLocation>> groups = this.adapter.inputGroups(recipe);
             for (int i = 0; i < groups.size() && i < 4; i++) {
                 List<ItemStack> stacks = stacks(groups.get(i));
@@ -269,17 +273,8 @@ public final class LrJeiPlugin implements IModPlugin {
 
         @Override
         public void createRecipeExtras(IRecipeExtrasBuilder builder, T recipe, IFocusGroup focuses) {
-            List<Component> lines = this.adapter.lines(recipe);
-            int count = Math.min(5, lines.size());
-            for (int i = 0; i < count; i++) {
-                builder.addText(lines.get(i), 4, 26 + i * 10);
-            }
-        }
-
-        @Override
-        public void getTooltip(ITooltipBuilder tooltip, T recipe, IRecipeSlotsView slots,
-                double mouseX, double mouseY) {
-            tooltip.addAll(this.adapter.lines(recipe));
+            builder.addScrollBoxWidget(WIDTH - 8, HEIGHT - 28, 4, 24)
+                    .setContents(new ArrayList<>(this.adapter.lines(recipe)));
         }
 
         @Override

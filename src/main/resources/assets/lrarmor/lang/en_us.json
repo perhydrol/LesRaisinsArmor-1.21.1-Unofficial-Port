@@ -163,7 +163,7 @@
     "command.lrarmor.hud.reset": "Ability HUD settings restored to defaults",
 
     "viewer.lrarmor.plugin_compat": "Plugin Compatibility",
-    "viewer.lrarmor.suit_rules": "Suit Rules",
+    "viewer.lrarmor.suit_rules": "Suit Details",
     "viewer.lrarmor.ability_sources": "Ability Sources",
     "viewer.lrarmor.plugin_compat.note": "Shows compatibility only. Installation currently requires an operator command.",
     "viewer.lrarmor.plugin_compat.armor": "Armor: %s",
@@ -179,7 +179,7 @@
     "viewer.lrarmor.ability.varies": "Values can differ between sources",
     "viewer.lrarmor.ability.suit_condition": "Requires the complete combination shown above",
     "emi.category.lrarmor.plugin_compatibility": "Plugin Compatibility",
-    "emi.category.lrarmor.suit_rules": "Suit Rules",
+    "emi.category.lrarmor.suit_rules": "Suit Details",
     "emi.category.lrarmor.ability_sources": "Ability Sources",
 
     "command.lrarmor.profile.started": "Render profile %s started for %s s (warmup %s s)",

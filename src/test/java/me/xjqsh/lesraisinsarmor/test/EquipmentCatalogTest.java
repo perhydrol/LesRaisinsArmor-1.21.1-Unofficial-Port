@@ -4,6 +4,7 @@ import me.xjqsh.lesraisinsarmor.compat.viewer.EquipmentCatalog;
 import me.xjqsh.lesraisinsarmor.compat.viewer.EquipmentCatalog.CatalogItem;
 import me.xjqsh.lesraisinsarmor.compat.viewer.EquipmentCatalog.PluginCompatibilityRecord;
 import me.xjqsh.lesraisinsarmor.compat.viewer.EquipmentCatalog.SuitRuleRecord;
+import me.xjqsh.lesraisinsarmor.compat.viewer.ViewerText;
 import me.xjqsh.lesraisinsarmor.data.SuitDefinition;
 import me.xjqsh.lesraisinsarmor.effect.EffectSpec;
 import me.xjqsh.lesraisinsarmor.effect.EffectTypes;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -69,6 +71,30 @@ class EquipmentCatalogTest {
         assertTrue(page.candidates(ArmorItem.Type.CHESTPLATE).contains(TestDefinitions.id("joker_armed_chestplate")));
         assertTrue(page.candidates(ArmorItem.Type.LEGGINGS).isEmpty());
         assertTrue(page.candidates(ArmorItem.Type.BOOTS).isEmpty());
+    }
+
+    @Test
+    void suitLookupIncludesEveryAlternativeWithoutRequiringAnEquippedSet() {
+        var helmet = TestDefinitions.id("a_helmet");
+        var alternate = TestDefinitions.id("b_helmet");
+        var chest = TestDefinitions.id("a_chest");
+        TestDefinitions definitions = new TestDefinitions()
+                .armor("a_helmet", "a", ArmorItem.Type.HELMET, List.of(), List.of())
+                .armor("b_helmet", "b", ArmorItem.Type.HELMET, List.of(), List.of())
+                .armor("a_chest", "a", ArmorItem.Type.CHESTPLATE, List.of(), List.of())
+                .armor("b_chest", "b", ArmorItem.Type.CHESTPLATE, List.of(), List.of())
+                .suit("a", new SuitDefinition(
+                        List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE),
+                        ArmorItem.Type.CHESTPLATE, List.of(scanEffect()),
+                        Map.of(ArmorItem.Type.HELMET, List.of(TestDefinitions.id("a"), TestDefinitions.id("b"))),
+                        0, ""));
+        EquipmentCatalog catalog = catalog(definitions, List.of(
+                item(definitions, "a_helmet", null), item(definitions, "b_helmet", null),
+                item(definitions, "a_chest", null), item(definitions, "b_chest", null)));
+
+        SuitRuleRecord page = catalog.suitRules().getFirst();
+        assertEquals(Set.of(helmet, alternate, chest), Set.copyOf(page.queryItems()));
+        assertEquals(List.of(List.of(helmet, alternate), List.of(chest)), ViewerText.inputGroups(page));
     }
 
     @Test

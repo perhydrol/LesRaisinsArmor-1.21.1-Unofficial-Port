@@ -85,7 +85,13 @@ The **Bullet resistance** column shows the default damage reduction against stan
 | Epic Fight | Armor follows your character's combat animations. |
 | Presence Footsteps | When Joker's silent movement is active, it also silences ground footsteps and footwear sounds from this mod. Sprinting, jumping, landing, and water sounds still play. In multiplayer, listeners also need this port installed for the effect to apply on their clients. |
 | Iris | Ore scans default to outlines when a shader pack is active. |
-| JEI / EMI | Alongside crafting recipes, use **Plugin Compatibility** to check which plugins fit a piece of armor, **Suit Rules** to see which pieces you can mix, and **Ability Sources** to find gear that grants a particular ability. |
+| JEI / EMI | Browse suit details, plugin compatibility, and ability sources from the item list. |
+
+### How can I check set bonuses before crafting?
+
+Left-click an armor piece in the JEI or EMI item list, or hover over it and press **R**. Open the **Suit Details** tab to see required pieces, alternatives, bonuses, penalties, and activation conditions. You don't need to own or equip the armor. For longer descriptions, scroll in JEI or use the page arrows in EMI.
+
+Right-click an item or press **U** to see its uses, including any matching **Plugin Compatibility**, **Suit Details**, and **Ability Sources** pages.
 
 ### Can I install armor plugins in Survival?
 

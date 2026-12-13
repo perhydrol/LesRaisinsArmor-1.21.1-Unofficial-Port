@@ -3,11 +3,10 @@ package me.xjqsh.lesraisinsarmor.compat.emi;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
-import dev.emi.emi.api.recipe.BasicEmiRecipe;
+import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import dev.emi.emi.api.widget.WidgetHolder;
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.client.profile.ProfileSession;
 import me.xjqsh.lesraisinsarmor.client.profile.RenderProfiler;
@@ -20,7 +19,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -98,16 +96,17 @@ public final class LrEmiPlugin implements EmiPlugin {
         return ResourceLocation.fromNamespaceAndPath(LesRaisinsArmor.MOD_ID, path);
     }
 
-    private static final class PageRecipe extends BasicEmiRecipe {
-        private static final int WIDTH = 116;
-        private static final int ROWS = 8;
-
-        private final List<Component> lines;
+    private static final class PageRecipe extends EmiInfoRecipe {
+        private final EmiRecipeCategory category;
 
         private PageRecipe(EmiRecipeCategory category, ResourceLocation id,
                 List<List<ResourceLocation>> groups, List<Component> lines) {
-            super(category, id, WIDTH, 96);
-            this.lines = List.copyOf(lines);
+            super(ingredients(groups), lines, id);
+            this.category = category;
+        }
+
+        private static List<EmiIngredient> ingredients(List<List<ResourceLocation>> groups) {
+            List<EmiIngredient> ingredients = new ArrayList<>(groups.size());
             for (List<ResourceLocation> group : groups) {
                 List<EmiStack> stacks = new ArrayList<>(group.size());
                 for (ResourceLocation itemId : group) {
@@ -117,38 +116,27 @@ public final class LrEmiPlugin implements EmiPlugin {
                     }
                 }
                 if (!stacks.isEmpty()) {
-                    this.inputs.add(EmiIngredient.of(stacks));
+                    ingredients.add(EmiIngredient.of(stacks));
                 }
             }
+            return ingredients;
         }
 
         @Override
-        public boolean supportsRecipeTree() {
-            return false;
+        public EmiRecipeCategory getCategory() {
+            return category;
         }
 
         @Override
-        public void addWidgets(WidgetHolder widgets) {
-            for (int i = 0; i < this.inputs.size() && i < 4; i++) {
-                widgets.addSlot(this.inputs.get(i), 4 + i * 20, 4);
-            }
-            var font = Minecraft.getInstance().font;
-            int y = 26;
-            int rows = 0;
-            for (Component line : this.lines) {
-                List<FormattedCharSequence> split = font.split(line, WIDTH - 8);
-                for (FormattedCharSequence text : split) {
-                    if (rows++ >= ROWS) {
-                        break;
-                    }
-                    widgets.addText(text, 4, y, 0x404040, false);
-                    y += 10;
-                }
-                if (rows >= ROWS) {
-                    break;
-                }
-            }
-            widgets.addTooltipText(this.lines, 0, 0, WIDTH, 96);
+        public List<EmiStack> getOutputs() {
+            // EMI indexes info pages by their subjects, without adding them to the crafting tree.
+            return SUIT_RULES_ID.equals(category.getId()) ? super.getOutputs() : List.of();
+        }
+
+        @Override
+        public int getDisplayHeight() {
+            // EmiInfoRecipe paginates wrapped text that exceeds the available height.
+            return Math.min(112, super.getDisplayHeight());
         }
     }
 }

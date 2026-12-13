@@ -163,7 +163,7 @@
     "command.lrarmor.hud.reset": "主动能力 HUD 设置已恢复默认",
 
     "viewer.lrarmor.plugin_compat": "插件兼容性",
-    "viewer.lrarmor.suit_rules": "套装规则",
+    "viewer.lrarmor.suit_rules": "套装详情",
     "viewer.lrarmor.ability_sources": "能力来源",
     "viewer.lrarmor.plugin_compat.note": "仅展示兼容关系，当前安装仍需要管理员命令。",
     "viewer.lrarmor.plugin_compat.armor": "护甲：%s",
@@ -179,7 +179,7 @@
     "viewer.lrarmor.ability.varies": "不同来源的数值可能不同",
     "viewer.lrarmor.ability.suit_condition": "需要上方展示的完整组合",
     "emi.category.lrarmor.plugin_compatibility": "插件兼容性",
-    "emi.category.lrarmor.suit_rules": "套装规则",
+    "emi.category.lrarmor.suit_rules": "套装详情",
     "emi.category.lrarmor.ability_sources": "能力来源",
 
     "command.lrarmor.profile.started": "渲染性能采集 %s 已开始，%s 秒，预热 %s 秒",
