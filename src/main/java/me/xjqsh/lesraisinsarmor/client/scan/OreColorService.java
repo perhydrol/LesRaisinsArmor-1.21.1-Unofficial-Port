@@ -28,8 +28,8 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class OreColorService {
     public static final int FALLBACK_COLOR = 0xFFFFD54A;
+    private static final long RETRY_DELAY_MILLIS = 5_000L;
 
-    private static volatile Map<ResourceLocation, Integer> colors = Map.of();
     private static volatile Map<Block, Integer> byBlock = new java.util.HashMap<>();
     private static Map<ResourceLocation, OreColorEntry> entries = Map.of();
     private static OreColorCache.Loaded loaded = OreColorCache.Loaded.empty();
@@ -38,6 +38,7 @@ public final class OreColorService {
     private static boolean modelsReady;
     private static int generation;
     private static boolean initialized;
+    private static long retryAfterMillis;
 
     private OreColorService() {
     }
@@ -71,13 +72,21 @@ public final class OreColorService {
         generation++;
         rebuilding = false;
         dirty = true;
+        retryAfterMillis = 0L;
         publish(Map.of());
     }
 
     public static void tick() {
-        if (dirty && !rebuilding && modelsReady) {
+        if (dirty && !rebuilding && modelsReady && Util.getMillis() >= retryAfterMillis) {
             dirty = false;
-            rebuild();
+            try {
+                rebuild();
+            } catch (RuntimeException exception) {
+                LesRaisinsArmor.LOGGER.warn("Could not rebuild ore colour table", exception);
+                rebuilding = false;
+                dirty = true;
+                retryAfterMillis = Util.getMillis() + RETRY_DELAY_MILLIS;
+            }
         }
     }
 
@@ -116,7 +125,7 @@ public final class OreColorService {
             library = OreColorExtractor.backgroundLibrary();
         } catch (RuntimeException exception) {
             LesRaisinsArmor.LOGGER.warn("Could not build ore colour background library", exception);
-            rebuilding = false;
+            failRebuild(taskGeneration);
             return;
         }
         int reused = 0;
@@ -145,7 +154,9 @@ public final class OreColorService {
             } else {
                 misses.add(prepared);
                 nextColors.put(id, fallback(id));
-                RenderProfiler.recordOreColor(false, false, prepared.samples().size());
+                int sampleCount = prepared.samples().stream()
+                        .mapToInt(OreColorAlgorithm.SampleBuffer::count).sum();
+                RenderProfiler.recordOreColor(false, false, sampleCount);
             }
         }
         publish(nextColors);
@@ -153,7 +164,7 @@ public final class OreColorService {
             publishEntries(taskGeneration, nextColors, nextEntries);
             return;
         }
-        CompletableFuture.runAsync(() -> {
+        CompletableFuture<Void> task = CompletableFuture.runAsync(() -> {
             Map<ResourceLocation, OreColorEntry> built = new LinkedHashMap<>();
             Map<ResourceLocation, Integer> builtColors = new LinkedHashMap<>(nextColors);
             for (OreColorExtractor.Prepared prepared : misses) {
@@ -161,8 +172,15 @@ public final class OreColorService {
                 OreColorAlgorithm.Result result;
                 try {
                     result = prepared.pick();
+                } catch (RuntimeException exception) {
+                    LesRaisinsArmor.LOGGER.warn(
+                            "Could not cluster ore colour for {}", prepared.blockId(), exception);
+                    result = null;
                 } finally {
                     RenderProfiler.end(ProfileSession.Probe.ORE_COLOR_CLUSTER, start);
+                }
+                if (result == null) {
+                    continue;
                 }
                 int color = result.usable() && result.confidence() >= 0.08F
                         ? result.argb() : fallback(prepared.blockId());
@@ -183,6 +201,12 @@ public final class OreColorService {
                 publishEntries(taskGeneration, builtColors, merged);
             });
         }, Util.backgroundExecutor());
+        task.whenComplete((ignored, error) -> {
+            if (error != null) {
+                LesRaisinsArmor.LOGGER.warn("Ore colour clustering task failed", error);
+                Minecraft.getInstance().execute(() -> failRebuild(taskGeneration));
+            }
+        });
     }
 
     private static void publishEntries(int taskGeneration, Map<ResourceLocation, Integer> nextColors,
@@ -190,12 +214,27 @@ public final class OreColorService {
         if (taskGeneration != generation) {
             return;
         }
-        publish(nextColors);
-        entries = Map.copyOf(nextEntries);
-        loaded = new OreColorCache.Loaded(currentPacks(), nextEntries);
+        try {
+            publish(nextColors);
+            entries = Map.copyOf(nextEntries);
+            loaded = new OreColorCache.Loaded(currentPacks(), nextEntries);
+            OreColorCache.save(currentPacks(), entries.values());
+            RenderProfiler.recordOreColor(false, true, 0);
+        } catch (RuntimeException exception) {
+            LesRaisinsArmor.LOGGER.warn("Could not publish ore colour entries", exception);
+            failRebuild(taskGeneration);
+        } finally {
+            rebuilding = false;
+        }
+    }
+
+    private static void failRebuild(int taskGeneration) {
+        if (taskGeneration != generation) {
+            return;
+        }
         rebuilding = false;
-        OreColorCache.save(currentPacks(), entries.values());
-        RenderProfiler.recordOreColor(false, true, 0);
+        dirty = true;
+        retryAfterMillis = Util.getMillis() + RETRY_DELAY_MILLIS;
     }
 
     private static void publish(Map<ResourceLocation, Integer> next) {
@@ -207,7 +246,6 @@ public final class OreColorService {
                 blockCopy.put(block, entry.getValue());
             }
         }
-        colors = colorCopy;
         byBlock = blockCopy;
     }
 

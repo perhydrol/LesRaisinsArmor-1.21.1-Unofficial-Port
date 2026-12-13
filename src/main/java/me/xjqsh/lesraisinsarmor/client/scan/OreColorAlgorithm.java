@@ -158,7 +158,8 @@ public final class OreColorAlgorithm {
             minerals.add(lab);
         }
         if (minerals.size() < 8) {
-            return new Result(0, 0.0F, minerals.size(), opaque, 0, Reason.BACKGROUND_REMOVED_ALL);
+            return new Result(0, 0.0F, minerals.size(), opaque, 0,
+                    background == null ? Reason.TOO_FEW_SAMPLES : Reason.BACKGROUND_REMOVED_ALL);
         }
         if (background != null && minerals.size() < Math.max(8, opaque / 100)) {
             return new Result(0, 0.0F, minerals.size(), opaque, 0, Reason.TOO_FEW_SAMPLES);
@@ -239,26 +240,6 @@ public final class OreColorAlgorithm {
         Reason reason = background == null ? Reason.NO_BACKGROUND : Reason.CLUSTERED;
         return new Result(OreColorMath.displayColor(centers.get(best)), confidence,
                 minerals.size(), opaque, centers.size(), reason);
-    }
-
-    public static double mineralFraction(SampleBuffer ore, @Nullable Grid background) {
-        if (ore == null || ore.count() == 0) {
-            return 0.0D;
-        }
-        int opaque = 0;
-        int mineral = 0;
-        for (int i = 0; i < ore.count(); i++) {
-            int color = ore.argb()[i];
-            if (OreColorMath.alpha(color) < 32) {
-                continue;
-            }
-            opaque++;
-            if (background == null || !background.matchesBackground(
-                    OreColorMath.toOklab(color))) {
-                mineral++;
-            }
-        }
-        return opaque == 0 ? 0.0D : (double) mineral / opaque;
     }
 
     private static List<double[]> seeds(List<double[]> minerals) {

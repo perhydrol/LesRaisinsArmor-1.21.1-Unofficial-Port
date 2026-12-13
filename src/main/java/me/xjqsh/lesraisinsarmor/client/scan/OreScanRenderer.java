@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -43,6 +44,7 @@ import java.util.SequencedMap;
 @EventBusSubscriber(modid = me.xjqsh.lesraisinsarmor.LesRaisinsArmor.MOD_ID, value = Dist.CLIENT)
 public final class OreScanRenderer {
     private static int geometrySession = -1;
+    private static int geometryFingerprint;
     private static OreScanGeometry.Geometry geometry;
 
     private OreScanRenderer() {
@@ -57,6 +59,7 @@ public final class OreScanRenderer {
         if (result == null) {
             geometry = null;
             geometrySession = -1;
+            geometryFingerprint = 0;
             return;
         }
         if (IrisCompat.isRenderingShadowPass()) {
@@ -68,22 +71,29 @@ public final class OreScanRenderer {
         if (level == null) {
             return;
         }
-        if (geometry == null || geometrySession != result.session()) {
+        long now = level.getGameTime();
+        if (result.expired(now)) {
+            return;
+        }
+        int fingerprint = blockFingerprint(result, level);
+        if (geometry == null || geometrySession != result.session()
+                || geometryFingerprint != fingerprint) {
             long start = RenderProfiler.begin(ProfileSession.Probe.SCAN_GEOMETRY_BUILD);
             try {
                 geometry = OreScanGeometry.build(result, level);
                 geometrySession = result.session();
+                geometryFingerprint = fingerprint;
                 RenderProfiler.recordScanGeometry(geometry.blocks(), geometry.vertices());
             } catch (RuntimeException exception) {
                 geometry = null;
                 geometrySession = -1;
+                geometryFingerprint = 0;
                 return;
             } finally {
                 RenderProfiler.end(ProfileSession.Probe.SCAN_GEOMETRY_BUILD, start);
             }
         }
-        long now = level.getGameTime();
-        if (geometry == null || result.expired(now)) {
+        if (geometry == null) {
             return;
         }
         double reveal = result.revealRadius(now);
@@ -120,19 +130,21 @@ public final class OreScanRenderer {
                     buffers.endBatch(ScanRenderTypes.SURFACES);
                 }
             }
-            drewLines = drawLines(buffers, poseStack.last().pose(), geometry.visibleLines(),
-                    cameraPos, result, level, reveal, alpha, ScanRenderTypes.VISIBLE_LINES);
-            if (drewLines) {
-                buffers.endBatch(ScanRenderTypes.VISIBLE_LINES);
-            }
             if (hidden) {
-                boolean drewHidden = drawLines(buffers, poseStack.last().pose(),
-                        geometry.hiddenLines(), cameraPos, result, level, reveal, alpha * 0.45F,
+                boolean drewOutline = drawLines(buffers, poseStack.last().pose(),
+                        geometry.outlineLines(), cameraPos, result, level, reveal, alpha * 0.45F,
                         ScanRenderTypes.XRAY_LINES);
-                if (drewHidden) {
+                if (drewOutline) {
                     buffers.endBatch(ScanRenderTypes.XRAY_LINES);
                     drewLines = true;
                 }
+            }
+            boolean drewVisible = drawLines(buffers, poseStack.last().pose(),
+                    geometry.visibleLines(), cameraPos, result, level, reveal, alpha,
+                    ScanRenderTypes.VISIBLE_LINES);
+            if (drewVisible) {
+                buffers.endBatch(ScanRenderTypes.VISIBLE_LINES);
+                drewLines = true;
             }
         } finally {
             modelView.popMatrix();
@@ -180,11 +192,30 @@ public final class OreScanRenderer {
             float r = ((line.color() >> 16) & 0xFF) / 255.0F;
             float g = ((line.color() >> 8) & 0xFF) / 255.0F;
             float b = (line.color() & 0xFF) / 255.0F;
-            vertex(consumer, matrix, line.from(), camera, r, g, b, alpha);
-            vertex(consumer, matrix, line.to(), camera, r, g, b, alpha);
+            float nx = Math.abs(line.to().getX() - line.from().getX());
+            float ny = Math.abs(line.to().getY() - line.from().getY());
+            float nz = Math.abs(line.to().getZ() - line.from().getZ());
+            float length = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+            if (length > 0.0F) {
+                nx /= length;
+                ny /= length;
+                nz /= length;
+            } else {
+                nx = 1.0F;
+            }
+            vertex(consumer, matrix, line.from(), camera, r, g, b, alpha, nx, ny, nz);
+            vertex(consumer, matrix, line.to(), camera, r, g, b, alpha, nx, ny, nz);
             drew = true;
         }
         return drew;
+    }
+
+    private static int blockFingerprint(ScanClientState.Result result, ClientLevel level) {
+        int hash = 1;
+        for (BlockPos pos : result.positions()) {
+            hash = 31 * hash + (level.isLoaded(pos) ? Block.getId(level.getBlockState(pos)) : 0);
+        }
+        return hash;
     }
 
     private static boolean visible(ClientLevel level, ScanClientState.Result result, BlockPos pos,
@@ -193,9 +224,9 @@ public final class OreScanRenderer {
     }
 
     private static void vertex(VertexConsumer consumer, Matrix4f matrix, BlockPos pos, Vec3 camera,
-            float r, float g, float b, float alpha) {
+            float r, float g, float b, float alpha, float nx, float ny, float nz) {
         consumer.addVertex(matrix, (float) (pos.getX() - camera.x), (float) (pos.getY() - camera.y),
-                (float) (pos.getZ() - camera.z)).setColor(r, g, b, alpha).setNormal(1.0F, 0.0F, 0.0F);
+                (float) (pos.getZ() - camera.z)).setColor(r, g, b, alpha).setNormal(nx, ny, nz);
     }
 
     /**

@@ -57,6 +57,38 @@ class OreColorAlgorithmTest {
     }
 
     @Test
+    void lightQuartzClusterSurvivesTheNeutralHostEnvelope() {
+        int grey = 0xFF7F7F7F;
+        int quartz = 0xFFF0ECE0;
+        OreColorAlgorithm.SampleBuffer samples = samples(new int[]{
+                grey, grey, grey, grey, grey, grey, grey, grey,
+                quartz, quartz, quartz, quartz, quartz, quartz, quartz, quartz
+        });
+        OreColorAlgorithm.Grid background = OreColorAlgorithm.Grid.of(2, 2,
+                new int[]{grey, grey, grey, grey}, 0.02D);
+        OreColorAlgorithm.Result result = OreColorAlgorithm.pick(samples, background);
+        assertTrue(result.usable(), result.toString());
+        assertTrue(OreColorMath.toOklab(result.argb())[0] > 0.7D);
+    }
+
+    @Test
+    void chromaticMineralInsideTheEnvelopeStillSurvives() {
+        int grey = 0xFF7F7F7F;
+        int beigeIron = 0xFFC8A060;
+        OreColorAlgorithm.SampleBuffer samples = samples(new int[]{
+                grey, grey, grey, grey, grey, grey, grey, grey,
+                beigeIron, beigeIron, beigeIron, beigeIron,
+                beigeIron, beigeIron, beigeIron, beigeIron
+        });
+        OreColorAlgorithm.Grid background = OreColorAlgorithm.Grid.of(2, 2,
+                new int[]{grey, grey, grey, grey}, 0.02D);
+        OreColorAlgorithm.Result result = OreColorAlgorithm.pick(samples, background);
+        assertTrue(result.usable(), result.toString());
+        double[] lab = OreColorMath.toOklab(result.argb());
+        assertTrue(Math.sqrt(lab[1] * lab[1] + lab[2] * lab[2]) >= 0.025D);
+    }
+
+    @Test
     void standaloneTextureKeepsPixelsWithoutBackground() {
         OreColorAlgorithm.SampleBuffer samples = samples(new int[]{
                 0xFF202020, 0xFF404040, 0xFF606060, 0xFF808080,

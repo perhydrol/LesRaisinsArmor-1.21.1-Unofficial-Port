@@ -119,7 +119,7 @@ public final class ScanClientState {
         }
 
         public float fadeAlpha(long now) {
-            long remaining = endTick - (now - startTick);
+            long remaining = endTick - now;
             if (remaining >= 12L) {
                 return 1.0F;
             }

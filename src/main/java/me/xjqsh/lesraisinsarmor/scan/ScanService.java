@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,7 +36,6 @@ import java.util.UUID;
  */
 public final class ScanService {
     private static final int GLOBAL_BUDGET_PER_TICK = 4096;
-    private static final int MAX_CANDIDATES = 1024;
     private static final int MAX_RESULTS = ScanResultPayload.MAX_RESULTS;
     private static final int MIN_REQUEST_INTERVAL = 10;
     private static final int JOB_TIMEOUT_TICKS = 600;
@@ -86,7 +84,8 @@ public final class ScanService {
 
         int session = nextSession++;
         Job job = new Job(id, session, player.serverLevel().dimension(), player.blockPosition(),
-                selection.source(), player.serverLevel().dimension().location(),
+                selection.source(), player.serverLevel().dimension().location(), costStack,
+                BuiltInRegistries.ITEM.getKey(costStack.getItem()),
                 Math.round(selection.scan().radius()), selection.scan().durationTicks(),
                 selection.scan().cooldownTicks(), selection.scan().durabilityCost(), serverTick);
         JOBS.put(id, job);
@@ -153,11 +152,7 @@ public final class ScanService {
             if (!state.is(ModTags.ORES) || state.is(ModTags.ORE_SCAN_BLACKLIST)) {
                 continue;
             }
-            if (job.ores.size() < MAX_CANDIDATES) {
-                job.ores.add(pos.immutable());
-            } else {
-                job.outputTruncated = true;
-            }
+            job.ores.offer(pos);
         }
         if (job.cursor >= total) {
             finish(player, job);
@@ -173,7 +168,9 @@ public final class ScanService {
             return;
         }
         ItemStack costStack = player.getItemBySlot(job.source.armorSlot().getSlot());
-        if (!hasDurability(costStack, job.durabilityCost, player)) {
+        if (costStack != job.sourceStack
+                || !job.sourceItemId.equals(BuiltInRegistries.ITEM.getKey(costStack.getItem()))
+                || !hasDurability(costStack, job.durabilityCost, player)) {
             return;
         }
         if (!player.getAbilities().instabuild && !costStack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE)) {
@@ -187,18 +184,15 @@ public final class ScanService {
             return;
         }
 
-        job.ores.sort(Comparator.comparingDouble((BlockPos pos) -> pos.distSqr(job.center))
-                .thenComparingInt(BlockPos::getX)
-                .thenComparingInt(BlockPos::getY)
-                .thenComparingInt(BlockPos::getZ));
-        List<Integer> packed = new ArrayList<>(Math.min(MAX_RESULTS, job.ores.size()));
-        for (int i = 0; i < job.ores.size() && i < MAX_RESULTS; i++) {
-            packed.add(ScanResultPayload.pack(job.center, job.ores.get(i)));
+        List<BlockPos> selected = job.ores.sorted();
+        List<Integer> packed = new ArrayList<>(Math.min(MAX_RESULTS, selected.size()));
+        for (int i = 0; i < selected.size() && i < MAX_RESULTS; i++) {
+            packed.add(ScanResultPayload.pack(job.center, selected.get(i)));
         }
         ScanResultPayload payload = new ScanResultPayload(job.session, job.dimensionId, job.center,
                 job.durationTicks, packed);
         PacketDistributor.sendToPlayer(player, payload);
-        if (job.ores.isEmpty()) {
+        if (selected.isEmpty()) {
             player.displayClientMessage(Component.translatable("lrarmor.scan.empty")
                     .withStyle(ChatFormatting.GRAY), true);
         }
@@ -245,28 +239,33 @@ public final class ScanService {
         private final BlockPos center;
         private final me.xjqsh.lesraisinsarmor.effect.EffectSource source;
         private final ResourceLocation dimensionId;
+        private final ItemStack sourceStack;
+        private final ResourceLocation sourceItemId;
         private final int radius;
         private final ScanVolume volume;
+        private final NearestOres ores;
         private final int durationTicks;
         private final int cooldownTicks;
         private final int durabilityCost;
         private final long startedTick;
-        private final List<BlockPos> ores = new ArrayList<>();
         private int cursor;
         private boolean done;
-        private boolean outputTruncated;
 
         private Job(UUID playerId, int session, ResourceKey<Level> dimension, BlockPos center,
                 me.xjqsh.lesraisinsarmor.effect.EffectSource source, ResourceLocation dimensionId,
-                int radius, int durationTicks, int cooldownTicks, int durabilityCost, long startedTick) {
+                ItemStack sourceStack, ResourceLocation sourceItemId, int radius, int durationTicks,
+                int cooldownTicks, int durabilityCost, long startedTick) {
             this.playerId = playerId;
             this.session = session;
             this.dimension = dimension;
             this.center = center;
             this.source = source;
             this.dimensionId = dimensionId;
+            this.sourceStack = sourceStack;
+            this.sourceItemId = sourceItemId;
             this.radius = radius;
             this.volume = new ScanVolume(radius);
+            this.ores = new NearestOres(center, MAX_RESULTS);
             this.durationTicks = durationTicks;
             this.cooldownTicks = cooldownTicks;
             this.durabilityCost = durabilityCost;

@@ -17,11 +17,12 @@ import java.util.Set;
 
 /**
  * One immutable geometry build per scan result. Visible faces keep their baked UVs and block tint
- * for a full-bright textured surface; exposed edges are bright lines and occluded-face edges are
- * weak x-ray lines. Internal faces between solid neighbours are not submitted.
+ * for a full-bright textured surface; exposed edges are bright, depth-tested lines and the full
+ * block silhouette is available as a weak x-ray outline. Drawing the full silhouette avoids
+ * classifying an ore as visible just because it touches air behind a wall.
  *
- * <p>The build is client-thread-only. It is invalidated when the scan session ends or resources
- * reload; no block or model reference is retained beyond that lifetime.</p>
+ * <p>The build is client-thread-only. It is rebuilt when the scan session ends, resources reload,
+ * or the client-side block states at the bounded result positions change.</p>
  */
 public final class OreScanGeometry {
     public static final int MAX_BLOCKS = 512;
@@ -33,7 +34,7 @@ public final class OreScanGeometry {
     }
 
     public record Geometry(int session, List<Quad> quads, List<Line> visibleLines,
-            List<Line> hiddenLines, int blocks, int vertices) {
+            List<Line> outlineLines, int blocks, int vertices) {
     }
 
     private OreScanGeometry() {
@@ -42,7 +43,7 @@ public final class OreScanGeometry {
     public static Geometry build(ScanClientState.Result result, net.minecraft.client.multiplayer.ClientLevel level) {
         List<Quad> quads = new ArrayList<>();
         Set<Edge> visible = new LinkedHashSet<>();
-        Set<Edge> hidden = new LinkedHashSet<>();
+        Set<Edge> outline = new LinkedHashSet<>();
         int blocks = 0;
         int vertices = 0;
         for (BlockPos pos : result.positions()) {
@@ -61,12 +62,13 @@ public final class OreScanGeometry {
             if (tint == -1) {
                 tint = 0xFFFFFF;
             }
+            int color = OreColorService.colorFor(state);
             for (Direction direction : Direction.values()) {
                 BlockPos neighbour = pos.relative(direction);
                 boolean occluded = level.isLoaded(neighbour)
                         && level.getBlockState(neighbour).isSolidRender(level, neighbour);
+                addFaceEdges(outline, pos, direction, color);
                 if (occluded) {
-                    addFaceEdges(hidden, pos, direction, OreColorService.colorFor(state));
                     continue;
                 }
                 List<BakedQuad> faceQuads = model.getQuads(state, direction, random);
@@ -74,7 +76,7 @@ public final class OreScanGeometry {
                     quads.add(new Quad(pos, quad, tint));
                     vertices += 4;
                 }
-                addFaceEdges(visible, pos, direction, OreColorService.colorFor(state));
+                addFaceEdges(visible, pos, direction, color);
             }
             List<BakedQuad> unculled = model.getQuads(state, null, random);
             for (BakedQuad quad : unculled) {
@@ -82,13 +84,12 @@ public final class OreScanGeometry {
                 vertices += 4;
             }
         }
-        hidden.removeAll(visible);
         List<Line> visibleLines = new ArrayList<>(visible.size());
         visible.forEach(edge -> visibleLines.add(edge.toLine()));
-        List<Line> hiddenLines = new ArrayList<>(hidden.size());
-        hidden.forEach(edge -> hiddenLines.add(edge.toLine()));
+        List<Line> outlineLines = new ArrayList<>(outline.size());
+        outline.forEach(edge -> outlineLines.add(edge.toLine()));
         return new Geometry(result.session(), List.copyOf(quads), List.copyOf(visibleLines),
-                List.copyOf(hiddenLines), blocks, vertices);
+                List.copyOf(outlineLines), blocks, vertices);
     }
 
     private static void addFaceEdges(Set<Edge> target, BlockPos pos, Direction direction, int color) {
