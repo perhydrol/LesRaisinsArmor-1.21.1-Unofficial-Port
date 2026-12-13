@@ -1,244 +1,234 @@
 package me.xjqsh.lesraisinsarmor.client;
 
+import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
+import me.xjqsh.lesraisinsarmor.client.equipment.ClientEquipmentView;
+import me.xjqsh.lesraisinsarmor.client.profile.ProfileSession;
+import me.xjqsh.lesraisinsarmor.client.profile.RenderProfiler;
+import me.xjqsh.lesraisinsarmor.compat.viewer.EquipmentCatalog;
 import me.xjqsh.lesraisinsarmor.data.ArmorDataMaps;
 import me.xjqsh.lesraisinsarmor.data.ArmorDefinition;
-import me.xjqsh.lesraisinsarmor.data.ModTags;
-import me.xjqsh.lesraisinsarmor.data.SuitId;
-import me.xjqsh.lesraisinsarmor.effect.EffectSpec;
-import me.xjqsh.lesraisinsarmor.effect.EffectTypes;
-import me.xjqsh.lesraisinsarmor.effect.ResolvedEffect;
-import me.xjqsh.lesraisinsarmor.equipment.EquipmentResolver;
+import me.xjqsh.lesraisinsarmor.data.PluginDefinition;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentSnapshot;
-import me.xjqsh.lesraisinsarmor.equipment.LivingEquipmentReader;
-import me.xjqsh.lesraisinsarmor.equipment.MinecraftEquipmentDefinitions;
 import me.xjqsh.lesraisinsarmor.item.LrArmorItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Client-only tooltip body. It consumes the same synchronized definitions as the server resolver
- * and never reads server runtime state. Numbers come from effect parameters; language files only
- * provide the sentence templates.
+ * Client-only tooltip body. Static definition lines never touch the player's equipment and are safe
+ * during JEI/EMI index construction. Dynamic progress is appended only for a real container-screen
+ * tooltip, from the shared read-only loadout view.
  */
 @OnlyIn(Dist.CLIENT)
 public final class ArmorTooltip {
     private ArmorTooltip() {
     }
 
+    /** Called from {@code LrArmorItem.appendHoverText}; contains no player loadout context. */
     public static void append(LrArmorItem item, ItemStack stack, List<Component> lines) {
-        Player player = Minecraft.getInstance().player;
-        if (player == null) {
-            return;
-        }
+        lines.addAll(staticLines(stack));
+    }
+
+    public static List<Component> staticLines(ItemStack stack) {
         ArmorDefinition definition = ArmorDataMaps.armor(stack);
         if (definition == null) {
+            return List.of();
+        }
+        long start = RenderProfiler.begin(ProfileSession.Probe.TOOLTIP_STATIC);
+        try {
+            EquipmentCatalog catalog = catalog();
+            List<Component> lines = new ArrayList<>();
+            appendDefinition(lines, definition);
+            appendParts(lines, definition, catalog);
+            RenderProfiler.recordTooltipStatic();
+            return List.copyOf(lines);
+        } finally {
+            RenderProfiler.end(ProfileSession.Probe.TOOLTIP_STATIC, start);
+        }
+    }
+
+    /**
+     * Appends current progress only when the local player is actually hovering a container item.
+     * The cached view is consumed as-is; this method never resolves equipment.
+     */
+    public static void appendDynamic(ItemStack stack, List<Component> lines) {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        ArmorDefinition definition = ArmorDataMaps.armor(stack);
+        if (player == null || definition == null || !ClientEquipmentView.isFor(player)) {
             return;
         }
+        EquipmentSnapshot snapshot = ClientEquipmentView.snapshot();
         ResourceLocation suitId = definition.suitId();
-        EquipmentSnapshot snapshot = EquipmentResolver.resolve(
-                LivingEquipmentReader.read(player),
-                new MinecraftEquipmentDefinitions(player.level().registryAccess()));
-        EquipmentSnapshot.SuitStatus displayStatus = snapshot.suits().stream()
+        List<EquipmentSnapshot.SuitStatus> statuses = snapshot.suits().stream()
                 .filter(status -> status.definition() != null
-                        && status.definition().accepts(status.suitId(), definition.slot(), suitId))
-                .max(java.util.Comparator.comparingInt(status -> status.definition().priority()))
-                .orElse(null);
-        int count = displayStatus != null ? displayStatus.count() : snapshot.suitPartCount(suitId);
-        int required = displayStatus != null ? displayStatus.requiredCount() : 4;
-        lines.add(Component.translatable("tooltip.lramrmor.suit",
-                        Component.translatable("suit.lrarmor." + suitId.getPath()),
-                        Component.literal(String.format(Locale.ROOT, "(%d/%d)", count, required)))
-                .withStyle(ChatFormatting.GRAY));
+                        && status.definition().accepts(status.suitId(), definition.slot(), suitId)
+                        && (status.count() > 0 || status.complete()))
+                .sorted(java.util.Comparator
+                        .comparing((EquipmentSnapshot.SuitStatus status) -> !status.contributes())
+                        .thenComparing(status -> !status.complete())
+                        .thenComparing(java.util.Comparator.comparingInt(
+                                (EquipmentSnapshot.SuitStatus status) ->
+                                        status.definition().priority()).reversed())
+                        .thenComparing(status -> status.suitId().toString()))
+                .limit(4)
+                .toList();
+        if (statuses.isEmpty()) {
+            EquipmentCatalog catalog = catalog();
+            int required = Math.max(1, candidateSlotCount(catalog, suitId));
+            int count = snapshot.suitPartCount(suitId);
+            lines.add(progressLine(suitId, count, required, null, snapshot));
+            return;
+        }
+        for (EquipmentSnapshot.SuitStatus status : statuses) {
+            lines.add(progressLine(status.suitId(), status.count(), status.requiredCount(),
+                    status, snapshot));
+            if (status.contributes()) {
+                EffectDescriptions.appendTo(lines, status.definition().effects(),
+                        EffectDescriptions.Context.of(minecraft.level));
+            }
+        }
+    }
 
+    private static Component progressLine(ResourceLocation suitId, int count, int required,
+            EquipmentSnapshot.SuitStatus status, EquipmentSnapshot snapshot) {
+        MutableComponent line = Component.translatable("tooltip.lrarmor.suit",
+                Component.translatable("suit.lrarmor." + suitId.getPath()),
+                Component.literal(String.format(Locale.ROOT, "(%d/%d)", count, required)));
+        if (status != null && status.contributes()) {
+            line.append(" ").append(Component.translatable("tooltip.lrarmor.suit_state.active")
+                    .withStyle(ChatFormatting.GOLD));
+        } else if (status != null && status.complete() && !status.winner()
+                && status.definition() != null && !status.definition().exclusiveGroup().isEmpty()) {
+            var winner = snapshot.winningSuit(status.definition().exclusiveGroup());
+            if (winner.isPresent()) {
+                line.append(" ").append(Component.translatable("tooltip.lrarmor.suit_state.replaced",
+                                Component.translatable("suit.lrarmor."
+                                        + winner.get().suitId().getPath()))
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            } else {
+                line.append(" ").append(Component.translatable(
+                                "tooltip.lrarmor.suit_state.replaced_unknown")
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
+        }
+        return line.withStyle(ChatFormatting.GRAY);
+    }
+
+    private static void appendDefinition(List<Component> lines, ArmorDefinition definition) {
+        ResourceLocation suitId = definition.suitId();
+        lines.add(Component.translatable("tooltip.lrarmor.suit_name",
+                        Component.translatable("suit.lrarmor." + suitId.getPath()))
+                .withStyle(ChatFormatting.GRAY));
         if (!definition.effects().isEmpty()) {
             lines.add(Component.translatable("tooltip.lrarmor.innate").withStyle(ChatFormatting.DARK_GRAY));
-            appendEffects(lines, definition.effects(), player);
+            EffectDescriptions.appendTo(lines, definition.effects(),
+                    EffectDescriptions.Context.of(Minecraft.getInstance().level));
         }
+    }
 
-        for (EquipmentSnapshot.SuitStatus status : snapshot.suits()) {
-            if (!status.contributes() || !status.definition().accepts(status.suitId(), definition.slot(), suitId)) {
+    private static void appendParts(List<Component> lines, ArmorDefinition definition,
+            EquipmentCatalog catalog) {
+        ResourceLocation suitId = definition.suitId();
+        List<ResourceLocation> candidates = catalog.abilitiesForSuit(suitId);
+        if (candidates.isEmpty()) {
+            return;
+        }
+        for (ArmorItem.Type slot : ArmorSlots.HUMANOID) {
+            List<ResourceLocation> items = catalog.armorItems(suitId, slot);
+            if (items.isEmpty()) {
                 continue;
             }
-            lines.add(Component.translatable("tooltip.lrarmor.active_suit",
-                            Component.translatable("suit.lrarmor." + status.suitId().getPath()))
-                    .withStyle(ChatFormatting.GOLD));
-            appendEffects(lines, status.definition().effects(), player);
-        }
-
-        snapshot.suits().stream()
-                .filter(status -> status.complete() && !status.winner()
-                        && status.definition() != null && !status.definition().exclusiveGroup().isEmpty()
-                        && status.definition().accepts(status.suitId(), definition.slot(), suitId))
-                .findFirst()
-                .flatMap(status -> snapshot.winningSuit(status.definition().exclusiveGroup()))
-                .ifPresent(winner -> lines.add(Component.translatable("tooltip.lrarmor.upgraded_by",
-                                Component.translatable("suit.lrarmor." + winner.suitId().getPath()))
-                        .withStyle(ChatFormatting.DARK_GRAY)));
-
-        boolean equipped = stack.equals(player.getItemBySlot(item.getEquipmentSlot()));
-        for (ArmorItem.Type slot : ArmorSlots.HUMANOID) {
-            MutableComponent part = Component.translatable("item.lrarmor." + suitId.getPath() + "_" + slot.getName());
-            boolean sameSuit = snapshot.piece(slot)
-                    .map(piece -> piece.suitId().equals(suitId))
-                    .orElse(false);
-            part.withStyle(equipped && sameSuit ? ChatFormatting.GREEN : ChatFormatting.GRAY);
-            lines.add(part);
-        }
-    }
-
-    private static void appendEffects(List<Component> lines, List<EffectSpec> effects, Player player) {
-        for (EffectSpec spec : effects) {
-            EffectTypes.resolve(spec).result().ifPresent(effect -> {
-                MutableComponent line = describe(effect, player);
-                if (line != null) {
-                    lines.add(line.withStyle(ChatFormatting.BLUE));
-                }
-            });
-        }
-    }
-
-    private static MutableComponent describe(ResolvedEffect effect, Player player) {
-        if (effect instanceof ResolvedEffect.Attribute attribute) {
-            Holder<Attribute> holder = BuiltInRegistries.ATTRIBUTE.getHolder(attribute.attribute()).orElse(null);
-            if (holder == null) {
-                return null;
-            }
-            String amount = attribute.operation() == AttributeModifier.Operation.ADD_VALUE
-                    ? format(attribute.amount())
-                    : Math.round(attribute.amount() * 100.0D) + "%";
-            return Component.translatable("tooltip.lrarmor.attribute", amount,
-                    Component.translatable(holder.value().getDescriptionId()));
-        }
-        if (effect instanceof ResolvedEffect.DamageReduction reduction) {
-            if (!filterAvailable(reduction.filter(), player)) {
-                return null;
-            }
-            return Component.translatable("tooltip.lrarmor.damage_reduction",
-                    filterName(reduction.filter()), Math.round(reduction.ratio() * 100.0F));
-        }
-        if (effect instanceof ResolvedEffect.DamageVulnerability vulnerability) {
-            if (!filterAvailable(vulnerability.filter(), player)) {
-                return null;
-            }
-            return Component.translatable("tooltip.lrarmor.damage_vulnerability",
-                    filterName(vulnerability.filter()), Math.round(vulnerability.ratio() * 100.0F));
-        }
-        if (effect instanceof ResolvedEffect.DamageImmunity immunity) {
-            if (!filterAvailable(immunity.filter(), player)) {
-                return null;
-            }
-            return Component.translatable("tooltip.lrarmor.damage_immunity", filterName(immunity.filter()));
-        }
-        if (effect instanceof ResolvedEffect.EffectImmunity immunity) {
             MutableComponent names = Component.empty();
-            boolean first = true;
-            for (ResourceLocation id : immunity.effects()) {
-                Holder<MobEffect> holder = BuiltInRegistries.MOB_EFFECT.getHolder(id).orElse(null);
-                if (holder == null) {
-                    continue;
+            for (int i = 0; i < items.size(); i++) {
+                if (i > 0) {
+                    names.append(" / ");
                 }
-                if (!first) {
-                    names.append(", ");
-                }
-                names.append(Component.translatable(holder.value().getDescriptionId()));
-                first = false;
+                names.append(catalog.itemName(items.get(i)));
             }
-            return first ? null : Component.translatable("tooltip.lrarmor.effect_immunity", names);
+            lines.add(Component.translatable("tooltip.lrarmor.part",
+                            Component.translatable("tooltip.lrarmor.slot." + slot.getName()), names)
+                    .withStyle(ChatFormatting.DARK_GRAY));
         }
-        if (effect instanceof ResolvedEffect.EffectDuration duration) {
-            return Component.translatable("tooltip.lrarmor.effect_duration",
-                    Math.round(duration.multiplier() * 100.0D) + "%");
-        }
-        if (effect instanceof ResolvedEffect.Rescue rescue) {
-            return Component.translatable("tooltip.lrarmor.rescue",
-                    Math.round(rescue.threshold() * 100.0F), rescue.regenerationAmplifier() + 1,
-                    rescue.regenerationDuration(), rescue.cooldownTicks());
-        }
-        if (effect instanceof ResolvedEffect.StepSilence silence) {
-            return Component.translatable(silence.mode() == ResolvedEffect.StepSilence.Mode.SNEAK_ONLY
-                    ? "tooltip.lrarmor.step_silence_sneak" : "tooltip.lrarmor.step_silence_walk");
-        }
-        if (effect instanceof ResolvedEffect.Visibility visibility) {
-            if (visibility.stillTicks() <= 0) {
-                return Component.translatable("tooltip.lrarmor.visibility",
-                        format(visibility.multiplier()));
+    }
+
+    private static int candidateSlotCount(EquipmentCatalog catalog, ResourceLocation suitId) {
+        int count = 0;
+        for (ArmorItem.Type slot : ArmorSlots.HUMANOID) {
+            if (!catalog.armorItems(suitId, slot).isEmpty()) {
+                count++;
             }
-            return Component.translatable("tooltip.lrarmor.visibility_still", format(visibility.multiplier()),
-                    visibility.stillTicks(), format(visibility.stillMultiplier()));
         }
-        if (effect instanceof ResolvedEffect.Exposure exposure) {
-            return Component.translatable("tooltip.lrarmor.exposure", exposure.ticks(),
-                    Component.translatable(exposure.onAttack() && exposure.onHurt()
-                            ? "tooltip.lrarmor.exposure_both"
-                            : exposure.onAttack() ? "tooltip.lrarmor.exposure_attack"
-                            : "tooltip.lrarmor.exposure_hurt"));
-        }
-        if (effect instanceof ResolvedEffect.Scan scan) {
-            return Component.translatable("tooltip.lrarmor.scan", format(scan.radius()),
-                    scan.durationTicks(), scan.cooldownTicks(), scan.durabilityCost());
-        }
-        if (effect instanceof ResolvedEffect.Exhaustion exhaustion) {
-            return Component.translatable("tooltip.lrarmor.exhaustion",
-                    format(exhaustion.generalMultiplier()), format(exhaustion.sprintMultiplier()));
-        }
-        return null;
+        return count;
     }
 
-    private static boolean filterAvailable(ResolvedEffect.DamageFilter filter, Player player) {
-        if (filter == null || filter.type() == null && filter.tag() == null && filter.category() == null) {
-            return true;
-        }
-        if (filter.type() != null) {
-            return player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                    .containsKey(filter.type());
-        }
-        if (filter.tag() != null) {
-            return player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                    .getTag(net.minecraft.tags.TagKey.create(Registries.DAMAGE_TYPE, filter.tag()))
-                    .isPresent();
-        }
-        return switch (filter.category()) {
-            case BULLET -> player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                    .getTag(ModTags.BULLETS).isPresent();
-            default -> true;
-        };
+    private static EquipmentCatalog catalog() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return EquipmentCatalog.get(minecraft.level == null ? null : minecraft.level.registryAccess());
     }
 
-    private static Component filterName(ResolvedEffect.DamageFilter filter) {
-        if (filter == null || filter.type() == null && filter.tag() == null && filter.category() == null) {
-            return Component.translatable("tooltip.lrarmor.filter.all");
+    @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT)
+    public static final class Events {
+        private Events() {
         }
-        if (filter.type() != null) {
-            return Component.literal(filter.type().toString());
+
+        @SubscribeEvent
+        public static void onItemTooltip(ItemTooltipEvent event) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (event.getItemStack().isEmpty()) {
+                return;
+            }
+            PluginDefinition plugin = ArmorDataMaps.plugin(event.getItemStack());
+            if (plugin != null) {
+                appendPluginStatic(plugin, event.getToolTip());
+                return;
+            }
+            if (event.getEntity() != minecraft.player
+                    || !(minecraft.screen instanceof AbstractContainerScreen<?> screen)
+                    || ArmorDataMaps.armor(event.getItemStack()) == null
+                    || !isHovered(screen, event.getItemStack())) {
+                return;
+            }
+            appendDynamic(event.getItemStack(), event.getToolTip());
         }
-        if (filter.tag() != null) {
-            return Component.literal("#" + filter.tag());
+
+        /**
+         * Proves that this tooltip request is for the slot or carried stack actually under the
+         * mouse. Search indexes and recipe viewers can build tooltips while a container screen is
+         * open; those requests must never see live loadout progress.
+         */
+        private static boolean isHovered(AbstractContainerScreen<?> screen, ItemStack stack) {
+            Slot slot = screen.getSlotUnderMouse();
+            if (slot != null && slot.hasItem()
+                    && ItemStack.isSameItemSameComponents(slot.getItem(), stack)) {
+                return true;
+            }
+            ItemStack carried = screen.getMenu().getCarried();
+            return !carried.isEmpty() && ItemStack.isSameItemSameComponents(carried, stack);
         }
-        return Component.translatable("tooltip.lrarmor.filter." + filter.category().name().toLowerCase(Locale.ROOT));
     }
 
-    private static String format(double value) {
-        if (Math.abs(value - Math.rint(value)) < 1.0E-9D) {
-            return Long.toString(Math.round(value));
-        }
-        return String.format(Locale.ROOT, "%.2f", value);
+    /** Ordinary-item plugins have no LrArmorItem override, so their effect is added here. */
+    public static void appendPluginStatic(PluginDefinition plugin, List<Component> lines) {
+        lines.add(Component.translatable("tooltip.lrarmor.plugin_effect").withStyle(ChatFormatting.DARK_GRAY));
+        EffectDescriptions.appendTo(lines, List.of(plugin.effect()),
+                EffectDescriptions.Context.of(Minecraft.getInstance().level));
     }
 }
