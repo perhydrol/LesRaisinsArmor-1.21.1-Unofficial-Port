@@ -81,10 +81,26 @@ repositories {
             includeGroup("com.eliotlash.mclib")
         }
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
 }
 
 dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+
+    // Compile-time only. The compatibility classes are never loaded unless Epic Fight is present.
+    compileOnly("maven.modrinth:epic-fight:${epicfight_version}") {
+        transitive = false
+    }
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

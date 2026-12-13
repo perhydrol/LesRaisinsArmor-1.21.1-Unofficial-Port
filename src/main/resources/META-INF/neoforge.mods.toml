@@ -27,5 +27,9 @@ config="lrarmor.mixins.json"
    versionRange="[${geckolib_version},)"
    ordering="NONE"
    side="BOTH"
-# Epic Fight optional metadata is intentionally omitted in this phase:
-# compat/EpicFightCompat is not part of phase 1 and no 1.21.1-compatible version has been verified.
+[[dependencies."${mod_id}"]]
+   modId="epicfight"
+   type="optional"
+   versionRange="[21.17.3,)"
+   ordering="NONE"
+   side="CLIENT"
