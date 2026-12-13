@@ -65,8 +65,7 @@ public final class ProfileClientEvents {
     }
 
     /**
-     * Starts one bounded detail session per client process. The release is intended for in-modpack
-     * testing, so collection is on by default; {@code -Dlrarmor.profile.auto=false} disables it.
+     * Starts one bounded detail session on first login when explicitly requested.
      */
     @SubscribeEvent
     public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
@@ -74,7 +73,7 @@ public final class ProfileClientEvents {
             return;
         }
         autoProfileStarted = true;
-        if (!Boolean.parseBoolean(System.getProperty("lrarmor.profile.auto", "true"))) {
+        if (!Boolean.getBoolean("lrarmor.profile.auto")) {
             return;
         }
         RenderProfiler.StartResult result = RenderProfiler.start(ProfileSession.Mode.DETAIL,
