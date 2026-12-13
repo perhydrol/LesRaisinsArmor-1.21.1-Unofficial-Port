@@ -11,9 +11,10 @@ import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 /**
  * Registry data map types. Armor definitions and plugin definitions are separate tables so a
- * plugin can be queried without going through a specific armor piece.
+ * plugin can be queried without going through a specific armor piece. Suit definitions use the
+ * separate synchronized data-pack registry in {@link ModRegistries}.
  */
-@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID)
 public final class ModDataMaps {
     public static final ResourceLocation ARMOR_ID = id("armor");
     public static final ResourceLocation PLUGIN_ID = id("plugin");

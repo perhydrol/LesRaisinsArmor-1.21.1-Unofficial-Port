@@ -1,0 +1,22 @@
+{
+  "effects": [
+    {
+      "type": "lrarmor:attribute",
+      "id": "toughness",
+      "params": {
+        "amount": "15",
+        "attribute": "minecraft:generic.armor_toughness",
+        "operation": "add_value"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "knockback_resistance",
+      "params": {
+        "amount": "0.25",
+        "attribute": "minecraft:generic.knockback_resistance",
+        "operation": "add_value"
+      }
+    }
+  ]
+}

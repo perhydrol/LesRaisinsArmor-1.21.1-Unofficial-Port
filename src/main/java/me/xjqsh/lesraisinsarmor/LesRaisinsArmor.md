@@ -1,8 +1,14 @@
 # LesRaisinsArmor
 
-- 模组入口只做基础装配：构造器接收 `IEventBus` 与 `ModContainer`，COMMON 配置通过容器注册。
-- 注册项包括基础护甲材质、数据组件、物品、效果和创造模式物品栏，统一挂到 mod 总线。
-- 入口不引用客户端类型；客户端监听器由 `client` 包按 dist 自行注册。
-- 护甲与插件的权威数据在 `lrarmor:armor` / `lrarmor:plugin` Data Map；单件状态在 `lrarmor:installed_plugins` 组件。
-- 迁移背景见 [doc/api-migration.md](../../../../../../doc/api-migration.md)，网络迁移记录见
-  [doc/network-plan.md](../../../../../../doc/network-plan.md)。
+模组入口，只负责注册生命周期。
+
+## 注册内容
+
+- 通用配置。
+- 护甲材质、数据组件、物品、旧效果 ID、创造模式页签。
+- Data Map 与数据包注册表通过各自的 `@EventBusSubscriber` 注册。
+
+## 边界
+
+- 不包含玩法刷新、效果解析或伤害处理。
+- 不在静态初始化中读取世界或玩家。

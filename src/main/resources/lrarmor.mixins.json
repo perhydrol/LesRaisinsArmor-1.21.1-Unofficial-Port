@@ -4,9 +4,7 @@
   "package": "me.xjqsh.lesraisinsarmor.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
-  "client": [
-    "EffectInstanceMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }

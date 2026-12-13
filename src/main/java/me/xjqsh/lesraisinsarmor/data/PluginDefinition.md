@@ -1,15 +1,16 @@
 # PluginDefinition
 
-`lrarmor:plugin` 的数据值。按插件物品查询，与具体护甲实例无关。
+`lrarmor:plugin` 的数据值，描述一种实体插件物品的行为与兼容范围。
 
 ## 契约
 
-- `behavior` 是代码支持的行为 ID；当前实现 `lrarmor:attribute`。
-- `params` 是行为私有参数，键和值都有长度上限，最多 16 项。
-- `compatible_slots`、`compatible_suits`、`compatible_parts` 为空表示不限制。
-- `BODY` 不是合法适配部位。
-- 插件物品仍在注册表中是拆卸保证的前提；移除物品注册项需要独立的存档迁移。
+- `behavior` 是已注册的 Java 效果类型 ID，例如 `lrarmor:attribute`；不能指定 Java 类名。
+- `params` 保持旧字符串映射，最多 16 项；由 `EffectTypes` 统一解析并缓存。
+- `compatible_slots`、`compatible_suits`、`compatible_parts` 为空表示不限制；套装 ID 支持裸名与完整命名空间。
+- 插件最终是否可安装还取决于护甲槽位、护甲白名单和容量，规则取交集。
+- `effect()` 把旧字段转换为统一的 `EffectSpec`，使插件、单件和套装共用同一套效果解析。
 
-## 兼容性
+## 边界
 
-`appliesTo` 只做静态规则判断。客户端可用同一规则展示兼容性，服务端在安装时重新裁定。未知行为不会阻塞其他插件，只记录一次警告。
+- 不保存任何安装实例状态；状态在插件物品栈的组件中。
+- 定义缺失或参数非法时插件仍保留在护甲中，但暂停贡献并允许拆卸。

@@ -1,0 +1,14 @@
+{
+  "effects": [
+    {
+      "type": "lrarmor:rescue",
+      "id": "rescue",
+      "params": {
+        "cooldown_ticks": "600",
+        "regeneration_amplifier": "3",
+        "regeneration_duration": "100",
+        "threshold": "0.3"
+      }
+    }
+  ]
+}

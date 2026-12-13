@@ -10,6 +10,21 @@
       "compatible_slots": [
         "main"
       ]
+    },
+    "lrarmor:reinforced_plate": {
+      "behavior": "lrarmor:attribute",
+      "params": {
+        "attribute": "minecraft:generic.armor",
+        "amount": "4.0",
+        "operation": "add_value"
+      },
+      "compatible_slots": [
+        "main"
+      ],
+      "compatible_parts": [
+        "chestplate",
+        "leggings"
+      ]
     }
   }
 }

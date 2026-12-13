@@ -88,5 +88,6 @@
     "effect.lrarmor.light_leg": "Lightweight",
     "effect.lrarmor.rescue": "Self-Healing Device",
     "item.lrarmor.test_plugin": "Reinforced Plate (Test Plugin)",
+    "item.lrarmor.reinforced_plate": "Reinforced Armor Plate",
     "tooltip.lramrmor.suit": "%s: %s"
 }

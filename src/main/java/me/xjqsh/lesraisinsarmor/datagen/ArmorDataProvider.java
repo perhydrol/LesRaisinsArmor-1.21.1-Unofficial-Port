@@ -125,8 +125,27 @@ public final class ArmorDataProvider implements DataProvider {
         }
 
         JsonArray slots = new JsonArray();
-        slots.add("main");
+        JsonElement configuredSlots = part.get("pluginSlots");
+        if (configuredSlots != null && configuredSlots.isJsonArray()) {
+            configuredSlots.getAsJsonArray().forEach(slot -> {
+                if (!slot.isJsonPrimitive() || !slot.getAsJsonPrimitive().isString()) {
+                    throw new IllegalStateException("Invalid plugin slot for " + itemId);
+                }
+                slots.add(slot.getAsString());
+            });
+        } else {
+            slots.add("main");
+        }
         definition.add("plugin_slots", slots);
+
+        JsonElement effects = part.get("effects");
+        if (effects != null && !effects.isJsonNull()) {
+            definition.add("effects", effects);
+        }
+        JsonElement whitelist = part.get("pluginWhitelist");
+        if (whitelist != null && !whitelist.isJsonNull()) {
+            definition.add("plugin_whitelist", whitelist);
+        }
         return definition;
     }
 

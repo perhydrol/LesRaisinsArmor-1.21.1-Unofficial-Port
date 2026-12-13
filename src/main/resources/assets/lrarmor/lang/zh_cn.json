@@ -88,5 +88,6 @@
     "effect.lrarmor.light_leg": "轻量化腿部支撑",
     "effect.lrarmor.rescue": "便携自愈设备",
     "item.lrarmor.test_plugin": "强化板（测试插件）",
+    "item.lrarmor.reinforced_plate": "强化装甲板",
     "tooltip.lramrmor.suit": "%s: %s"
 }

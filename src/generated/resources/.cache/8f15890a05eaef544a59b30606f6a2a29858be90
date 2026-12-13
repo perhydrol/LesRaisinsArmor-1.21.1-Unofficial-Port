@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-13T12:04:29.2706718	Item Models: lrarmor
+// 1.21.1	2026-12-13T13:20:19.2012393	Item Models: lrarmor
 65d78cc3bc65f0461ed69d7f70f781af23b187ce assets/lrarmor/models/item/armored_chemical_boots.json
 dd2df720e07ab75e54cf40625365e38ff00f2ffa assets/lrarmor/models/item/armored_chemical_chestplate.json
 cb9826f939b10ecade410676b14e8210ee04de0e assets/lrarmor/models/item/armored_chemical_helmet.json
@@ -53,6 +53,7 @@ bf7258ee211cb1237e27053bed8e4206365631f7 assets/lrarmor/models/item/medical_boot
 95fb6b62fd7c94f93ec0aa0febdbb6d2330b0f5a assets/lrarmor/models/item/medical_chestplate.json
 fc4ce42b1745876c6f6cfd705f31ad3ccd054694 assets/lrarmor/models/item/medical_helmet.json
 6fdcc06585caf184cf0cbcc1691074934f5c93c3 assets/lrarmor/models/item/medical_leggings.json
+9d9b5c360fd54d03da8c060ab4de7e9eb0e6cfd0 assets/lrarmor/models/item/reinforced_plate.json
 ce9c39334f98debfc1d4a205daab52effa5eef5b assets/lrarmor/models/item/scout_boots.json
 c113891441a44f799fbb74babfdc306f0abeae89 assets/lrarmor/models/item/scout_chestplate.json
 e8723104dca4594bae2f51b064216d16c8a6cd62 assets/lrarmor/models/item/scout_helmet.json

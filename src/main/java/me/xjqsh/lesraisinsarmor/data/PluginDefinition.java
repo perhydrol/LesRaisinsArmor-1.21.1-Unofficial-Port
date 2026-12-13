@@ -2,15 +2,18 @@ package me.xjqsh.lesraisinsarmor.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import me.xjqsh.lesraisinsarmor.effect.EffectSpec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * One generated or datapack-provided entry of {@code lrarmor:plugin}. The behavior ID names a
- * code-supported implementation; {@code params} carries behavior-specific values as strings.
+ * code-supported effect type; {@code params} carries behavior-specific values as strings.
  */
 public record PluginDefinition(
         ResourceLocation behavior,
@@ -43,6 +46,7 @@ public record PluginDefinition(
         if (params == null || params.size() > MAX_PARAMS) {
             throw new IllegalArgumentException("Plugin parameter count exceeds " + MAX_PARAMS);
         }
+        Map<String, String> copy = new LinkedHashMap<>();
         for (Map.Entry<String, String> entry : params.entrySet()) {
             if (entry.getKey() == null || entry.getKey().isBlank()
                     || entry.getKey().length() > MAX_PARAM_KEY_LENGTH
@@ -50,6 +54,7 @@ public record PluginDefinition(
                     || entry.getValue().length() > MAX_PARAM_VALUE_LENGTH) {
                 throw new IllegalArgumentException("Invalid plugin parameter: " + entry);
             }
+            copy.put(entry.getKey(), entry.getValue());
         }
         if (compatibleSlots == null || compatibleSlots.size() > MAX_LIST_VALUES
                 || compatibleSuits == null || compatibleSuits.size() > MAX_LIST_VALUES
@@ -62,22 +67,28 @@ public record PluginDefinition(
             }
         }
         for (String suit : compatibleSuits) {
-            if (suit == null || suit.isBlank() || suit.length() > 64) {
+            if (SuitId.tryParse(suit) == null) {
                 throw new IllegalArgumentException("Invalid compatible suit: " + suit);
             }
         }
         if (compatibleParts.contains(ArmorItem.Type.BODY)) {
             throw new IllegalArgumentException("BODY is not a supported plugin armor part");
         }
-        params = Map.copyOf(params);
+        params = Collections.unmodifiableMap(copy);
         compatibleSlots = List.copyOf(compatibleSlots);
         compatibleSuits = List.copyOf(compatibleSuits);
         compatibleParts = List.copyOf(compatibleParts);
     }
 
+    public EffectSpec effect() {
+        return EffectSpec.plugin(behavior, params);
+    }
+
     public boolean appliesTo(ArmorDefinition armor, String pluginSlot) {
         return (compatibleSlots.isEmpty() || compatibleSlots.contains(pluginSlot))
-                && (compatibleSuits.isEmpty() || compatibleSuits.contains(armor.suit()))
+                && (compatibleSuits.isEmpty() || compatibleSuits.stream()
+                        .map(SuitId::parse)
+                        .anyMatch(armor.suitId()::equals))
                 && (compatibleParts.isEmpty() || compatibleParts.contains(armor.slot()));
     }
 }

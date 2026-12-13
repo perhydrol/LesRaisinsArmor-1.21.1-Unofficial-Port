@@ -5,15 +5,18 @@ import com.mojang.brigadier.context.CommandContext;
 import io.netty.buffer.Unpooled;
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
+import me.xjqsh.lesraisinsarmor.component.EffectStates;
 import me.xjqsh.lesraisinsarmor.component.InstalledPlugin;
 import me.xjqsh.lesraisinsarmor.component.InstalledPlugins;
 import me.xjqsh.lesraisinsarmor.data.ArmorDataMaps;
 import me.xjqsh.lesraisinsarmor.data.ArmorDefinition;
+import me.xjqsh.lesraisinsarmor.data.ModRegistries;
 import me.xjqsh.lesraisinsarmor.data.PluginDefinition;
+import me.xjqsh.lesraisinsarmor.effect.EffectTypes;
 import me.xjqsh.lesraisinsarmor.init.ModDataComponents;
 import me.xjqsh.lesraisinsarmor.init.ModItems;
 import me.xjqsh.lesraisinsarmor.item.LrArmorItem;
-import me.xjqsh.lesraisinsarmor.plugin.PluginBehaviors;
+import me.xjqsh.lesraisinsarmor.plugin.PluginService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -34,9 +37,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import java.util.List;
 
 /**
- * Server-authoritative install/remove commands. They validate the menu-free equivalent of the
- * future container operation: armor identity, slot, compatibility, occupancy and inventory space.
- * Client-side code never supplies item copies or computed values.
+ * Command adapter. Parsing and messages live here; compatibility, item movement and refresh are
+ * delegated to {@link PluginService} and {@link me.xjqsh.lesraisinsarmor.equipment.EquipmentService}.
  */
 @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID)
 public final class PluginCommandHandler {
@@ -56,6 +58,11 @@ public final class PluginCommandHandler {
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(ARMOR_SLOT_NAMES, builder))
                                 .then(Commands.argument("plugin_slot", StringArgumentType.word())
                                         .executes(PluginCommandHandler::install))))
+                .then(Commands.literal("replace")
+                        .then(Commands.argument("armor_slot", StringArgumentType.word())
+                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(ARMOR_SLOT_NAMES, builder))
+                                .then(Commands.argument("plugin_slot", StringArgumentType.word())
+                                        .executes(PluginCommandHandler::replace))))
                 .then(Commands.literal("remove")
                         .then(Commands.argument("armor_slot", StringArgumentType.word())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(ARMOR_SLOT_NAMES, builder))
@@ -79,133 +86,60 @@ public final class PluginCommandHandler {
 
     private static int install(CommandContext<CommandSourceStack> context) {
         ServerPlayer player = context.getSource().getPlayer();
-        if (player == null) {
-            return fail(context, "Player command only");
-        }
         ArmorItem.Type armorSlot = armorSlot(context);
-        String pluginSlot = StringArgumentType.getString(context, "plugin_slot");
-        if (armorSlot == null) {
-            return fail(context, "Unknown armor slot");
+        if (player == null || armorSlot == null) {
+            return fail(context, "Player command with a known armor slot only");
         }
+        return report(context, PluginService.install(player, armorSlot,
+                StringArgumentType.getString(context, "plugin_slot")));
+    }
 
-        ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
-        if (!(armorStack.getItem() instanceof LrArmorItem)) {
-            return fail(context, "No mod armor in " + armorSlot.getName());
+    private static int replace(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player = context.getSource().getPlayer();
+        ArmorItem.Type armorSlot = armorSlot(context);
+        if (player == null || armorSlot == null) {
+            return fail(context, "Player command with a known armor slot only");
         }
-        ArmorDefinition armorDefinition = ArmorDataMaps.armor(armorStack);
-        if (armorDefinition == null) {
-            return fail(context, "Armor definition is not loaded");
-        }
-        if (!armorDefinition.pluginSlots().contains(pluginSlot)) {
-            return fail(context, "Armor has no plugin slot " + pluginSlot);
-        }
-
-        ItemStack held = player.getMainHandItem();
-        PluginDefinition pluginDefinition = ArmorDataMaps.plugin(held);
-        if (pluginDefinition == null) {
-            return fail(context, "The main hand item is not a plugin");
-        }
-        if (!pluginDefinition.appliesTo(armorDefinition, pluginSlot)) {
-            return fail(context, "Plugin is not compatible with this armor");
-        }
-        if (!PluginBehaviors.supports(pluginDefinition.behavior())) {
-            return fail(context, "Unsupported plugin behavior " + pluginDefinition.behavior());
-        }
-
-        InstalledPlugins current = armorStack.getOrDefault(
-                ModDataComponents.INSTALLED_PLUGINS.get(), InstalledPlugins.EMPTY);
-        if (current.has(pluginSlot)) {
-            return fail(context, "Plugin slot " + pluginSlot + " is occupied");
-        }
-        if (current.entries().size() >= InstalledPlugins.MAX_ENTRIES) {
-            return fail(context, "Installed plugin limit reached");
-        }
-
-        InstalledPlugins updated = current.with(InstalledPlugin.of(pluginSlot, held));
-        ItemStack updatedArmor = armorStack.copy();
-        updatedArmor.set(ModDataComponents.INSTALLED_PLUGINS.get(), updated);
-        player.setItemSlot(armorSlot.getSlot(), updatedArmor);
-        held.shrink(1);
-        ArmorAttributeHandler.refresh(player);
-        context.getSource().sendSuccess(() -> Component.literal(
-                "Installed " + pluginSlot + " into " + armorSlot.getName()), true);
-        return 1;
+        return report(context, PluginService.replace(player, armorSlot,
+                StringArgumentType.getString(context, "plugin_slot")));
     }
 
     private static int remove(CommandContext<CommandSourceStack> context) {
         ServerPlayer player = context.getSource().getPlayer();
-        if (player == null) {
-            return fail(context, "Player command only");
-        }
         ArmorItem.Type armorSlot = armorSlot(context);
-        String pluginSlot = StringArgumentType.getString(context, "plugin_slot");
-        if (armorSlot == null) {
-            return fail(context, "Unknown armor slot");
+        if (player == null || armorSlot == null) {
+            return fail(context, "Player command with a known armor slot only");
         }
-
-        ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
-        if (!(armorStack.getItem() instanceof LrArmorItem)) {
-            return fail(context, "No mod armor in " + armorSlot.getName());
-        }
-        InstalledPlugins current = armorStack.getOrDefault(
-                ModDataComponents.INSTALLED_PLUGINS.get(), InstalledPlugins.EMPTY);
-        InstalledPlugin installed = current.get(pluginSlot).orElse(null);
-        if (installed == null) {
-            return fail(context, "Plugin slot " + pluginSlot + " is empty");
-        }
-        if (!canFit(player, installed.stack())) {
-            return fail(context, "Inventory has no room for the plugin");
-        }
-
-        if (!player.getInventory().add(installed.stack().copy())) {
-            return fail(context, "Inventory rejected the plugin");
-        }
-        InstalledPlugins updated = current.without(pluginSlot);
-        ItemStack updatedArmor = armorStack.copy();
-        if (updated.entries().isEmpty()) {
-            updatedArmor.remove(ModDataComponents.INSTALLED_PLUGINS.get());
-        } else {
-            updatedArmor.set(ModDataComponents.INSTALLED_PLUGINS.get(), updated);
-        }
-        player.setItemSlot(armorSlot.getSlot(), updatedArmor);
-        ArmorAttributeHandler.refresh(player);
-        context.getSource().sendSuccess(() -> Component.literal(
-                "Removed " + pluginSlot + " from " + armorSlot.getName()), true);
-        return 1;
+        return report(context, PluginService.remove(player, armorSlot,
+                StringArgumentType.getString(context, "plugin_slot")));
     }
 
     private static int list(CommandContext<CommandSourceStack> context) {
         ServerPlayer player = context.getSource().getPlayer();
-        if (player == null) {
-            return fail(context, "Player command only");
-        }
         ArmorItem.Type armorSlot = armorSlot(context);
-        if (armorSlot == null) {
-            return fail(context, "Unknown armor slot");
+        if (player == null || armorSlot == null) {
+            return fail(context, "Player command with a known armor slot only");
         }
-        ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
-        InstalledPlugins current = armorStack.getOrDefault(
-                ModDataComponents.INSTALLED_PLUGINS.get(), InstalledPlugins.EMPTY);
-        if (current.entries().isEmpty()) {
+        List<PluginService.ListEntry> entries = PluginService.list(player, armorSlot);
+        if (entries.isEmpty()) {
             context.getSource().sendSuccess(() -> Component.literal(
                     armorSlot.getName() + " has no installed plugins"), false);
             return 1;
         }
-        for (InstalledPlugin installed : current.entries()) {
+        for (PluginService.ListEntry entry : entries) {
+            String status = entry.validation().ok() ? "" : " [" + entry.validation().display() + "]";
             context.getSource().sendSuccess(() -> Component.literal(
-                    installed.slot() + ": " + installed.stack().getHoverName().getString()), false);
+                    entry.plugin().slot() + ": " + entry.plugin().copyStack().getHoverName().getString() + status),
+                    false);
         }
         return 1;
     }
 
     private static int info(CommandContext<CommandSourceStack> context) {
         ServerPlayer player = context.getSource().getPlayer();
-        if (player == null) {
-            return fail(context, "Player command only");
-        }
         ArmorItem.Type armorSlot = armorSlot(context);
-        if (armorSlot == null) {
-            return fail(context, "Unknown armor slot");
+        if (player == null || armorSlot == null) {
+            return fail(context, "Player command with a known armor slot only");
         }
         ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
         ArmorDefinition definition = ArmorDataMaps.armor(armorStack);
@@ -224,7 +158,10 @@ public final class PluginCommandHandler {
                         + " enchant=" + definition.enchantmentValue()
                         + " durability=" + definition.maxDurability()
                         + " sound=" + sound
-                        + " plugin_slots=" + definition.pluginSlots()), false);
+                        + " plugin_slots=" + definition.pluginSlots()
+                        + " effects=" + definition.effects()
+                        + " plugin_whitelist=" + definition.pluginWhitelist()
+                        .map(list -> list.toString()).orElse("all")), false);
         return list(context);
     }
 
@@ -238,15 +175,18 @@ public final class PluginCommandHandler {
         if (definition == null) {
             return fail(context, "The main hand item is not a plugin");
         }
+        var resolved = EffectTypes.resolve(definition.effect());
+        String effect = resolved.result().map(Object::toString)
+                .orElseGet(() -> "invalid: " + resolved.error().map(error -> error.message()).orElse("unknown"));
         context.getSource().sendSuccess(() -> Component.literal(
                 "behavior=" + definition.behavior()
                         + " params=" + definition.params()
                         + " slots=" + definition.compatibleSlots()
                         + " suits=" + definition.compatibleSuits()
-                        + " parts=" + definition.compatibleParts()), false);
+                        + " parts=" + definition.compatibleParts()
+                        + " effect=" + effect), false);
         return 1;
     }
-
     private static int dump(CommandContext<CommandSourceStack> context) {
         int armorItems = 0;
         int armorDefinitions = 0;
@@ -267,14 +207,18 @@ public final class PluginCommandHandler {
                 pluginDefinitions++;
             }
         }
+        int suitDefinitions = context.getSource().getServer().registryAccess()
+                .registryOrThrow(ModRegistries.SUIT).size();
         int finalArmorItems = armorItems;
         int finalArmorDefinitions = armorDefinitions;
         int finalPluginDefinitions = pluginDefinitions;
         int finalMissing = missing;
+        int finalSuitDefinitions = suitDefinitions;
         context.getSource().sendSuccess(() -> Component.literal(
                 "armor_items=" + finalArmorItems
                         + " armor_definitions=" + finalArmorDefinitions
                         + " plugin_definitions=" + finalPluginDefinitions
+                        + " suit_definitions=" + finalSuitDefinitions
                         + " missing=" + finalMissing), false);
         return missing == 0 ? 1 : 0;
     }
@@ -295,6 +239,11 @@ public final class PluginCommandHandler {
             InstalledPlugins.STREAM_CODEC.encode(buffer, value);
             InstalledPlugins network = InstalledPlugins.STREAM_CODEC.decode(buffer);
             buffer.release();
+
+            InstalledPlugin first = value.entries().get(0);
+            ItemStack detached = first.copyStack();
+            detached.set(ModDataComponents.EFFECT_STATES.get(), EffectStates.EMPTY);
+            boolean isolated = !ItemStack.isSameItemSameComponents(first.copyStack(), detached);
 
             boolean nestedRejected;
             try {
@@ -318,6 +267,13 @@ public final class PluginCommandHandler {
                 limitRejected = true;
             }
 
+            EffectStates states = EffectStates.EMPTY.withCooldown("rescue", 1234L);
+            Tag stateTag = EffectStates.CODEC.encodeStart(ops, states).getOrThrow();
+            EffectStates decodedStates = EffectStates.CODEC.parse(ops, stateTag).getOrThrow();
+            boolean stateRoundTrip = decodedStates.equals(states)
+                    && decodedStates.isOnCooldown("rescue", 1000L)
+                    && !decodedStates.isOnCooldown("rescue", 1234L);
+
             boolean persistence = same(value, persisted);
             boolean networkRoundTrip = same(value, network);
 
@@ -329,10 +285,13 @@ public final class PluginCommandHandler {
                     && armorStack.isDamageableItem()
                     && ArmorDataMaps.armor(armorStack) != null;
             armorStack.set(ModDataComponents.INSTALLED_PLUGINS.get(), value);
+            armorStack.set(ModDataComponents.EFFECT_STATES.get(), states);
             Tag armorTag = ItemStack.CODEC.encodeStart(ops, armorStack).getOrThrow();
             ItemStack armorPersisted = ItemStack.CODEC.parse(ops, armorTag).getOrThrow();
             boolean armorComponentPersisted = same(value,
-                    armorPersisted.getOrDefault(ModDataComponents.INSTALLED_PLUGINS.get(), InstalledPlugins.EMPTY));
+                    armorPersisted.getOrDefault(ModDataComponents.INSTALLED_PLUGINS.get(), InstalledPlugins.EMPTY))
+                    && states.equals(armorPersisted.getOrDefault(ModDataComponents.EFFECT_STATES.get(),
+                            EffectStates.EMPTY));
 
             RegistryFriendlyByteBuf armorBuffer = RegistryFriendlyByteBuf
                     .decorator(context.getSource().getServer().registryAccess())
@@ -341,15 +300,19 @@ public final class PluginCommandHandler {
             ItemStack armorNetwork = ItemStack.STREAM_CODEC.decode(armorBuffer);
             armorBuffer.release();
             boolean armorComponentNetwork = same(value,
-                    armorNetwork.getOrDefault(ModDataComponents.INSTALLED_PLUGINS.get(), InstalledPlugins.EMPTY));
+                    armorNetwork.getOrDefault(ModDataComponents.INSTALLED_PLUGINS.get(), InstalledPlugins.EMPTY))
+                    && states.equals(armorNetwork.getOrDefault(ModDataComponents.EFFECT_STATES.get(),
+                            EffectStates.EMPTY));
 
-            boolean passed = persistence && networkRoundTrip && nestedRejected && limitRejected
-                    && armorStats && armorComponentPersisted && armorComponentNetwork;
+            boolean passed = persistence && networkRoundTrip && isolated && nestedRejected && limitRejected
+                    && stateRoundTrip && armorStats && armorComponentPersisted && armorComponentNetwork;
             boolean finalNestedRejected = nestedRejected;
             boolean finalLimitRejected = limitRejected;
             context.getSource().sendSuccess(() -> Component.literal(
                     "persist=" + persistence
                             + " network=" + networkRoundTrip
+                            + " copy_isolated=" + isolated
+                            + " state_roundtrip=" + stateRoundTrip
                             + " nested_rejected=" + finalNestedRejected
                             + " limit_rejected=" + finalLimitRejected
                             + " armor_stats=" + armorStats
@@ -370,8 +333,7 @@ public final class PluginCommandHandler {
         for (int i = 0; i < left.entries().size(); i++) {
             InstalledPlugin a = left.entries().get(i);
             InstalledPlugin b = right.entries().get(i);
-            if (!a.slot().equals(b.slot())
-                    || !ItemStack.isSameItemSameComponents(a.stack(), b.stack())) {
+            if (!a.equals(b)) {
                 return false;
             }
         }
@@ -382,30 +344,17 @@ public final class PluginCommandHandler {
         return ArmorSlots.byName(StringArgumentType.getString(context, "armor_slot")).orElse(null);
     }
 
-    private static int fail(CommandContext<CommandSourceStack> context, String message) {
-        context.getSource().sendFailure(Component.literal(message));
+    private static int report(CommandContext<CommandSourceStack> context, PluginService.Result result) {
+        if (result.success()) {
+            context.getSource().sendSuccess(() -> Component.literal(result.message()), true);
+            return 1;
+        }
+        context.getSource().sendFailure(Component.literal(result.message()));
         return 0;
     }
 
-    private static boolean canFit(ServerPlayer player, ItemStack stack) {
-        for (ItemStack slot : player.getInventory().items) {
-            if (slot.isEmpty()) {
-                return true;
-            }
-            if (ItemStack.isSameItemSameComponents(slot, stack)
-                    && slot.getCount() + stack.getCount() <= slot.getMaxStackSize()) {
-                return true;
-            }
-        }
-        for (ItemStack slot : player.getInventory().offhand) {
-            if (slot.isEmpty()) {
-                return true;
-            }
-            if (ItemStack.isSameItemSameComponents(slot, stack)
-                    && slot.getCount() + stack.getCount() <= slot.getMaxStackSize()) {
-                return true;
-            }
-        }
-        return false;
+    private static int fail(CommandContext<CommandSourceStack> context, String message) {
+        context.getSource().sendFailure(Component.literal(message));
+        return 0;
     }
 }

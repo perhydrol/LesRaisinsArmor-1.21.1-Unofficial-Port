@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The {@code lrarmor:installed_plugins} component value. The list is an immutable snapshot
- * keyed by stable slot ID; updating an armor piece replaces the whole component value.
+ * The {@code lrarmor:installed_plugins} component value. The list is an immutable snapshot keyed
+ * by stable slot ID; updating an armor piece replaces the whole component value.
  */
 public record InstalledPlugins(List<InstalledPlugin> entries) {
     public static final int MAX_ENTRIES = 8;
@@ -37,8 +37,8 @@ public record InstalledPlugins(List<InstalledPlugin> entries) {
             throw new IllegalArgumentException("Installed plugin count exceeds " + MAX_ENTRIES);
         }
         for (InstalledPlugin entry : entries) {
-            if (!ArmorDefinition.isValidSlotId(entry.slot())) {
-                throw new IllegalArgumentException("Invalid installed plugin slot id: " + entry.slot());
+            if (entry == null || !ArmorDefinition.isValidSlotId(entry.slot())) {
+                throw new IllegalArgumentException("Invalid installed plugin slot id");
             }
         }
         if (entries.stream().map(InstalledPlugin::slot).distinct().count() != entries.size()) {
@@ -63,12 +63,43 @@ public record InstalledPlugins(List<InstalledPlugin> entries) {
         return entries.stream().filter(entry -> entry.slot().equals(slot)).findFirst();
     }
 
+    /**
+     * Adds a plugin to an empty slot. Replacing an occupied slot requires the explicit
+     * {@link #withReplaced(InstalledPlugin)} path so an accidental overwrite cannot lose an item.
+     */
     public InstalledPlugins with(InstalledPlugin plugin) {
         if (has(plugin.slot())) {
             throw new IllegalArgumentException("Plugin slot already occupied: " + plugin.slot());
         }
+        if (entries.size() >= MAX_ENTRIES) {
+            throw new IllegalArgumentException("Installed plugin count exceeds " + MAX_ENTRIES);
+        }
         List<InstalledPlugin> updated = new ArrayList<>(entries);
         updated.add(plugin);
+        return new InstalledPlugins(updated);
+    }
+
+    /**
+     * Explicit replacement used by an install-into-occupied-slot transaction. The caller must
+     * return the previous plugin to the player before committing the updated armor.
+     */
+    public InstalledPlugins withReplaced(InstalledPlugin plugin) {
+        List<InstalledPlugin> updated = new ArrayList<>(entries.size());
+        boolean replaced = false;
+        for (InstalledPlugin entry : entries) {
+            if (entry.slot().equals(plugin.slot())) {
+                updated.add(plugin);
+                replaced = true;
+            } else {
+                updated.add(entry);
+            }
+        }
+        if (!replaced) {
+            if (entries.size() >= MAX_ENTRIES) {
+                throw new IllegalArgumentException("Installed plugin count exceeds " + MAX_ENTRIES);
+            }
+            updated.add(plugin);
+        }
         return new InstalledPlugins(updated);
     }
 
@@ -80,5 +111,9 @@ public record InstalledPlugins(List<InstalledPlugin> entries) {
             throw new IllegalArgumentException("Plugin slot is not occupied: " + slot);
         }
         return new InstalledPlugins(updated);
+    }
+
+    public boolean isEmpty() {
+        return entries.isEmpty();
     }
 }

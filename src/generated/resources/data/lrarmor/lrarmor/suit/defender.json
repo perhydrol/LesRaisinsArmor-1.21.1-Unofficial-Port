@@ -1,0 +1,20 @@
+{
+  "effects": [
+    {
+      "type": "lrarmor:attribute",
+      "id": "movement_speed",
+      "params": {
+        "amount": "-0.02",
+        "attribute": "minecraft:generic.movement_speed",
+        "operation": "add_value"
+      }
+    },
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "damage_reduction",
+      "params": {
+        "ratio": "0.15"
+      }
+    }
+  ]
+}

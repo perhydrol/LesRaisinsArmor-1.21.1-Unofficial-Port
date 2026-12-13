@@ -1,24 +1,16 @@
 package me.xjqsh.lesraisinsarmor.item;
 
-import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
 import me.xjqsh.lesraisinsarmor.client.ArmorTooltip;
 import me.xjqsh.lesraisinsarmor.config.CommonConfig;
 import me.xjqsh.lesraisinsarmor.data.ArmorDataMaps;
 import me.xjqsh.lesraisinsarmor.data.ArmorDefinition;
 import me.xjqsh.lesraisinsarmor.init.ModArmorMaterials;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,18 +30,14 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nonnull;
 import java.util.List;
-import java.util.function.Supplier;
 
 public class LrArmorItem extends ArmorItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final String defaultSuitIdf;
-    private final @Nullable Supplier<MobEffect> suitEffect;
 
-    public LrArmorItem(String suitIdf, ArmorItem.Type slot, Item.Properties properties,
-            @Nullable Supplier<MobEffect> suitEffect) {
+    public LrArmorItem(String suitIdf, ArmorItem.Type slot, Item.Properties properties) {
         super(ModArmorMaterials.DEFAULT, slot, properties);
         this.defaultSuitIdf = suitIdf;
-        this.suitEffect = suitEffect;
     }
 
     /**
@@ -85,7 +73,8 @@ public class LrArmorItem extends ArmorItem implements GeoItem {
     @Override
     public int getMaxDamage(ItemStack stack) {
         ArmorDefinition definition = ArmorDataMaps.armor(stack);
-        return definition == null ? stack.getOrDefault(DataComponents.MAX_DAMAGE, 0) : definition.maxDurability();
+        return definition == null ? stack.getOrDefault(net.minecraft.core.component.DataComponents.MAX_DAMAGE, 0)
+                : definition.maxDurability();
     }
 
     public int getMaxDurability(ItemStack stack) {
@@ -114,6 +103,10 @@ public class LrArmorItem extends ArmorItem implements GeoItem {
         return !ingredient.isEmpty() && ingredient.test(repair);
     }
 
+    /**
+     * Vanilla equipment tracking owns base armor attributes. Dynamic effects are applied by the
+     * attribute effect manager with their own modifier IDs.
+     */
     @Override
     public @NotNull ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
         if (!CommonConfig.enableArmorAttribute.get()) {
@@ -161,49 +154,5 @@ public class LrArmorItem extends ArmorItem implements GeoItem {
         if (FMLEnvironment.dist.isClient()) {
             ArmorTooltip.append(this, stack, tooltipComponents);
         }
-    }
-
-    public void applyEffect(Player player) {
-        if (suitEffect == null) {
-            return;
-        }
-        MobEffect effect = suitEffect.get();
-        if (effect != null) {
-            player.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect), 250));
-        }
-    }
-
-    public boolean isPartEquipped(Player player, ArmorItem.Type slot) {
-        ItemStack equipItem = player.getItemBySlot(slot.getSlot());
-        if (equipItem.getItem() instanceof LrArmorItem item) {
-            return item.getSuitIdf().equals(this.getSuitIdf());
-        }
-        return false;
-    }
-
-    public int getSuitCount(Player player, @Nonnull ItemStack stack) {
-        if (!(stack.getItem() instanceof LrArmorItem item)) {
-            return 0;
-        }
-        ItemStack equipItem = player.getItemBySlot(item.getEquipmentSlot());
-        if (!stack.equals(equipItem)) {
-            return 0;
-        }
-        return getSuitCount(player);
-    }
-
-    public int getSuitCount(Player player) {
-        return getSuitCount(player, this.getSuitIdf());
-    }
-
-    public static int getSuitCount(Player player, String suitIdf) {
-        int count = 0;
-        for (EquipmentSlot slot : ArmorSlots.EQUIPMENT) {
-            ItemStack stack = player.getItemBySlot(slot);
-            if (stack.getItem() instanceof LrArmorItem item && item.getSuitIdf().equals(suitIdf)) {
-                count++;
-            }
-        }
-        return count;
     }
 }

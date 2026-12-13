@@ -11,12 +11,13 @@ import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
-@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID, value = Dist.CLIENT)
 public class Items {
     @SubscribeEvent
     public static void dataGen(GatherDataEvent event) {
         event.getGenerator().addProvider(true, new ItemModels(event.getGenerator(), event.getExistingFileHelper()));
         event.getGenerator().addProvider(true, new ArmorDataProvider(event.getGenerator().getPackOutput()));
+        event.getGenerator().addProvider(true, new SuitDataProvider(event.getGenerator().getPackOutput()));
     }
 
     public static class ItemModels extends ItemModelProvider {
