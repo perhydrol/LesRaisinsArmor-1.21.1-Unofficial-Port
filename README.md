@@ -1,0 +1,87 @@
+# Les Raisins Armor · Unofficial Port
+
+[中文](README-cn.md) · **Minecraft 1.21.1** · **NeoForge**
+
+Put on the IRS Service Suit and press **V** to reveal ore veins behind cave walls. Heading into the Deep Dark? Wear the Joker Armored Helmet and Chest to sneak past sculk sensors without a sound.
+
+This port brings **Les Raisins Armor** from Forge 1.20.1 to NeoForge 1.21.1, keeping all **62 armor pieces** and the original artwork. The original mod gave four sets special bonuses. Now **all 16 sets** have a role, and individual pieces grant bonuses even when you mix and match.
+
+> [!IMPORTANT]
+> This is an unofficial port. The maintainer is independent of [LesRaisins Studios](https://github.com/LesRaisins-Studios/), who own all the artwork. AI carried out the entire port, with no human-written code added during the migration. If you're uncomfortable with that, please skip this project. Many thanks to the original author for their contributions!
+
+## Installation
+
+This port supports **Minecraft 1.21.1 only**. Install **NeoForge 21.1.248** or a later build for Minecraft 1.21.1. Then place this mod and **GeckoLib 4.9.3** or a later compatible release in your `mods` folder.
+
+GeckoLib is the only required mod dependency. Set bonuses and ore scanning work without any of the [optional integrations](#optional-integrations).
+
+## Your first loadout
+
+**Mixing and matching?** Try Attacker Boots for movement speed, a Medical Chestplate for extra health, and Sniper Leggings for faster sneaking. That leaves your helmet slot free.
+
+**Going for a set bonus?** Most sets require a helmet, chestplate, leggings, and boots. Two families give you more flexibility.
+
+- **Chemical suits** let you mix standard and armored pieces. Fill all four slots to gain immunity to Poison and Nausea. Wear all four armored pieces for a full seal.
+- **Joker Combat** consists of just the Armored Helmet and Armored Chest. Wear both to sneak faster with silent footsteps. Add the standard Joker leggings and boots to walk silently and take less fall damage.
+
+If your loadout qualifies for multiple tiers of the same bonus, only the highest tier applies.
+
+### How to scan for ores
+
+1. Equip all four pieces of the **IRS Service Suit**. Make sure your helmet has more than 2 durability points left.
+2. Press **V** and stay near your starting position while the scan runs. You can rebind **Active Ore Scan** in Controls.
+3. Look for highlighted ores within **12 blocks**. Highlights last **5 seconds** and use colors sampled from your resource pack's ore textures. The scan can also detect modded ores.
+
+Each completed scan uses **2 points of helmet durability** and starts a **30-second cooldown**, even if it finds nothing. The ability HUD shows the key binding, scan status, and remaining cooldown.
+
+### Disabling ore scans
+
+Ore scanning is enabled by default. Start the game or server once to generate the configuration file.
+
+1. For single-player, close Minecraft and open `config/lrarmor-common.toml` in your game instance folder. For multiplayer, the administrator should stop the server and open the same file in the server's `config` folder.
+2. Under `[general]`, change `enableActiveScan = true` to `enableActiveScan = false`.
+3. Save the file and restart the game or server. To restore scanning, change the value back to `true`.
+
+## Armor sets at a glance
+
+The **Bullet resistance** column shows the default damage reduction against standard TaCZ bullets for a full set without armor plugins. It includes both individual pieces and the set bonus. Other defenses apply separately, and armor-piercing hits may bypass some of this protection.
+
+| Full loadout | Benefits and trade-offs | Bullet resistance |
+| --- | --- | ---: |
+| Attacker | Move faster and gain armor toughness and knockback resistance. Sprinting drains hunger faster. | 20% |
+| Defender | Take less damage from most sources, but move slightly slower and take more fall damage. | 30% |
+| Scout | Move faster and step up higher blocks without jumping. Base protection is low. | 10% |
+| Sniper | Mobs have a harder time spotting you while sneaking. Stay still for 2 seconds to strengthen the effect. Attacking or taking damage breaks concealment for 5 seconds. | 12% |
+| Medical | If a hit leaves you below 30% health, gain Regeneration IV for 5 seconds. Cooldown is 30 seconds. | 12% |
+| Chemical Protective | Gain immunity to Poison and Nausea, but burn longer if set on fire. | 5% |
+| Armored Chemical | Gain a full seal and take less magic damage, but more fire damage. | 18% |
+| ATF Service | Take less fire damage and burn for less time. | 8% |
+| ATF Special | Resist explosions and knockback, but take more fall damage. | 25% |
+| DEA Service | Gain immunity to Poison and Nausea. | 8% |
+| DEA Special | Gain immunity to Nausea. Poison, Weakness, Slowness, and Blindness wear off sooner. | 20% |
+| FBI Service | Gain general damage reduction. | 12% |
+| FBI Special | Take less damage from bullets and other projectiles, but more from magic. | 35% |
+| IRS Service | Gain Luck, mine faster, and unlock ore scanning. | 5% |
+| Joker Organization | Sneak faster and walk or sneak silently. Taking damage briefly exposes you. | 3% |
+| Joker Combat Mixed (armored helmet and chestplate, standard leggings and boots) | Sneak even faster, silence your footsteps, and take less fall damage. Attacking or taking damage briefly exposes you. | 15% |
+
+**How does concealment differ from silent movement?** The Sniper Suit reduces the distance at which mobs can spot you while you sneak. Other players can still see you. Joker gear suppresses footstep sounds and vibrations while sneaking. A full set also silences walking. Other actions, such as landing after a jump, can still alert nearby mobs.
+
+## Optional integrations
+
+| Mod | What changes in game |
+| --- | --- |
+| TaCZ | Every armor piece offers some bullet resistance. Completing a set adds a bonus. See the [full loadout values](#armor-sets-at-a-glance). |
+| Spore | Any four-piece chemical suit prevents Mycelium Infection. A full Armored Chemical Suit also blocks Corrosion, Madness, and several other harmful effects while preserving Symbiosis. **Putting on a suit won't cure an existing infection.** |
+| Touhou Little Maid | Maids can wear armor and benefit from passive abilities such as emergency healing, chemical protection, and damage reduction. They won't activate ore scans. |
+| Epic Fight | Armor follows your character's combat animations. |
+| Iris | Ore scans default to outlines when a shader pack is active. |
+| JEI / EMI | Look up crafting recipes. Pages for plugin compatibility, set combinations, and ability sources are still being refined. |
+
+### Can I install armor plugins in Survival?
+
+Installing or removing armor plugins currently requires an operator command. Plugins such as the Reinforced Armor Plate are separate items. Once installed, they stay with the armor without changing its appearance. Recipe viewers show which items fit together. You can't install plugins at a crafting table yet.
+
+## Reporting issues
+
+Please report problems with this port in **this repository's Issues** so they reach the port maintainer. Include your mod and NeoForge versions, any relevant integrations, steps to reproduce the problem, and screenshots or logs if available.
