@@ -138,6 +138,7 @@ public final class ArmorDataProvider implements DataProvider {
         }
         definition.add("plugin_slots", slots);
 
+        JsonArray mergedEffects = new JsonArray();
         JsonElement effects = part.get("effects");
         if (effects != null && !effects.isJsonNull()) {
             if (!effects.isJsonArray()) {
@@ -158,14 +159,46 @@ public final class ArmorDataProvider implements DataProvider {
                     throw new IllegalStateException("Invalid armor effect for " + itemId + ": "
                             + resolved.error().get().message());
                 }
+                mergedEffects.add(effect);
             }
-            definition.add("effects", effects);
+        }
+        addBulletEffect(mergedEffects, suit, type);
+        if (!mergedEffects.isEmpty()) {
+            definition.add("effects", mergedEffects);
         }
         JsonElement whitelist = part.get("pluginWhitelist");
         if (whitelist != null && !whitelist.isJsonNull()) {
             definition.add("plugin_whitelist", whitelist);
         }
         return definition;
+    }
+
+    /**
+     * Adds the per-piece share of the suit's bullet target unless the legacy input already declares
+     * a bullet effect. Keeping this in data generation makes every part self-contained, so mixed
+     * suits inherit the correct per-piece protection instead of relying on the full-set reward.
+     */
+    private static void addBulletEffect(JsonArray effects, String suit, ArmorItem.Type type) {
+        double ratio = BulletAllocation.partRatio(suit, type);
+        if (ratio <= 0.0D) {
+            return;
+        }
+        for (JsonElement effect : effects) {
+            if (effect.isJsonObject()) {
+                JsonObject object = effect.getAsJsonObject();
+                if (object.has("id") && "bullet".equals(object.get("id").getAsString())) {
+                    return;
+                }
+            }
+        }
+        JsonObject params = new JsonObject();
+        params.addProperty("ratio", BulletAllocation.format(ratio));
+        params.addProperty("category", "bullet");
+        JsonObject effect = new JsonObject();
+        effect.addProperty("type", me.xjqsh.lesraisinsarmor.effect.EffectTypes.DAMAGE_REDUCTION.toString());
+        effect.addProperty("id", "bullet");
+        effect.add("params", params);
+        effects.add(effect);
     }
 
     private JsonElement normalizeRepair(JsonElement repair, ResourceLocation itemId) {

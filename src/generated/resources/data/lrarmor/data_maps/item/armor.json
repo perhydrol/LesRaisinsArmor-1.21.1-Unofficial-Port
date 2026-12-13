@@ -10,6 +10,14 @@
             "category": "contact",
             "ratio": "0.75"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.009873"
+          }
         }
       ],
       "enchantment_value": 12,
@@ -35,6 +43,14 @@
           "params": {
             "damage_type": "minecraft:wither",
             "ratio": "0.25"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.057798"
           }
         }
       ],
@@ -62,6 +78,14 @@
             "effects": "minecraft:poison",
             "multiplier": "0.25"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.029329"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -88,6 +112,14 @@
             "general": "0.5",
             "sprint": "1.0"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.019649"
+          }
         }
       ],
       "enchantment_value": 12,
@@ -112,6 +144,14 @@
           "id": "hot_floor",
           "params": {
             "damage_type": "minecraft:hot_floor"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.004160"
           }
         }
       ],
@@ -138,6 +178,14 @@
           "params": {
             "category": "fire",
             "ratio": "0.1"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.024704"
           }
         }
       ],
@@ -166,6 +214,14 @@
             "attribute": "minecraft:generic.burning_time",
             "operation": "add_multiplied_base"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.012429"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -191,6 +247,14 @@
           "params": {
             "category": "fire",
             "ratio": "0.05"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.008303"
           }
         }
       ],
@@ -219,6 +283,14 @@
             "attribute": "minecraft:generic.burning_time",
             "operation": "add_multiplied_base"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.014281"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -245,6 +317,14 @@
             "category": "explosion",
             "ratio": "0.15"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.082685"
+          }
         }
       ],
       "enchantment_value": 12,
@@ -270,6 +350,14 @@
           "params": {
             "category": "explosion",
             "ratio": "0.1"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.042234"
           }
         }
       ],
@@ -298,6 +386,14 @@
             "attribute": "minecraft:generic.knockback_resistance",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.028358"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -324,6 +420,14 @@
             "amount": "0.05",
             "attribute": "minecraft:generic.movement_speed",
             "operation": "add_multiplied_base"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.011095"
           }
         }
       ],
@@ -352,6 +456,14 @@
             "attribute": "minecraft:generic.max_health",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.064752"
+          }
         }
       ],
       "enchantment_value": 12,
@@ -377,6 +489,14 @@
           "params": {
             "category": "projectile",
             "ratio": "0.05"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.032918"
           }
         }
       ],
@@ -405,6 +525,14 @@
             "attribute": "minecraft:generic.knockback_resistance",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.022067"
+          }
         }
       ],
       "enchantment_value": 12,
@@ -430,6 +558,14 @@
           "params": {
             "category": "contact",
             "ratio": "0.3"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.002561"
           }
         }
       ],
@@ -457,6 +593,14 @@
             "damage_type": "minecraft:wither",
             "ratio": "0.1"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.015270"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -482,6 +626,14 @@
           "params": {
             "effects": "minecraft:poison",
             "multiplier": "0.5"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.007664"
           }
         }
       ],
@@ -509,6 +661,14 @@
             "general": "0.75",
             "sprint": "1.0"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.005116"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -534,6 +694,14 @@
           "params": {
             "effects": "minecraft:slowness",
             "multiplier": "0.75"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.011095"
           }
         }
       ],
@@ -562,6 +730,14 @@
             "attribute": "minecraft:generic.max_health",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.064752"
+          }
         }
       ],
       "enchantment_value": 12,
@@ -587,6 +763,14 @@
           "params": {
             "effects": "minecraft:blindness",
             "multiplier": "0.7"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.032918"
           }
         }
       ],
@@ -614,6 +798,14 @@
             "effects": "minecraft:weakness",
             "multiplier": "0.75"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.022067"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -639,6 +831,14 @@
           "params": {
             "effects": "minecraft:slowness",
             "multiplier": "0.85"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.004160"
           }
         }
       ],
@@ -666,6 +866,14 @@
             "effects": "minecraft:poison",
             "multiplier": "0.75"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.024704"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -692,6 +900,14 @@
             "effects": "minecraft:nausea",
             "multiplier": "0.5"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.012429"
+          }
         }
       ],
       "enchantment_value": 16,
@@ -717,6 +933,14 @@
           "params": {
             "general": "0.75",
             "sprint": "1.0"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.008303"
           }
         }
       ],
@@ -745,6 +969,14 @@
             "attribute": "minecraft:generic.knockback_resistance",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.017676"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -770,6 +1002,14 @@
           "params": {
             "category": "projectile",
             "ratio": "0.08"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.101477"
           }
         }
       ],
@@ -797,6 +1037,14 @@
             "category": "explosion",
             "ratio": "0.05"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.052095"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -822,6 +1070,14 @@
           "params": {
             "category": "explosion",
             "ratio": "0.05"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.035039"
           }
         }
       ],
@@ -850,6 +1106,14 @@
             "attribute": "minecraft:generic.knockback_resistance",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.021309"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -875,6 +1139,14 @@
           "params": {
             "category": "projectile",
             "ratio": "0.15"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.121232"
           }
         }
       ],
@@ -902,6 +1174,14 @@
             "category": "projectile",
             "ratio": "0.1"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.062574"
+          }
         }
       ],
       "enchantment_value": 12,
@@ -927,6 +1207,14 @@
           "params": {
             "category": "projectile",
             "ratio": "0.05"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.042164"
           }
         }
       ],
@@ -955,6 +1243,14 @@
             "attribute": "minecraft:generic.fall_damage_multiplier",
             "operation": "add_multiplied_base"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.006371"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -982,6 +1278,14 @@
             "attribute": "minecraft:generic.max_health",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.037624"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -1007,6 +1311,14 @@
           "params": {
             "category": "projectile",
             "ratio": "0.05"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.018992"
           }
         }
       ],
@@ -1035,6 +1347,14 @@
             "attribute": "minecraft:player.sneaking_speed",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.012702"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -1061,6 +1381,14 @@
             "amount": "-0.15",
             "attribute": "minecraft:generic.fall_damage_multiplier",
             "operation": "add_multiplied_base"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.002561"
           }
         }
       ],
@@ -1089,6 +1417,14 @@
             "attribute": "minecraft:generic.luck",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.015270"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -1115,6 +1451,14 @@
             "amount": "1",
             "attribute": "minecraft:generic.luck",
             "operation": "add_value"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.007664"
           }
         }
       ],
@@ -1143,6 +1487,14 @@
             "attribute": "minecraft:player.block_break_speed",
             "operation": "add_multiplied_base"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.005116"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -1170,6 +1522,14 @@
             "attribute": "minecraft:generic.max_health",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.047586"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -1195,6 +1555,14 @@
           "params": {
             "category": "projectile",
             "ratio": "0.1"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.024083"
           }
         }
       ],
@@ -1223,6 +1591,14 @@
             "attribute": "minecraft:generic.fall_damage_multiplier",
             "operation": "add_multiplied_base"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.001522"
+          }
         }
       ],
       "enchantment_value": 3,
@@ -1249,6 +1625,14 @@
             "category": "magic",
             "ratio": "0.1"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.009096"
+          }
         }
       ],
       "enchantment_value": 15,
@@ -1274,6 +1658,14 @@
           "params": {
             "effects": "minecraft:blindness",
             "multiplier": "0.5"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.004558"
           }
         }
       ],
@@ -1302,6 +1694,14 @@
             "attribute": "minecraft:player.sneaking_speed",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.003041"
+          }
         }
       ],
       "enchantment_value": 68,
@@ -1328,6 +1728,14 @@
             "amount": "-0.15",
             "attribute": "minecraft:generic.fall_damage_multiplier",
             "operation": "add_multiplied_base"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.006371"
           }
         }
       ],
@@ -1356,6 +1764,14 @@
             "attribute": "minecraft:generic.max_health",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.037624"
+          }
         }
       ],
       "enchantment_value": 16,
@@ -1382,6 +1798,14 @@
             "effects": "minecraft:nausea",
             "multiplier": "0.5"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.018992"
+          }
         }
       ],
       "enchantment_value": 16,
@@ -1407,6 +1831,14 @@
           "params": {
             "effects": "minecraft:poison",
             "multiplier": "0.75"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.012702"
           }
         }
       ],
@@ -1435,6 +1867,14 @@
             "attribute": "minecraft:generic.fall_damage_multiplier",
             "operation": "add_multiplied_base"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.005254"
+          }
         }
       ],
       "enchantment_value": 16,
@@ -1461,6 +1901,14 @@
             "amount": "2",
             "attribute": "minecraft:generic.max_health",
             "operation": "add_value"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.031114"
           }
         }
       ],
@@ -1489,6 +1937,14 @@
             "attribute": "minecraft:generic.oxygen_bonus",
             "operation": "add_value"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.015680"
+          }
         }
       ],
       "enchantment_value": 18,
@@ -1515,6 +1971,14 @@
             "amount": "0.1",
             "attribute": "minecraft:player.sneaking_speed",
             "operation": "add_value"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.010481"
           }
         }
       ],
@@ -1543,6 +2007,14 @@
             "attribute": "minecraft:generic.fall_damage_multiplier",
             "operation": "add_multiplied_base"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.006371"
+          }
         }
       ],
       "enchantment_value": 20,
@@ -1569,6 +2041,14 @@
             "category": "projectile",
             "ratio": "0.08"
           }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.037624"
+          }
         }
       ],
       "enchantment_value": 20,
@@ -1593,6 +2073,14 @@
           "id": "visibility",
           "params": {
             "multiplier": "0.95"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.018992"
           }
         }
       ],
@@ -1620,6 +2108,14 @@
             "amount": "0.2",
             "attribute": "minecraft:player.sneaking_speed",
             "operation": "add_value"
+          }
+        },
+        {
+          "type": "lrarmor:damage_reduction",
+          "id": "bullet",
+          "params": {
+            "category": "bullet",
+            "ratio": "0.012702"
           }
         }
       ],

@@ -74,14 +74,14 @@ public final class SuitDataProvider implements DataProvider {
         // Chemical family: mixed four-piece uses the basic reward; the armored four-piece replaces it.
         result.put(CHEMICAL_MIXED, rule(allParts, ArmorItem.Type.CHESTPLATE, 10, "chemical",
                 mixedChemicalAccepts(),
-                damageReduction("bullet_reduction", "0.05", bullet()),
+                damageReduction("bullet_reduction", bulletReward("chemical_mixed"), bullet()),
                 effectImmunity("sealed", "minecraft:poison", "minecraft:nausea",
                         "spore:mycelium_ef"),
                 attribute("burn_time", "minecraft:generic.burning_time", "0.15",
                         "add_multiplied_base")));
         result.put(ARMORED_CHEMICAL, rule(allParts, ArmorItem.Type.CHESTPLATE, 20, "chemical",
                 armoredChemicalAccepts(),
-                damageReduction("bullet_reduction", "0.18", bullet()),
+                damageReduction("bullet_reduction", bulletReward("armored_chemical"), bullet()),
                 effectImmunity("sealed", "minecraft:poison", "minecraft:nausea",
                         "minecraft:hunger", "spore:mycelium_ef", "spore:starvation",
                         "spore:corrosion", "spore:biled", "spore:madness", "spore:uneasy",
@@ -91,7 +91,7 @@ public final class SuitDataProvider implements DataProvider {
 
         result.put(ATTACKER, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.20", bullet()),
+                damageReduction("bullet_reduction", bulletReward("attacker"), bullet()),
                 attribute("movement_speed", "minecraft:generic.movement_speed", "0.10",
                         "add_multiplied_base"),
                 attribute("toughness", "minecraft:generic.armor_toughness", "4", "add_value"),
@@ -100,61 +100,61 @@ public final class SuitDataProvider implements DataProvider {
                 exhaustion("sprint_metabolism", "1.0", "1.30")));
         result.put(DEFENDER, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.30", bullet()),
+                damageReduction("bullet_reduction", bulletReward("defender"), bullet()),
                 damageReduction("damage_reduction", "0.15", null),
                 damageVulnerability("fall_vulnerability", "0.25", category("fall")),
                 attribute("movement_speed", "minecraft:generic.movement_speed", "-0.05",
                         "add_multiplied_base")));
         result.put(SCOUT, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.10", bullet()),
+                damageReduction("bullet_reduction", bulletReward("scout"), bullet()),
                 attribute("movement_speed", "minecraft:generic.movement_speed", "0.25",
                         "add_multiplied_base"),
                 attribute("step_height", "minecraft:generic.step_height", "0.5", "add_value")));
         result.put(SNIPER, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.12", bullet()),
+                damageReduction("bullet_reduction", bulletReward("sniper"), bullet()),
                 visibility("hidden", "0.75", "40", "0.35"),
                 exposure("exposure", "100", "true", "true")));
         result.put(MEDICAL, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.12", bullet()),
+                damageReduction("bullet_reduction", bulletReward("medical"), bullet()),
                 rescue("rescue", "0.3", "600", "100", "3")));
         result.put(ATF, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.08", bullet()),
+                damageReduction("bullet_reduction", bulletReward("atf"), bullet()),
                 damageReduction("fire_reduction", "0.25", category("fire")),
                 attribute("burn_time", "minecraft:generic.burning_time", "-0.25",
                         "add_multiplied_base")));
         result.put(ATF_VEST, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.25", bullet()),
+                damageReduction("bullet_reduction", bulletReward("atf_vest"), bullet()),
                 damageReduction("explosion_reduction", "0.35", category("explosion")),
                 attribute("knockback_resistance", "minecraft:generic.knockback_resistance", "0.20",
                         "add_value"),
                 damageVulnerability("fall_vulnerability", "0.15", category("fall"))));
         result.put(DEA, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.08", bullet()),
+                damageReduction("bullet_reduction", bulletReward("dea"), bullet()),
                 effectImmunity("dea_immunity", "minecraft:poison", "minecraft:nausea")));
         result.put(DEA_ARMED, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.20", bullet()),
+                damageReduction("bullet_reduction", bulletReward("dea_armed"), bullet()),
                 effectImmunity("dea_armed_immunity", "minecraft:nausea"),
                 effectDuration("dea_duration", "0.60", "minecraft:poison", "minecraft:weakness",
                         "minecraft:slowness", "minecraft:blindness")));
         result.put(FBI, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.12", bullet()),
+                damageReduction("bullet_reduction", bulletReward("fbi"), bullet()),
                 damageReduction("damage_reduction", "0.05", null)));
         result.put(FBI_ARMED, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.35", bullet()),
+                damageReduction("bullet_reduction", bulletReward("fbi_armed"), bullet()),
                 damageReduction("projectile_reduction", "0.25", category("projectile")),
                 damageVulnerability("magic_vulnerability", "0.10", category("magic"))));
         result.put(IRS, rule(allParts, ArmorItem.Type.HELMET, 0, "",
                 Map.of(),
-                damageReduction("bullet_reduction", "0.05", bullet()),
+                damageReduction("bullet_reduction", bulletReward("irs"), bullet()),
                 attribute("luck", "minecraft:generic.luck", "1", "add_value"),
                 attribute("mining_speed", "minecraft:player.block_break_speed", "0.10",
                         "add_multiplied_base"),
@@ -170,13 +170,13 @@ public final class SuitDataProvider implements DataProvider {
                 exposure("exposure", "100", "true", "true")));
         result.put(JOKER, rule(allParts, ArmorItem.Type.CHESTPLATE, 20, "joker",
                 jokerAccepts(),
-                damageReduction("bullet_reduction", "0.03", bullet()),
+                damageReduction("bullet_reduction", bulletReward("joker"), bullet()),
                 attribute("sneaking_speed", "minecraft:player.sneaking_speed", "0.30", "add_value"),
                 stepSilence("step_silence", false),
                 exposure("exposure", "100", "false", "true")));
         result.put(JOKER_MIXED, rule(allParts, ArmorItem.Type.CHESTPLATE, 30, "joker",
                 mixedJokerAccepts(),
-                damageReduction("bullet_reduction", "0.15", bullet()),
+                damageReduction("bullet_reduction", bulletReward("joker_mixed"), bullet()),
                 attribute("sneaking_speed", "minecraft:player.sneaking_speed", "0.35", "add_value"),
                 stepSilence("step_silence", false),
                 attribute("fall_reduction", "minecraft:generic.fall_damage_multiplier", "-0.15",
@@ -285,6 +285,10 @@ public final class SuitDataProvider implements DataProvider {
         return new EffectSpec(EffectTypes.RESCUE, key,
                 params("threshold", threshold, "cooldown_ticks", cooldown,
                         "regeneration_duration", duration, "regeneration_amplifier", amplifier));
+    }
+
+    private static String bulletReward(String ruleId) {
+        return BulletAllocation.format(BulletAllocation.fullRatio(ruleId));
     }
 
     private static String bullet() {

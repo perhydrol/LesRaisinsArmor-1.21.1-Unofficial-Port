@@ -4,15 +4,14 @@
 
 ## 输出
 
-- `data/lrarmor/lrarmor/suit/attacker.json`
-- `scout.json`、`defender.json`、`medical.json`
+- `data/lrarmor/lrarmor/suit/*.json`，共 17 份规则，覆盖 16 个外观系列和混搭规则。
+- 每份规则包含必需部位、载体、效果、可接受外观、优先级和互斥组。
 
-## 迁移内容
+## 子弹专项
 
-- `attacker`：护甲韧性 +15、击退抗性 +0.25。
-- `scout`：移动速度 +0.025。
-- `defender`：移动速度 -0.02、伤害减免 15%。
-- `medical`：生命低于 30% 时触发救援，冷却 600 tick，再生 100 tick、等级 3。
+- 单件的 15%/30%/10%/5% 份额由 [ArmorDataProvider](ArmorDataProvider.md) 写入护甲数据。
+- 完整奖励使用 `BulletAllocation.fullRatio`：普通系列取目标剩余的 40% 权重；愚者混搭按实际头胸腿脚单件值反推；愚者作战两件不发完整奖励。
+- 运行时仍按乘法合并所有子弹减伤，生成阶段不根据玩家装备反向补足。
 
 ## 边界
 

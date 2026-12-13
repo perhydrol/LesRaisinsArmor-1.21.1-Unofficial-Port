@@ -9,6 +9,7 @@ DataGen 生成器。读取 `src/main/legacy/armor_data/*.json`，按实际注册
 - 校验装备音效和修复原料的物品 ID。
 - 旧数据中的 `minecraft:iron` 明确改写为 `minecraft:iron_ingot`，并逐个记录警告；这是旧数据修复，不是运行时容错。
 - 旧部件可选 `pluginSlots`、`effects` 与 `pluginWhitelist`；未提供时保持 `["main"]`、无单件效果、无白名单。
+- 每个部件根据 `BulletAllocation` 追加自己的子弹减伤份额；旧数据已声明 `bullet` 效果时不重复追加。
 
 ## 输入位置
 
