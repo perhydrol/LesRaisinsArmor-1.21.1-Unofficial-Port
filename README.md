@@ -26,13 +26,21 @@ GeckoLib is the only required mod dependency. Set bonuses and ore scanning work 
 
 If your loadout qualifies for multiple tiers of the same bonus, only the highest tier applies.
 
+**In first person**, your sleeves show the arm texture from your chestplate's set. The texture fits both standard and slim Minecraft arms without adding bulk. In third person, you still see the full 3D armor.
+
 ### How to scan for ores
 
 1. Equip all four pieces of the **IRS Service Suit**. Make sure your helmet has more than 2 durability points left.
 2. Press **V** and stay near your starting position while the scan runs. You can rebind **Active Ore Scan** in Controls.
 3. Look for highlighted ores within **12 blocks**. Highlights last **5 seconds** and use colors sampled from your resource pack's ore textures. The scan can also detect modded ores.
 
-Each completed scan uses **2 points of helmet durability** and starts a **30-second cooldown**, even if it finds nothing. The ability HUD shows the key binding, scan status, and remaining cooldown.
+Each completed scan uses **2 points of helmet durability** and starts a **30-second cooldown**, even if it finds nothing.
+
+### Reading and adjusting the scan HUD
+
+The scan HUD is **centered above the experience bar** by default. It shows the key binding, scan status, and time left on the cooldown and ore highlights. It also tells you when your helmet lacks durability, the server has disabled scanning, or the results are in unloaded chunks.
+
+If the HUD overlaps another mod's interface, open `config/lrarmor-client.toml` and adjust `anchor`, `offsetX`, `offsetY`, or `scale` under `[abilityHud]`. Set `onlyWhenActive = true` to hide the HUD when the scan is ready and there are no results to show. Use `/lrarmorhud reset` to restore all HUD defaults.
 
 ### Disabling ore scans
 
@@ -75,8 +83,9 @@ The **Bullet resistance** column shows the default damage reduction against stan
 | Spore | Any four-piece chemical suit prevents Mycelium Infection. A full Armored Chemical Suit also blocks Corrosion, Madness, and several other harmful effects while preserving Symbiosis. **Putting on a suit won't cure an existing infection.** |
 | Touhou Little Maid | Maids can wear armor and benefit from passive abilities such as emergency healing, chemical protection, and damage reduction. They won't activate ore scans. |
 | Epic Fight | Armor follows your character's combat animations. |
+| Presence Footsteps | When Joker's silent movement is active, it also silences ground footsteps and footwear sounds from this mod. Sprinting, jumping, landing, and water sounds still play. In multiplayer, listeners also need this port installed for the effect to apply on their clients. |
 | Iris | Ore scans default to outlines when a shader pack is active. |
-| JEI / EMI | Look up crafting recipes. Pages for plugin compatibility, set combinations, and ability sources are still being refined. |
+| JEI / EMI | Alongside crafting recipes, use **Plugin Compatibility** to check which plugins fit a piece of armor, **Suit Rules** to see which pieces you can mix, and **Ability Sources** to find gear that grants a particular ability. |
 
 ### Can I install armor plugins in Survival?
 
@@ -85,3 +94,5 @@ Installing or removing armor plugins currently requires an operator command. Plu
 ## Reporting issues
 
 Please report problems with this port in **this repository's Issues** so they reach the port maintainer. Include your mod and NeoForge versions, any relevant integrations, steps to reproduce the problem, and screenshots or logs if available.
+
+**For rendering stutters**, run `/lrarprofile start detail 60` in game and reproduce the problem during recording. Attach `summary.json` and `frames.csv` from the corresponding report folder under `lrarmor-profiles/` in your game directory. Automatic profiling on login is off by default. To capture performance as you enter a world, add `-Dlrarmor.profile.auto=true` to your JVM arguments.
