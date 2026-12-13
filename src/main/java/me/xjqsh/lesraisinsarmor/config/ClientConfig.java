@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Client-only presentation options. Kept separate from gameplay common config. */
 public final class ClientConfig {
     public static final boolean DEFAULT_HUD_ENABLED = true;
-    public static final HudAnchor DEFAULT_HUD_ANCHOR = HudAnchor.HOTBAR_RIGHT;
+    public static final HudAnchor DEFAULT_HUD_ANCHOR = HudAnchor.ABOVE_EXPERIENCE;
     public static final int DEFAULT_HUD_OFFSET_X = 0;
     public static final int DEFAULT_HUD_OFFSET_Y = 0;
     public static final double DEFAULT_HUD_SCALE = 1.0D;
@@ -37,7 +37,7 @@ public final class ClientConfig {
         builder.push("abilityHud");
         hudEnabled = builder.comment("Show the active-ability HUD. Disabling it never changes the key or ore highlights.")
                 .define("enabled", DEFAULT_HUD_ENABLED);
-        hudAnchor = builder.comment("HUD anchor. HOTBAR_RIGHT and HOTBAR_LEFT follow the vanilla hotbar.")
+        hudAnchor = builder.comment("HUD anchor. HOTBAR_RIGHT is a legacy alias for ABOVE_EXPERIENCE.")
                 .defineEnum("anchor", DEFAULT_HUD_ANCHOR);
         hudOffsetX = builder.comment("Horizontal offset applied after anchoring.")
                 .defineInRange("offsetX", DEFAULT_HUD_OFFSET_X, -2000, 2000);
@@ -66,6 +66,7 @@ public final class ClientConfig {
     }
 
     public enum HudAnchor {
+        ABOVE_EXPERIENCE,
         HOTBAR_RIGHT,
         HOTBAR_LEFT,
         TOP_LEFT,

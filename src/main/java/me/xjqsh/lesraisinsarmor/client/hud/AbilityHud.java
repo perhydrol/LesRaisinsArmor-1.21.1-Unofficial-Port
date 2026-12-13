@@ -34,7 +34,7 @@ import java.util.OptionalLong;
  * {@link ClientEquipmentView}, request tracker and scan result metadata. It never resolves
  * equipment, sends packets or writes cooldowns while rendering.
  *
- * <p>Layout is cached by screen size, anchor, offsets, scale, key label and result-line presence.
+ * <p>Layout is cached by screen size, anchor, offsets, scale, status bar height and result-line presence.
  * Status text is rebuilt only when the state or the integer-second count changes.</p>
  */
 @OnlyIn(Dist.CLIENT)
@@ -61,7 +61,6 @@ public final class AbilityHud {
     private static Entry entry;
     private static Component keyLabel = Component.empty();
     private static String keyLabelString = "";
-    private static int keyLabelWidth;
 
     private static Component statusText = Component.empty();
     private static Component resultText;
@@ -77,11 +76,11 @@ public final class AbilityHud {
     private static boolean layoutValid;
     private static int layoutScreenWidth;
     private static int layoutScreenHeight;
+    private static int layoutBarHeight;
     private static double layoutScale;
     private static ClientConfig.HudAnchor layoutAnchor;
     private static int layoutOffsetX;
     private static int layoutOffsetY;
-    private static int layoutKeyWidth;
     private static boolean layoutShowResult;
     private static Layout layout;
 
@@ -94,7 +93,7 @@ public final class AbilityHud {
             entry = null;
             return;
         }
-        updateKeyLabel(minecraft);
+        updateKeyLabel();
         ScanAbility ability = ClientEquipmentView.scanAbility();
         if (ability == null) {
             ScanRequestTracker.clearTransient(minecraft.level.getGameTime());
@@ -241,7 +240,7 @@ public final class AbilityHud {
         RenderProfiler.recordHudText();
     }
 
-    private static void updateKeyLabel(Minecraft minecraft) {
+    private static void updateKeyLabel() {
         String text = ScanKeyHandler.SCAN_KEY.isUnbound()
                 ? Component.translatable("hud.lrarmor.unbound").getString()
                 : ScanKeyHandler.SCAN_KEY.getTranslatedKeyMessage().getString();
@@ -252,8 +251,6 @@ public final class AbilityHud {
         keyLabel = ScanKeyHandler.SCAN_KEY.isUnbound()
                 ? Component.literal(text).withStyle(ChatFormatting.RED)
                 : Component.literal(text).withStyle(ChatFormatting.GRAY);
-        keyLabelWidth = minecraft.font.width(text);
-        layoutValid = false;
     }
 
     private static ItemStack iconFor(LocalPlayer player, ScanAbility ability) {
@@ -374,23 +371,26 @@ public final class AbilityHud {
         int offsetY = ClientConfig.hudOffsetY.get();
         double scale = ClientConfig.hudScale.get();
         boolean showResult = entry != null && entry.showResult;
-        if (layoutValid && layoutScreenWidth == screenWidth && layoutScreenHeight == screenHeight
+        var gui = Minecraft.getInstance().gui;
+        int barHeight = Math.max(gui.leftHeight, gui.rightHeight);
+        if (layoutValid && layoutBarHeight == barHeight
+                && layoutScreenWidth == screenWidth && layoutScreenHeight == screenHeight
                 && Double.compare(layoutScale, scale) == 0 && layoutAnchor == anchor
                 && layoutOffsetX == offsetX && layoutOffsetY == offsetY
-                && layoutKeyWidth == keyLabelWidth && layoutShowResult == showResult) {
+                && layoutShowResult == showResult) {
             return layout;
         }
         long start = RenderProfiler.begin(ProfileSession.Probe.HUD_LAYOUT);
         try {
             layout = buildLayout(screenWidth, screenHeight, scale, anchor, offsetX, offsetY,
-                    keyLabelWidth, showResult);
+                    showResult, barHeight);
             layoutScreenWidth = screenWidth;
             layoutScreenHeight = screenHeight;
+            layoutBarHeight = barHeight;
             layoutScale = scale;
             layoutAnchor = anchor;
             layoutOffsetX = offsetX;
             layoutOffsetY = offsetY;
-            layoutKeyWidth = keyLabelWidth;
             layoutShowResult = showResult;
             layoutValid = true;
             RenderProfiler.recordHudLayout();
@@ -400,24 +400,20 @@ public final class AbilityHud {
         }
     }
 
-    private static Layout buildLayout(int screenWidth, int screenHeight, double scale,
-            ClientConfig.HudAnchor anchor, int offsetX, int offsetY, int keyWidth,
-            boolean showResult) {
-        int textWidth = Math.max(40, Math.min(TEXT_WIDTH, keyWidth + 2));
-        int baseWidth = Math.min(TEXT_X + textWidth + 2, 110);
+    static Layout buildLayout(int screenWidth, int screenHeight, double scale,
+            ClientConfig.HudAnchor anchor, int offsetX, int offsetY,
+            boolean showResult, int barHeight) {
+        int baseWidth = TEXT_X + TEXT_WIDTH + 2;
         int baseHeight = showResult ? PANEL + 11 : PANEL;
         int width = (int) Math.ceil(baseWidth * scale);
         int height = (int) Math.ceil(baseHeight * scale);
         int x;
         int y;
         switch (anchor) {
-            case HOTBAR_RIGHT -> {
-                x = screenWidth / 2 + 91 + 4;
-                y = screenHeight - PANEL;
-                if (x + width > screenWidth - 2) {
-                    x = Math.max(2, screenWidth - width - 2);
-                    y = screenHeight - height - 2;
-                }
+            case ABOVE_EXPERIENCE, HOTBAR_RIGHT -> {
+                x = (screenWidth - width) / 2;
+                // Leave room for the selected item name and action bar above the status bars.
+                y = screenHeight - Math.max(80, barHeight + 21) - height;
             }
             case HOTBAR_LEFT -> {
                 x = screenWidth / 2 - 91 - 4 - width;
@@ -447,7 +443,7 @@ public final class AbilityHud {
         }
         x = clamp(x + Math.round(offsetX * (float) scale), 2, Math.max(2, screenWidth - width - 2));
         y = clamp(y + Math.round(offsetY * (float) scale), 2, Math.max(2, screenHeight - height - 2));
-        return new Layout(x, y, width, height, (float) scale);
+        return new Layout(x, y, baseWidth, baseHeight, (float) scale);
     }
 
     private static int clamp(int value, int min, int max) {
@@ -459,7 +455,7 @@ public final class AbilityHud {
             boolean showResult) {
     }
 
-    private record Layout(int x, int y, int width, int height, float scale) {
+    record Layout(int x, int y, int width, int height, float scale) {
     }
 
     private enum Status {
@@ -487,7 +483,7 @@ public final class AbilityHud {
 
         @SubscribeEvent
         public static void registerLayers(RegisterGuiLayersEvent event) {
-            event.registerAbove(VanillaGuiLayers.HOTBAR, LAYER_ID,
+            event.registerAbove(VanillaGuiLayers.SELECTED_ITEM_NAME, LAYER_ID,
                     (graphics, deltaTracker) -> render(graphics));
         }
     }

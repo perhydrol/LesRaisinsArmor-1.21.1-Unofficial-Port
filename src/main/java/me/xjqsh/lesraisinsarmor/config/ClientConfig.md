@@ -6,7 +6,7 @@
 
 - `scan.renderMode`：`AUTO` / `FULL` / `OUTLINE_ONLY`，默认 `AUTO`。含义见 [ScanRenderMode](../client/scan/ScanRenderMode.md)。
 - `abilityHud.enabled`：是否绘制主动能力 HUD，默认开启；关闭不影响按键、费用与世界高亮。
-- `abilityHud.anchor`：快捷栏左/右或屏幕四角锚点。
+- `abilityHud.anchor`：默认位置见 [AbilityHud](../client/hud/AbilityHud.md)。旧 HOTBAR_RIGHT 随默认位置迁移，仍支持快捷栏左侧和屏幕四角。
 - `abilityHud.offsetX` / `offsetY`：锚点后的 GUI 缩放坐标偏移。
 - `abilityHud.scale`：0.5..2.0 的 HUD 缩放。
 - `abilityHud.onlyWhenActive`：仅等待、冷却、结果或反馈时显示。
