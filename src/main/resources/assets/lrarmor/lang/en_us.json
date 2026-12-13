@@ -128,6 +128,7 @@
     "lrarmor.scan.no_helmet": "A complete IRS suit is required",
     "lrarmor.scan.cooldown": "The scan device is cooling down",
     "lrarmor.scan.durability": "The scan device does not have enough durability",
+    "lrarmor.scan.invalidated": "Scan cancelled: equipment changed",
     "lrarmor.scan.empty": "No ores found",
 
     "command.lrarmor.profile.started": "Render profile %s started for %s s (warmup %s s)",

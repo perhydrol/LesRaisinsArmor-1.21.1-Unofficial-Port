@@ -173,7 +173,7 @@ public final class OreColorService {
                 try {
                     result = prepared.pick();
                 } catch (RuntimeException exception) {
-                    LesRaisinsArmor.LOGGER.warn(
+                    LesRaisinsArmor.LOGGER.debug(
                             "Could not cluster ore colour for {}", prepared.blockId(), exception);
                     result = null;
                 } finally {

@@ -127,6 +127,7 @@
     "lrarmor.scan.no_helmet": "需要完整的 IRS 套装",
     "lrarmor.scan.cooldown": "扫描设备正在冷却",
     "lrarmor.scan.durability": "扫描设备耐久不足",
+    "lrarmor.scan.invalidated": "扫描已取消：装备已变化",
     "lrarmor.scan.empty": "未发现矿物",
 
     "command.lrarmor.profile.started": "渲染性能采集 %s 已开始，%s 秒，预热 %s 秒",

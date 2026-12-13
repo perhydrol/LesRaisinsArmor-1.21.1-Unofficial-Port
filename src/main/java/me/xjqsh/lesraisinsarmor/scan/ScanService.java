@@ -165,12 +165,17 @@ public final class ScanService {
         if (current == null || !current.source().equals(job.source)
                 || !sameScan(current.scan(), job)
                 || EffectStateService.isOnCooldown(player, job.source)) {
+            deny(player, "lrarmor.scan.invalidated");
             return;
         }
         ItemStack costStack = player.getItemBySlot(job.source.armorSlot().getSlot());
         if (costStack != job.sourceStack
-                || !job.sourceItemId.equals(BuiltInRegistries.ITEM.getKey(costStack.getItem()))
-                || !hasDurability(costStack, job.durabilityCost, player)) {
+                || !job.sourceItemId.equals(BuiltInRegistries.ITEM.getKey(costStack.getItem()))) {
+            deny(player, "lrarmor.scan.invalidated");
+            return;
+        }
+        if (!hasDurability(costStack, job.durabilityCost, player)) {
+            deny(player, "lrarmor.scan.durability");
             return;
         }
         if (!player.getAbilities().instabuild && !costStack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE)) {
