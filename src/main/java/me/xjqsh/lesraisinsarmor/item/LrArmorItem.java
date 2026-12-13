@@ -1,6 +1,8 @@
 package me.xjqsh.lesraisinsarmor.item;
 
 import me.xjqsh.lesraisinsarmor.client.ArmorTooltip;
+import me.xjqsh.lesraisinsarmor.client.renderer.ArmorRenderMode;
+import me.xjqsh.lesraisinsarmor.client.renderer.ArmorRenderProvider;
 import me.xjqsh.lesraisinsarmor.config.CommonConfig;
 import me.xjqsh.lesraisinsarmor.data.ArmorDataMaps;
 import me.xjqsh.lesraisinsarmor.data.ArmorDefinition;
@@ -21,6 +23,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoItem;
+import software.bernie.geckolib.animatable.client.GeoRenderProvider;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -30,6 +33,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nonnull;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class LrArmorItem extends ArmorItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -137,10 +141,18 @@ public class LrArmorItem extends ArmorItem implements GeoItem {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        if (ArmorRenderMode.current() == ArmorRenderMode.NO_CONTROLLER) {
+            return;
+        }
         controllers.add(new AnimationController<>(this, 20, state -> {
             state.setAnimation(DefaultAnimations.IDLE);
             return PlayState.CONTINUE;
         }));
+    }
+
+    @Override
+    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
+        consumer.accept(new ArmorRenderProvider(this));
     }
 
     @Override

@@ -1,6 +1,7 @@
 # ClientSetupHandler
 
-- 仅在物理客户端加载。
-- 注册 `ProfileClientEvents.ReloadListener`，资源重载时结束正在进行的性能采集并记录中断原因。
+- 仅在物理客户端加载，只处理客户端资源与渲染策略初始化。
+- 注册三个资源重载监听器：`ArmorRenderConfigManager`（显示位掩码）、`ArmorAnimationState`（动画文件静态指纹）、`ProfileClientEvents.ReloadListener`（结束采集并记录重载中断）。
+- 不再通过 `RegisterClientExtensionsEvent` 注册护甲渲染器。护甲模型由 GeckoLib 4.9.3 的 `GeoRenderProvider` 发现，入口在 [LrArmorItem](../item/LrArmorItem.md)。
 - `onClientSetup` 在客户端主线程读取一次 `lrarmor.renderMode` 并记录实际模式。
 - 渲染策略和监控协议分别见 [ArmorRenderMode](../../../../../../../doc/cookbook/performance-profiling.md) 与 [rendering-plan](../../../../../../../doc/rendering-plan.md)。
