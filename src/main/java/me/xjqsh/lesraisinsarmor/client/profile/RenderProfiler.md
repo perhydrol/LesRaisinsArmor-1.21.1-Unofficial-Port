@@ -23,6 +23,7 @@
 - `visibility_resolve_*` 区分普通与 Epic Fight 路径；`visibility_apply` 与 `visibility_restore` 分别计时。
 - `ef_prepare` 只是本模组 `PREPARE_MODEL_TO_RENDER` 回调自身耗时，不代表整个 Epic Fight 渲染。
 - `first_seen` 只是首次观察时间，不能证明模型缓存命中或未命中。
+- `scan_main_submissions`、`scan_shadow_skips`、`scan_surface_submissions`、`scan_outline_submissions` 按扫描 pass 计数；阴影跳过不会同时增加主画面或耗时统计。
 - 无样本指标输出 `null` 并标记 `available=false`。
 
 使用说明见 [doc/cookbook/performance-profiling.md](../../../../../../../../doc/cookbook/performance-profiling.md)，设计依据见 [doc/rendering-plan.md](../../../../../../../../doc/rendering-plan.md)。

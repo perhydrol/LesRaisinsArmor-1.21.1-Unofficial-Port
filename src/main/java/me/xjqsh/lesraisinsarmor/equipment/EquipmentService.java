@@ -2,9 +2,11 @@ package me.xjqsh.lesraisinsarmor.equipment;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.effect.EffectTypes;
+import me.xjqsh.lesraisinsarmor.effect.VisibilityTracker;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 import java.util.LinkedHashSet;
@@ -13,10 +15,11 @@ import java.util.Set;
 
 /**
  * The single refresh entry point for equipment-derived effects. Login, respawn, dimension change,
- * command commits, datapack reload and the 10-tick periodic check all call {@link #refresh}.
+ * command commits, datapack reload and the staggered 10-tick check all call {@link #refresh}.
+ * Only entity types in {@code lrarmor:equipment_wearers} receive this mod's passive effects.
  */
 public final class EquipmentService {
-    private static final int MAX_LOGGED_PROBLEMS = 256;
+    private static final int MAX_LOGGED_PROBLEMS = 512;
     private static final Set<String> LOGGED_PROBLEMS = new LinkedHashSet<>();
 
     private EquipmentService() {
@@ -26,45 +29,57 @@ public final class EquipmentService {
         return new MinecraftEquipmentDefinitions(level.registryAccess());
     }
 
-    public static EquipmentSnapshot snapshot(Player player) {
-        return EquipmentResolver.resolve(PlayerEquipmentReader.read(player), definitions(player.level()));
+    public static EquipmentSnapshot snapshot(LivingEntity entity) {
+        return EquipmentResolver.resolve(LivingEquipmentReader.read(entity), definitions(entity.level()));
     }
 
-    public static EffectResolver.Resolution resolve(Player player) {
-        EquipmentSnapshot snapshot = snapshot(player);
+    public static EffectResolver.Resolution resolve(LivingEntity entity) {
+        EquipmentSnapshot snapshot = snapshot(entity);
         logProblems(snapshot.problems());
         EffectResolver.Resolution resolution = EffectResolver.resolve(snapshot, EffectResolver.Options.current());
         logProblems(resolution.problems());
         return resolution;
     }
 
-    public static void refresh(ServerPlayer player) {
-        if (player.level().isClientSide()) {
+    public static void refresh(LivingEntity entity) {
+        if (entity.level().isClientSide() || !WearerTags.isWearer(entity)) {
             return;
         }
-        EffectResolver.Resolution resolution = resolve(player);
-        AttributeEffectManager.apply(player, resolution.contributions());
+        EffectResolver.Resolution resolution = resolve(entity);
+        AttributeEffectManager.apply(entity, resolution.contributions());
     }
 
-    public static void clear(Player player) {
-        AttributeEffectManager.clear(player);
+    public static void clear(LivingEntity entity) {
+        AttributeEffectManager.clear(entity);
+        AbilityCache.clear(entity);
+        VisibilityTracker.clear(entity);
     }
 
     public static void clearAll() {
         AttributeEffectManager.clearAll();
+        AbilityCache.clearAll();
+        VisibilityTracker.clearAll();
         LOGGED_PROBLEMS.clear();
     }
 
     public static void reloadAll(MinecraftServer server) {
         LOGGED_PROBLEMS.clear();
         EffectTypes.clearCache();
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            BaseAttributeSync.repair(player);
-            refresh(player);
+        AbilityCache.clearAll();
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (entity instanceof LivingEntity living) {
+                    AttributeEffectManager.clear(living);
+                    if (WearerTags.isWearer(living)) {
+                        BaseAttributeSync.repair(living);
+                        refresh(living);
+                    }
+                }
+            }
         }
     }
 
-    private static void logProblems(List<String> problems) {
+    public static void logProblems(List<String> problems) {
         for (String problem : problems) {
             if (LOGGED_PROBLEMS.size() >= MAX_LOGGED_PROBLEMS) {
                 LOGGED_PROBLEMS.clear();

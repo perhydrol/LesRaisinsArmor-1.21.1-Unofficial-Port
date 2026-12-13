@@ -3,7 +3,12 @@
   "minVersion": "0.8",
   "package": "me.xjqsh.lesraisinsarmor.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "EntityStepSoundMixin",
+    "LivingEntityEffectDurationMixin",
+    "MobEffectInstanceDurationAccessor",
+    "ServerPlayerExhaustionMixin"
+  ],
   "client": [
     "client.LivingEntityRendererMixin"
   ],

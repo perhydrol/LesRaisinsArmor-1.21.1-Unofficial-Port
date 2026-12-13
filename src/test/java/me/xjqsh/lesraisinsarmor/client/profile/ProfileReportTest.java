@@ -23,6 +23,8 @@ class ProfileReportTest {
                 100, 100, 16);
         session.onFramePre(1_000_000_000L);
         session.recordFirstSeen("item", "lrarmor:medical_helmet", 1_005_000_000L);
+        session.recordScanRender(true, false, false);
+        session.recordScanRender(false, false, true);
         session.onFramePost(1_016_000_000L);
         session.onFramePre(1_032_000_000L);
         session.onFramePost(1_050_000_000L);
@@ -45,6 +47,10 @@ class ProfileReportTest {
         assertTrue(root.getAsJsonObject("metrics").getAsJsonObject("animation_us")
                 .get("p50").isJsonNull());
         assertFalse(json.contains(this.temp.toAbsolutePath().toString()));
+        JsonObject counters = root.getAsJsonObject("counters");
+        assertEquals(1, counters.get("scan_shadow_skips").getAsInt());
+        assertEquals(1, counters.get("scan_main_submissions").getAsInt());
+        assertEquals(1, counters.get("scan_outline_submissions").getAsInt());
 
         String csv = Files.readString(this.temp.resolve("frames.csv"), StandardCharsets.UTF_8);
         assertTrue(csv.startsWith("relative_ms,frame,frame_interval_ms"));

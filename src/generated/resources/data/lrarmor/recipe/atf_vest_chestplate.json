@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "K": {
+      "tag": "minecraft:terracotta"
+    },
+    "S": {
+      "tag": "c:leathers"
+    },
+    "T": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "S S",
+    "TDT",
+    "TKT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:atf_vest_chestplate"
+  }
+}

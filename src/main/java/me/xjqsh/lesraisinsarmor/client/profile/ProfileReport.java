@@ -28,7 +28,7 @@ public record ProfileReport(int formatVersion, String createdAt, String mode, St
         long[] frameTimeNanos, long[] frameIntervalNanos, long[] frameRenderNanos,
         int[] visibilityNormalCalls, int[] visibilityEpicFightCalls, int[] armorDrawCalls,
         int[] efPrepareCalls, int[] animationCalls, int[] animationSkippedCalls) {
-    public static final int FORMAT_VERSION = 1;
+    public static final int FORMAT_VERSION = 2;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping()
             .serializeNulls().create();
 
@@ -77,6 +77,19 @@ public record ProfileReport(int formatVersion, String createdAt, String mode, St
         counters.addProperty("ef_prepare_calls", this.counters.efPrepareCalls());
         counters.addProperty("animation_skipped", this.counters.animationSkipped());
         counters.addProperty("renderer_creations", this.counters.rendererCreations());
+        counters.addProperty("ore_color_cache_hits", this.counters.oreColorCacheHits());
+        counters.addProperty("ore_color_cache_misses", this.counters.oreColorCacheMisses());
+        counters.addProperty("ore_color_rebuilt", this.counters.oreColorRebuilt());
+        counters.addProperty("ore_color_samples", this.counters.oreColorSamples());
+        counters.addProperty("scan_results_received", this.counters.scanResultsReceived());
+        counters.addProperty("scan_blocks_received", this.counters.scanBlocksReceived());
+        counters.addProperty("scan_result_bytes", this.counters.scanResultBytes());
+        counters.addProperty("scan_geometry_blocks", this.counters.scanGeometryBlocks());
+        counters.addProperty("scan_geometry_vertices", this.counters.scanGeometryVertices());
+        counters.addProperty("scan_main_submissions", this.counters.scanMainSubmissions());
+        counters.addProperty("scan_shadow_skips", this.counters.scanShadowSkips());
+        counters.addProperty("scan_surface_submissions", this.counters.scanSurfaceSubmissions());
+        counters.addProperty("scan_outline_submissions", this.counters.scanOutlineSubmissions());
         counters.addProperty("first_seen_dropped", this.firstSeenDropped);
         root.add("counters", counters);
 

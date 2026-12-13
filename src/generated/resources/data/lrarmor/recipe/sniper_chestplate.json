@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "E": {
+      "tag": "c:feathers"
+    },
+    "L": {
+      "tag": "c:gems/amethyst"
+    },
+    "S": {
+      "tag": "c:leathers"
+    },
+    "T": {
+      "tag": "c:ingots/iron"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "pattern": [
+    "T T",
+    "SLS",
+    "EWE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:sniper_chestplate"
+  }
+}

@@ -1,10 +1,27 @@
 {
   "effects": [
     {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.20"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "movement_speed",
+      "params": {
+        "amount": "0.10",
+        "attribute": "minecraft:generic.movement_speed",
+        "operation": "add_multiplied_base"
+      }
+    },
+    {
       "type": "lrarmor:attribute",
       "id": "toughness",
       "params": {
-        "amount": "15",
+        "amount": "4",
         "attribute": "minecraft:generic.armor_toughness",
         "operation": "add_value"
       }
@@ -13,9 +30,17 @@
       "type": "lrarmor:attribute",
       "id": "knockback_resistance",
       "params": {
-        "amount": "0.25",
+        "amount": "0.20",
         "attribute": "minecraft:generic.knockback_resistance",
         "operation": "add_value"
+      }
+    },
+    {
+      "type": "lrarmor:exhaustion",
+      "id": "sprint_metabolism",
+      "params": {
+        "general": "1.0",
+        "sprint": "1.30"
       }
     }
   ]

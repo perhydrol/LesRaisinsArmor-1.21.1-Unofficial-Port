@@ -8,7 +8,18 @@
     "sound": "minecraft:item.armor.equip_gold",
     "repairIngredient": {
       "item": "minecraft:glass"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "luck",
+        "params": {
+          "attribute": "minecraft:generic.luck",
+          "amount": "1",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "chestplate": {
     "defense": 4,
@@ -19,8 +30,18 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "luck",
+        "params": {
+          "attribute": "minecraft:generic.luck",
+          "amount": "1",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "leggings": {
     "defense": 2,
@@ -31,8 +52,18 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "mining",
+        "params": {
+          "attribute": "minecraft:player.block_break_speed",
+          "amount": "0.05",
+          "operation": "add_multiplied_base"
+        }
+      }
+    ]
   },
   "boots": {
     "defense": 1,
@@ -43,7 +74,17 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "fall",
+        "params": {
+          "attribute": "minecraft:generic.fall_damage_multiplier",
+          "amount": "-0.15",
+          "operation": "add_multiplied_base"
+        }
+      }
+    ]
   }
 }

@@ -1,11 +1,28 @@
 {
   "effects": [
     {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.10"
+      }
+    },
+    {
       "type": "lrarmor:attribute",
       "id": "movement_speed",
       "params": {
-        "amount": "0.025",
+        "amount": "0.25",
         "attribute": "minecraft:generic.movement_speed",
+        "operation": "add_multiplied_base"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "step_height",
+      "params": {
+        "amount": "0.5",
+        "attribute": "minecraft:generic.step_height",
         "operation": "add_value"
       }
     }

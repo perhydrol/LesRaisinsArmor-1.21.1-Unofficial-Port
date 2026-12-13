@@ -1,5 +1,18 @@
-// 1.21.1	2026-12-13T13:20:19.1982482	LR Armor suit definitions
-747a15d49bbdbcdc95271fcfd24fe01d54637d42 data/lrarmor/lrarmor/suit/attacker.json
-1225b6ac3d18f2a11617c055a2a7691c2eb854c0 data/lrarmor/lrarmor/suit/defender.json
-58dec2f00449e06dce17709107bbd1c33d09a4ac data/lrarmor/lrarmor/suit/medical.json
-41a68c4337283f7a0e70492ab8d2713b5ccbf02d data/lrarmor/lrarmor/suit/scout.json
+// 1.21.1	2026-12-13T16:27:08.9079741	LR Armor suit definitions
+095fad9cdc3ef097e75ca3c339697ee99048954f data/lrarmor/lrarmor/suit/armored_chemical.json
+be4265640eae08d28b2dfcb074a1a284ed0729f4 data/lrarmor/lrarmor/suit/atf.json
+b392c1efccca6532c586580395b12dcc3038dd7d data/lrarmor/lrarmor/suit/atf_vest.json
+48e59283dac26fa7da79073cec432c20395c89e9 data/lrarmor/lrarmor/suit/attacker.json
+f4ccb053b59c6172e8c15072dc0c8c754556ceb8 data/lrarmor/lrarmor/suit/chemical_mixed.json
+1e7cae30904b78792b5c317757e1f708cd5c08e5 data/lrarmor/lrarmor/suit/dea.json
+281aeb9c651a6066a8c8c31c0323acf7a78e8874 data/lrarmor/lrarmor/suit/dea_armed.json
+5f985877702471fe3232a7173eaf4b3eb9e8447f data/lrarmor/lrarmor/suit/defender.json
+ad6d690b7f76288c27f936e1dcfc44ae37faaa09 data/lrarmor/lrarmor/suit/fbi.json
+739503a46da8c291e50a92f9b4496f371b9ff81a data/lrarmor/lrarmor/suit/fbi_armed.json
+d9935fc7254766a0acf608115ac989b1073bb707 data/lrarmor/lrarmor/suit/irs.json
+0181d05a71bb8a6372eb1374774d012ca83f61d5 data/lrarmor/lrarmor/suit/joker.json
+6e6d5d1ce7998be33fc24b9f2656450ed00089a4 data/lrarmor/lrarmor/suit/joker_armed_pair.json
+422a958d92d2a57d6530d7055ef5c30de2835bf0 data/lrarmor/lrarmor/suit/joker_mixed.json
+8b393e86600ccdd2a9ba5f411972aa4b670c93db data/lrarmor/lrarmor/suit/medical.json
+020c0cda713fd2a3269a1c0ed5b7b055a6fbfe97 data/lrarmor/lrarmor/suit/scout.json
+4318741d0ecd4817bf034a6a8e42d6db68fce8d0 data/lrarmor/lrarmor/suit/sniper.json

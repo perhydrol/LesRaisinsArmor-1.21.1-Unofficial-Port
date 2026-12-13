@@ -8,7 +8,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:effect_duration",
+        "id": "nausea",
+        "params": {
+          "multiplier": "0.5",
+          "effects": "minecraft:nausea"
+        }
+      }
+    ]
   },
   "chestplate": {
     "defense": 5,
@@ -19,8 +29,18 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "health",
+        "params": {
+          "attribute": "minecraft:generic.max_health",
+          "amount": "4",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "leggings": {
     "defense": 3,
@@ -31,8 +51,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:effect_duration",
+        "id": "poison",
+        "params": {
+          "multiplier": "0.75",
+          "effects": "minecraft:poison"
+        }
+      }
+    ]
   },
   "boots": {
     "defense": 1,
@@ -43,7 +72,17 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "fall",
+        "params": {
+          "attribute": "minecraft:generic.fall_damage_multiplier",
+          "amount": "-0.15",
+          "operation": "add_multiplied_base"
+        }
+      }
+    ]
   }
 }

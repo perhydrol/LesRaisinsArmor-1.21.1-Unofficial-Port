@@ -70,6 +70,14 @@ public final class TestDefinitions implements EquipmentDefinitions {
         return this;
     }
 
+    @Override
+    public List<SuitRule> suitRules() {
+        return suits.entrySet().stream()
+                .map(entry -> new SuitRule(entry.getKey(), entry.getValue()))
+                .sorted(java.util.Comparator.comparing(rule -> rule.id().toString()))
+                .toList();
+    }
+
     public TestDefinitions tag(String tagPath, String... itemPaths) {
         Set<ResourceLocation> items = Arrays.stream(itemPaths).map(TestDefinitions::id)
                 .collect(java.util.stream.Collectors.toUnmodifiableSet());

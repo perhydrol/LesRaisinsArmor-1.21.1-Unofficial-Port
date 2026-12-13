@@ -8,7 +8,18 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "oxygen",
+        "params": {
+          "attribute": "minecraft:generic.oxygen_bonus",
+          "amount": "0.2",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "chestplate": {
     "defense": 4,
@@ -19,8 +30,18 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "health",
+        "params": {
+          "attribute": "minecraft:generic.max_health",
+          "amount": "2",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "leggings": {
     "defense": 4,
@@ -31,8 +52,18 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "sneak",
+        "params": {
+          "attribute": "minecraft:player.sneaking_speed",
+          "amount": "0.1",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "boots": {
     "defense": 2,
@@ -43,7 +74,17 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "fall",
+        "params": {
+          "attribute": "minecraft:generic.fall_damage_multiplier",
+          "amount": "-0.25",
+          "operation": "add_multiplied_base"
+        }
+      }
+    ]
   }
 }

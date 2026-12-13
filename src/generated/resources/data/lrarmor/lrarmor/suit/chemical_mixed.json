@@ -1,0 +1,48 @@
+{
+  "accepted_suits": {
+    "boots": [
+      "lrarmor:chemical_protective",
+      "lrarmor:armored_chemical"
+    ],
+    "chestplate": [
+      "lrarmor:chemical_protective",
+      "lrarmor:armored_chemical"
+    ],
+    "helmet": [
+      "lrarmor:chemical_protective",
+      "lrarmor:armored_chemical"
+    ],
+    "leggings": [
+      "lrarmor:chemical_protective",
+      "lrarmor:armored_chemical"
+    ]
+  },
+  "effects": [
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.05"
+      }
+    },
+    {
+      "type": "lrarmor:effect_immunity",
+      "id": "sealed",
+      "params": {
+        "effects": "minecraft:poison,minecraft:nausea,spore:mycelium_ef"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "burn_time",
+      "params": {
+        "amount": "0.15",
+        "attribute": "minecraft:generic.burning_time",
+        "operation": "add_multiplied_base"
+      }
+    }
+  ],
+  "exclusive_group": "chemical",
+  "priority": 10
+}

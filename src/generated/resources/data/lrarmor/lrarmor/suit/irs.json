@@ -1,0 +1,35 @@
+{
+  "carrier_slot": "helmet",
+  "effects": [
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.05"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "luck",
+      "params": {
+        "amount": "1",
+        "attribute": "minecraft:generic.luck",
+        "operation": "add_value"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "mining_speed",
+      "params": {
+        "amount": "0.10",
+        "attribute": "minecraft:player.block_break_speed",
+        "operation": "add_multiplied_base"
+      }
+    },
+    {
+      "type": "lrarmor:scan",
+      "id": "scan"
+    }
+  ]
+}

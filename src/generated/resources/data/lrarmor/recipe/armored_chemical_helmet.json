@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "S": {
+      "tag": "c:leathers"
+    },
+    "T": {
+      "tag": "c:ingots/iron"
+    },
+    "X": {
+      "item": "minecraft:charcoal"
+    }
+  },
+  "pattern": [
+    "STS",
+    "TGT",
+    " X "
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:armored_chemical_helmet"
+  }
+}

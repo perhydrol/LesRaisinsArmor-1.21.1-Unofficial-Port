@@ -1,0 +1,43 @@
+{
+  "accepted_suits": {
+    "chestplate": [
+      "lrarmor:joker_armed"
+    ],
+    "helmet": [
+      "lrarmor:joker_armed"
+    ]
+  },
+  "effects": [
+    {
+      "type": "lrarmor:attribute",
+      "id": "sneaking_speed",
+      "params": {
+        "amount": "0.10",
+        "attribute": "minecraft:player.sneaking_speed",
+        "operation": "add_value"
+      }
+    },
+    {
+      "type": "lrarmor:step_silence",
+      "id": "step_silence",
+      "params": {
+        "sneak_only": "true"
+      }
+    },
+    {
+      "type": "lrarmor:exposure",
+      "id": "exposure",
+      "params": {
+        "on_attack": "true",
+        "on_hurt": "true",
+        "ticks": "100"
+      }
+    }
+  ],
+  "exclusive_group": "joker",
+  "priority": 10,
+  "required_parts": [
+    "helmet",
+    "chestplate"
+  ]
+}

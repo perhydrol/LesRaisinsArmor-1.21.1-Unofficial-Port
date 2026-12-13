@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "R": {
+      "tag": "c:dyes/red"
+    },
+    "S": {
+      "tag": "c:leathers"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "X": {
+      "tag": "c:dyes/white"
+    }
+  },
+  "pattern": [
+    "WWW",
+    "WXW",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:joker_helmet"
+  }
+}

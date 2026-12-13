@@ -8,7 +8,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "explosion",
+        "params": {
+          "ratio": "0.1",
+          "category": "explosion"
+        }
+      }
+    ]
   },
   "chestplate": {
     "defense": 7,
@@ -19,8 +29,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "explosion",
+        "params": {
+          "ratio": "0.15",
+          "category": "explosion"
+        }
+      }
+    ]
   },
   "leggings": {
     "defense": 2,
@@ -31,8 +50,18 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "knockback",
+        "params": {
+          "attribute": "minecraft:generic.knockback_resistance",
+          "amount": "0.1",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "boots": {
     "defense": 1,
@@ -43,7 +72,17 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "burn",
+        "params": {
+          "attribute": "minecraft:generic.burning_time",
+          "amount": "-0.15",
+          "operation": "add_multiplied_base"
+        }
+      }
+    ]
   }
 }

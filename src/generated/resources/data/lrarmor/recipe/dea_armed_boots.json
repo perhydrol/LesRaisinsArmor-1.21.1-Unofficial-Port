@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "tag": "c:dyes/black"
+    },
+    "S": {
+      "tag": "c:leathers"
+    }
+  },
+  "pattern": [
+    "SBS",
+    "S S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:dea_armed_boots"
+  }
+}

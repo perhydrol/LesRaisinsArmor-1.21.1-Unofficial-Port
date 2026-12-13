@@ -18,7 +18,7 @@ public record EffectSpec(ResourceLocation type, String key, Map<String, String> 
     public static final int MAX_PARAMS = 16;
     public static final int MAX_KEY_LENGTH = 32;
     public static final int MAX_PARAM_KEY_LENGTH = 32;
-    public static final int MAX_PARAM_VALUE_LENGTH = 128;
+    public static final int MAX_PARAM_VALUE_LENGTH = 256;
 
     public static final Codec<EffectSpec> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ResourceLocation.CODEC.fieldOf("type").forGetter(EffectSpec::type),

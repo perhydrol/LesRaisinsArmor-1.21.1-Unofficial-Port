@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "tag": "c:dyes/white"
+    },
+    "S": {
+      "tag": "c:leathers"
+    }
+  },
+  "pattern": [
+    "S S",
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:irs_boots"
+  }
+}

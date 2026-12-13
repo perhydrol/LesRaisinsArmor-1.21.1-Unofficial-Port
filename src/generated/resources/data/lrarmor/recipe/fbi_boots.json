@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "tag": "c:dyes/yellow"
+    },
+    "S": {
+      "tag": "c:leathers"
+    }
+  },
+  "pattern": [
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:fbi_boots"
+  }
+}

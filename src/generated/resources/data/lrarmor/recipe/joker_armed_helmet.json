@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "T": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "TTT",
+    "T T",
+    " T "
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:joker_armed_helmet"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "helmet": {
-    "defense": 2,
+    "defense": 3,
     "toughness": 0,
     "knockbackResistance": 0,
     "enchantmentValue": 15,
@@ -8,42 +8,79 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:effect_duration",
+        "id": "poison",
+        "params": {
+          "multiplier": "0.25",
+          "effects": "minecraft:poison"
+        }
+      }
+    ]
   },
   "chestplate": {
-    "defense": 5,
-    "toughness": 0,
-    "knockbackResistance": 0,
+    "defense": 6,
+    "toughness": 2,
+    "knockbackResistance": 0.1,
     "enchantmentValue": 12,
     "maxDurability": 160,
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "wither",
+        "params": {
+          "ratio": "0.25",
+          "damage_type": "minecraft:wither"
+        }
+      }
+    ]
   },
   "leggings": {
-    "defense": 3,
-    "toughness": 0,
+    "defense": 4,
+    "toughness": 1,
     "knockbackResistance": 0,
     "enchantmentValue": 12,
     "maxDurability": 134,
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:exhaustion",
+        "id": "hunger",
+        "params": {
+          "general": "0.5",
+          "sprint": "1.0"
+        }
+      }
+    ]
   },
   "boots": {
-    "defense": 1,
-    "toughness": 0,
+    "defense": 2,
+    "toughness": 1,
     "knockbackResistance": 0,
     "enchantmentValue": 12,
     "maxDurability": 122,
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "contact",
+        "params": {
+          "ratio": "0.75",
+          "category": "contact"
+        }
+      }
+    ]
   }
 }

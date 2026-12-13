@@ -140,6 +140,25 @@ public final class ArmorDataProvider implements DataProvider {
 
         JsonElement effects = part.get("effects");
         if (effects != null && !effects.isJsonNull()) {
+            if (!effects.isJsonArray()) {
+                throw new IllegalStateException("Armor effects must be an array for " + itemId);
+            }
+            for (JsonElement effect : effects.getAsJsonArray()) {
+                var parsed = me.xjqsh.lesraisinsarmor.effect.EffectSpec.CODEC
+                        .parse(com.mojang.serialization.JsonOps.INSTANCE, effect);
+                var spec = parsed.result().orElseThrow(() -> new IllegalStateException(
+                        "Invalid armor effect for " + itemId + ": " + parsed.error()
+                                .map(error -> error.message()).orElse("unknown error")));
+                if (!me.xjqsh.lesraisinsarmor.effect.EffectTypes.supports(spec.type())) {
+                    throw new IllegalStateException("Unknown armor effect type " + spec.type()
+                            + " for " + itemId);
+                }
+                var resolved = me.xjqsh.lesraisinsarmor.effect.EffectTypes.resolve(spec);
+                if (resolved.error().isPresent()) {
+                    throw new IllegalStateException("Invalid armor effect for " + itemId + ": "
+                            + resolved.error().get().message());
+                }
+            }
             definition.add("effects", effects);
         }
         JsonElement whitelist = part.get("pluginWhitelist");

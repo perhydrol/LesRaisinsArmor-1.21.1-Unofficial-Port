@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "T": {
+      "tag": "c:ingots/iron"
+    },
+    "U": {
+      "item": "minecraft:ghast_tear"
+    }
+  },
+  "pattern": [
+    "TQT",
+    "QUQ",
+    " T "
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:medical_helmet"
+  }
+}

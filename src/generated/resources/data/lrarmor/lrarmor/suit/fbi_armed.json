@@ -1,0 +1,28 @@
+{
+  "effects": [
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.35"
+      }
+    },
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "projectile_reduction",
+      "params": {
+        "category": "projectile",
+        "ratio": "0.25"
+      }
+    },
+    {
+      "type": "lrarmor:damage_vulnerability",
+      "id": "magic_vulnerability",
+      "params": {
+        "category": "magic",
+        "ratio": "0.10"
+      }
+    }
+  ]
+}

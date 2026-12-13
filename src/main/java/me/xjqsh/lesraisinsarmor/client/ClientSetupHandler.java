@@ -24,12 +24,18 @@ public class ClientSetupHandler {
         event.registerReloadListener(ArmorRenderConfigManager.getInstance());
         event.registerReloadListener(new ArmorAnimationState());
         event.registerReloadListener(new ProfileClientEvents.ReloadListener());
+        event.registerReloadListener(new me.xjqsh.lesraisinsarmor.client.scan.ScanReloadListener());
     }
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             LesRaisinsArmor.LOGGER.info("Armor render mode: {}", ArmorRenderMode.current().id());
+            me.xjqsh.lesraisinsarmor.client.scan.OreColorService.init();
+            if (ModList.get().isLoaded("iris")) {
+                LesRaisinsArmor.LOGGER.info("Iris public API available: {}",
+                        me.xjqsh.lesraisinsarmor.compat.iris.IrisCompat.isAvailable());
+            }
             if (ModList.get().isLoaded(EPIC_FIGHT_MOD_ID)) {
                 try {
                     EpicFightClientCompat.init();

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "tag": "c:dyes/black"
+    },
+    "S": {
+      "tag": "c:leathers"
+    }
+  },
+  "pattern": [
+    " SS",
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:atf_helmet"
+  }
+}

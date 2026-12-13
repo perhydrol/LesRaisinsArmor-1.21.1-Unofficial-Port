@@ -8,7 +8,17 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:effect_duration",
+        "id": "nausea",
+        "params": {
+          "multiplier": "0.5",
+          "effects": "minecraft:nausea"
+        }
+      }
+    ]
   },
   "chestplate": {
     "defense": 3,
@@ -19,8 +29,17 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:effect_duration",
+        "id": "poison",
+        "params": {
+          "multiplier": "0.75",
+          "effects": "minecraft:poison"
+        }
+      }
+    ]
   },
   "leggings": {
     "defense": 2,
@@ -31,8 +50,17 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:exhaustion",
+        "id": "hunger",
+        "params": {
+          "general": "0.75",
+          "sprint": "1.0"
+        }
+      }
+    ]
   },
   "boots": {
     "defense": 1,
@@ -43,7 +71,16 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:effect_duration",
+        "id": "slow",
+        "params": {
+          "multiplier": "0.85",
+          "effects": "minecraft:slowness"
+        }
+      }
+    ]
   }
 }

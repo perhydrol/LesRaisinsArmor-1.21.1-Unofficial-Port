@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "E": {
+      "tag": "c:feathers"
+    },
+    "S": {
+      "tag": "c:leathers"
+    }
+  },
+  "pattern": [
+    "S S",
+    "E E",
+    "S S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:sniper_boots"
+  }
+}

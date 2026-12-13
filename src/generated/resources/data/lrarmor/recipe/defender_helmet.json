@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "G": {
+      "item": "minecraft:black_stained_glass"
+    },
+    "T": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "TDT",
+    "DGD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:defender_helmet"
+  }
+}

@@ -5,6 +5,7 @@
 ## 输出
 
 - `summary.json`：格式版本、创建时间、模式、终止原因、请求/预热/有效时长、环境版本、渲染策略、帧统计、调用计数、详细指标、cold 首次观察、口径说明。
+- 调用计数包含 `scan_main_submissions`、`scan_shadow_skips`、`scan_surface_submissions`、`scan_outline_submissions`，阴影跳过不并入主画面提交或提交耗时。
 - `frames.csv`：相对时间、帧号、帧间隔、帧渲染时间、每帧普通/EF 可见性调用、护甲绘制调用、EF 回调调用、动画调用与跳过次数。
 - cold 模式在 `frames.csv` 末尾追加 `# first_seen_*` 段，并在 `summary.json` 的 `first_seen` 数组重复同一信息。
 - 无样本的分位数为 JSON `null`；不写绝对资源路径、玩家名或服务器地址。

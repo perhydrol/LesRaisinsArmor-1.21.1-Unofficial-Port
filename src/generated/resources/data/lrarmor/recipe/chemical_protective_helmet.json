@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "S": {
+      "tag": "c:leathers"
+    },
+    "X": {
+      "item": "minecraft:charcoal"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "SGS",
+    " X "
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:chemical_protective_helmet"
+  }
+}

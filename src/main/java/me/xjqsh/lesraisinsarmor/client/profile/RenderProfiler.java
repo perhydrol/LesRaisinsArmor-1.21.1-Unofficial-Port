@@ -193,6 +193,38 @@ public final class RenderProfiler {
         }
     }
 
+    public static void recordOreColor(boolean hit, boolean rebuilt, int samples) {
+        ProfileSession current = session;
+        if (current != null) {
+            current.recordOreColor(hit, rebuilt, samples);
+        }
+    }
+
+    public static void recordScanReceived(int blocks, int bytes) {
+        ProfileSession current = session;
+        if (current != null) {
+            current.recordScanReceived(blocks, bytes);
+        }
+    }
+
+    public static void recordScanGeometry(int blocks, int vertices) {
+        ProfileSession current = session;
+        if (current != null) {
+            current.recordScanGeometry(blocks, vertices);
+        }
+    }
+
+    /**
+     * Records one scan pass. Shadow skips are kept separate and are never added to main-frame
+     * submission or timing statistics.
+     */
+    public static void recordScanRender(boolean shadowPass, boolean surfaces, boolean outlines) {
+        ProfileSession current = session;
+        if (current != null) {
+            current.recordScanRender(shadowPass, surfaces, outlines);
+        }
+    }
+
     public static void markFirstSeen(Object itemKey, String itemName) {
         ProfileSession current = session;
         if (current != null) {

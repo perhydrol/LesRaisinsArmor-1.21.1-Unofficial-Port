@@ -1,0 +1,27 @@
+{
+  "effects": [
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.20"
+      }
+    },
+    {
+      "type": "lrarmor:effect_immunity",
+      "id": "dea_armed_immunity",
+      "params": {
+        "effects": "minecraft:nausea"
+      }
+    },
+    {
+      "type": "lrarmor:effect_duration",
+      "id": "dea_duration",
+      "params": {
+        "effects": "minecraft:poison,minecraft:weakness,minecraft:slowness,minecraft:blindness",
+        "multiplier": "0.60"
+      }
+    }
+  ]
+}

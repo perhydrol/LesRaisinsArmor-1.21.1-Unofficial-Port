@@ -8,7 +8,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:diamond"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "explosion",
+        "params": {
+          "ratio": "0.05",
+          "category": "explosion"
+        }
+      }
+    ]
   },
   "chestplate": {
     "defense": 10,
@@ -19,8 +29,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:diamond"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "projectile",
+        "params": {
+          "ratio": "0.08",
+          "category": "projectile"
+        }
+      }
+    ]
   },
   "leggings": {
     "defense": 6,
@@ -31,8 +50,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:diamond"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "explosion",
+        "params": {
+          "ratio": "0.05",
+          "category": "explosion"
+        }
+      }
+    ]
   },
   "boots": {
     "defense": 4,
@@ -43,7 +71,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:diamond"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "knockback",
+        "params": {
+          "attribute": "minecraft:generic.knockback_resistance",
+          "amount": "0.05",
+          "operation": "add_value"
+        }
+      }
+    ]
   }
 }

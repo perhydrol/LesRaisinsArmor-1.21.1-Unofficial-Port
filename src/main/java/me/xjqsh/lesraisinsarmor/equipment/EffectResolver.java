@@ -69,7 +69,7 @@ public final class EffectResolver {
 
         for (EquipmentSnapshot.SuitStatus suit : snapshot.suits()) {
             SuitDefinition definition = suit.definition();
-            if (definition == null || !suit.complete() || !options.suitEffects()) {
+            if (definition == null || !suit.contributes() || !options.suitEffects()) {
                 continue;
             }
             for (EffectSpec spec : definition.effects()) {

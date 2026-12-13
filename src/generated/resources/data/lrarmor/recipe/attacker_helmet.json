@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "minecraft:black_stained_glass"
+    },
+    "S": {
+      "tag": "c:leathers"
+    },
+    "T": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "TST",
+    "TGT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:attacker_helmet"
+  }
+}

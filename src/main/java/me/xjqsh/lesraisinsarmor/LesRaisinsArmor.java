@@ -1,6 +1,7 @@
 package me.xjqsh.lesraisinsarmor;
 
 import com.mojang.logging.LogUtils;
+import me.xjqsh.lesraisinsarmor.config.ClientConfig;
 import me.xjqsh.lesraisinsarmor.config.CommonConfig;
 import me.xjqsh.lesraisinsarmor.init.ModArmorMaterials;
 import me.xjqsh.lesraisinsarmor.init.ModCreativeTabs;
@@ -11,6 +12,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 
 
@@ -21,6 +23,9 @@ public class LesRaisinsArmor {
 
     public LesRaisinsArmor(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, CommonConfig.init());
+        if (FMLEnvironment.dist.isClient()) {
+            modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.init());
+        }
 
         ModArmorMaterials.REGISTER.register(modEventBus);
         ModDataComponents.REGISTER.register(modEventBus);

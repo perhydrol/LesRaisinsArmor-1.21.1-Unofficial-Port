@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "tag": "c:dyes/yellow"
+    },
+    "S": {
+      "tag": "c:leathers"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "SBS",
+    "S S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:irs_leggings"
+  }
+}

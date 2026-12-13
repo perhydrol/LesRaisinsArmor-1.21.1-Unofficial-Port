@@ -8,7 +8,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:effect_duration",
+        "id": "blind",
+        "params": {
+          "multiplier": "0.7",
+          "effects": "minecraft:blindness"
+        }
+      }
+    ]
   },
   "chestplate": {
     "defense": 7,
@@ -19,7 +29,18 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "health",
+        "params": {
+          "attribute": "minecraft:generic.max_health",
+          "amount": "2",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "leggings": {
     "defense": 2,
@@ -30,8 +51,17 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:effect_duration",
+        "id": "weak",
+        "params": {
+          "multiplier": "0.75",
+          "effects": "minecraft:weakness"
+        }
+      }
+    ]
   },
   "boots": {
     "defense": 1,
@@ -42,7 +72,16 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:effect_duration",
+        "id": "slow",
+        "params": {
+          "multiplier": "0.75",
+          "effects": "minecraft:slowness"
+        }
+      }
+    ]
   }
 }

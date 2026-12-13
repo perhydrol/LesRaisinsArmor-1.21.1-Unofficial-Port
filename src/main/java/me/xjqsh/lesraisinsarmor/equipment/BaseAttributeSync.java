@@ -3,8 +3,8 @@ package me.xjqsh.lesraisinsarmor.equipment;
 import me.xjqsh.lesraisinsarmor.item.ArmorModifierIds;
 import me.xjqsh.lesraisinsarmor.item.LrArmorItem;
 import net.minecraft.core.Holder;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -26,28 +26,28 @@ public final class BaseAttributeSync {
     private BaseAttributeSync() {
     }
 
-    public static void repair(ServerPlayer player) {
+    public static void repair(LivingEntity entity) {
         for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                 EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
-            ItemStack stack = player.getItemBySlot(slot);
+            ItemStack stack = entity.getItemBySlot(slot);
             if (stack.isEmpty() || !(stack.getItem() instanceof LrArmorItem armor)) {
                 continue;
             }
 
             for (Holder<Attribute> attribute : BASE_ATTRIBUTES) {
-                AttributeInstance instance = player.getAttribute(attribute);
+                AttributeInstance instance = entity.getAttribute(attribute);
                 if (instance != null) {
                     instance.removeModifier(ArmorModifierIds.base(armor, attribute));
                 }
             }
 
             ItemAttributeModifiers desired = stack.getAttributeModifiers();
-            desired.forEach(slot, (attribute, modifier) -> apply(player, attribute, modifier));
+            desired.forEach(slot, (attribute, modifier) -> apply(entity, attribute, modifier));
         }
     }
 
-    private static void apply(ServerPlayer player, Holder<Attribute> attribute, AttributeModifier modifier) {
-        AttributeInstance instance = player.getAttribute(attribute);
+    private static void apply(LivingEntity entity, Holder<Attribute> attribute, AttributeModifier modifier) {
+        AttributeInstance instance = entity.getAttribute(attribute);
         if (instance == null) {
             return;
         }

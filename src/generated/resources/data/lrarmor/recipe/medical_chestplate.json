@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "tag": "c:leathers"
+    },
+    "T": {
+      "tag": "c:ingots/iron"
+    },
+    "U": {
+      "item": "minecraft:ghast_tear"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "pattern": [
+    "S S",
+    "WUW",
+    "TTT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:medical_chestplate"
+  }
+}

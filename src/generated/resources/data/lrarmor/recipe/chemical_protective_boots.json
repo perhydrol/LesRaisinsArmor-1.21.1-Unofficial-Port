@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "tag": "c:leathers"
+    }
+  },
+  "pattern": [
+    "S S",
+    "S S",
+    "S S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:chemical_protective_boots"
+  }
+}

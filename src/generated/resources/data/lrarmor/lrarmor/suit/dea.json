@@ -1,0 +1,19 @@
+{
+  "effects": [
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.08"
+      }
+    },
+    {
+      "type": "lrarmor:effect_immunity",
+      "id": "dea_immunity",
+      "params": {
+        "effects": "minecraft:poison,minecraft:nausea"
+      }
+    }
+  ]
+}

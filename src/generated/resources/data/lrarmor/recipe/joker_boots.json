@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "tag": "c:dyes/black"
+    },
+    "G": {
+      "tag": "c:dyes/gray"
+    },
+    "S": {
+      "tag": "c:leathers"
+    }
+  },
+  "pattern": [
+    "SBS",
+    "SGS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:joker_boots"
+  }
+}

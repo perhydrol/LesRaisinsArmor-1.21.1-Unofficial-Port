@@ -2,21 +2,24 @@ package me.xjqsh.lesraisinsarmor.handler;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.effect.EffectContribution;
+import me.xjqsh.lesraisinsarmor.effect.ResolvedEffect;
 import me.xjqsh.lesraisinsarmor.effect.damage.DamageEffectEngine;
 import me.xjqsh.lesraisinsarmor.effect.damage.DamageProfile;
 import me.xjqsh.lesraisinsarmor.equipment.EffectStateService;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
-import net.minecraft.server.level.ServerPlayer;
+import me.xjqsh.lesraisinsarmor.equipment.WearerTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,56 +31,20 @@ import java.util.Set;
  * events. Every effect type receives an immutable value snapshot and returns pure results; this
  * adapter merges those results and writes the damage value at most once per stage.
  *
- * <p>Stage choice follows 1.21.1 {@code LivingEntity.hurt}/{@code actuallyHurt}: incoming fires
- * before shield blocking and armor; Pre fires after armor/enchantment/mob-effect reductions and
- * before absorption is captured. Heavy reduction therefore splits absorption from the unabsorbed
- * portion exactly like the old implementation.</p>
+ * <p>Stage choice follows 1.21.1 {@code LivingEntity.hurt}/{@code actuallyHurt}: Pre fires after
+ * armor/enchantment/mob-effect reductions and before absorption is captured. Post fires after the
+ * actual health loss, so medical rescue no longer predicts damage before shields or absorption.
+ * Exposure is written only after a real, non-zero health loss.</p>
  */
 @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID)
 public final class DamageEventHandler {
     private DamageEventHandler() {
     }
 
-    /**
-     * Rescue eligibility must be evaluated against the values at the start of this listener,
-     * before any healing changes later sources' eligibility. The priority keeps the old semantics
-     * of running after earlier incoming-damage handlers.
-     */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getEntity().level().isClientSide() || !(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        DamageEffectEngine.IncomingContext context = new DamageEffectEngine.IncomingContext(
-                event.getAmount(), player.getHealth(), player.getMaxHealth(), profile(event.getSource()));
-        List<EffectContribution> contributions = EquipmentService.resolve(player).contributions();
-        List<DamageEffectEngine.RescueTrigger> candidates = DamageEffectEngine.rescueCandidates(context,
-                contributions);
-        if (candidates.isEmpty()) {
-            return;
-        }
-
-        List<DamageEffectEngine.RescueTrigger> triggered = new ArrayList<>();
-        for (DamageEffectEngine.RescueTrigger trigger : candidates) {
-            if (EffectStateService.isOnCooldown(player, trigger.contribution().source())) {
-                continue;
-            }
-            if (!EffectStateService.setCooldown(player, trigger.contribution().source(),
-                    trigger.effect().cooldownTicks())) {
-                continue;
-            }
-            triggered.add(trigger);
-        }
-        DamageEffectEngine.RescueRegeneration regeneration = DamageEffectEngine.combineRescue(triggered);
-        if (regeneration != null) {
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION,
-                    regeneration.duration(), regeneration.amplifier()));
-        }
-    }
-
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onLivingDamagePre(LivingDamageEvent.Pre event) {
-        if (event.getEntity().level().isClientSide() || !(event.getEntity() instanceof ServerPlayer player)) {
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide() || !WearerTags.isWearer(victim)) {
             return;
         }
         float damage = event.getNewDamage();
@@ -85,15 +52,84 @@ public final class DamageEventHandler {
             return;
         }
         DamageEffectEngine.PreContext context = new DamageEffectEngine.PreContext(
-                damage, player.getAbsorptionAmount(), profile(event.getSource()));
-        List<EffectContribution> contributions = EquipmentService.resolve(player).contributions();
+                damage, victim.getAbsorptionAmount(), profile(event.getSource()));
+        List<EffectContribution> contributions = EquipmentService.resolve(victim).contributions();
         DamageEffectEngine.PreResult result = DamageEffectEngine.reduce(context, contributions);
         if (result.changed()) {
             event.setNewDamage(result.newDamage());
         }
     }
 
-    private static DamageProfile profile(DamageSource source) {
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public static void onLivingDamagePost(LivingDamageEvent.Post event) {
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide() || event.getNewDamage() <= 0.0F || !victim.isAlive()) {
+            return;
+        }
+
+        if (WearerTags.isWearer(victim)) {
+            List<EffectContribution> contributions = EquipmentService.resolve(victim).contributions();
+            applyRescue(victim, event.getNewDamage(), contributions);
+            applyExposure(victim, contributions, false);
+        }
+
+        LivingEntity attacker = responsibleAttacker(event.getSource());
+        if (attacker != null && attacker != victim && WearerTags.isWearer(attacker)) {
+            applyExposure(attacker, EquipmentService.resolve(attacker).contributions(), true);
+        }
+    }
+
+    private static void applyRescue(LivingEntity victim, float actualDamage,
+            List<EffectContribution> contributions) {
+        List<DamageEffectEngine.RescueTrigger> candidates = DamageEffectEngine.rescueCandidatesAfterDamage(
+                victim.getHealth(), victim.getMaxHealth(), actualDamage, contributions);
+        if (candidates.isEmpty()) {
+            return;
+        }
+        List<DamageEffectEngine.RescueTrigger> triggered = new ArrayList<>();
+        for (DamageEffectEngine.RescueTrigger trigger : candidates) {
+            if (EffectStateService.isOnCooldown(victim, trigger.contribution().source())) {
+                continue;
+            }
+            if (!EffectStateService.setCooldown(victim, trigger.contribution().source(),
+                    trigger.effect().cooldownTicks())) {
+                continue;
+            }
+            triggered.add(trigger);
+        }
+        DamageEffectEngine.RescueRegeneration regeneration = DamageEffectEngine.combineRescue(triggered);
+        if (regeneration != null) {
+            victim.addEffect(new MobEffectInstance(MobEffects.REGENERATION,
+                    regeneration.duration(), regeneration.amplifier()));
+        }
+    }
+
+    private static void applyExposure(LivingEntity wearer, List<EffectContribution> contributions,
+            boolean attack) {
+        for (EffectContribution contribution : contributions) {
+            if (!(contribution.effect() instanceof ResolvedEffect.Exposure exposure)) {
+                continue;
+            }
+            if (attack ? !exposure.onAttack() : !exposure.onHurt()) {
+                continue;
+            }
+            EffectStateService.setExposure(wearer, contribution.source(), exposure.ticks());
+        }
+    }
+
+    /**
+     * Resolves the responsible living attacker without assuming a player. Projectile owners are
+     * used before the damage source entity so an arrow fired by a maid is not credited to nobody.
+     */
+    private static LivingEntity responsibleAttacker(DamageSource source) {
+        Entity direct = source.getDirectEntity();
+        if (direct instanceof Projectile projectile && projectile.getOwner() instanceof LivingEntity owner) {
+            return owner;
+        }
+        return source.getEntity() instanceof LivingEntity living ? living : null;
+    }
+
+    public static DamageProfile profile(DamageSource source) {
         Set<TagKey<DamageType>> tags = new HashSet<>();
         source.typeHolder().tags().forEach(tags::add);
         return new DamageProfile(

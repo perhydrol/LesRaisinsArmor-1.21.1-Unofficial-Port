@@ -48,6 +48,10 @@ public final class ProfileSession {
         ANIMATION(3),
         EF_PREPARE(4),
         RENDERER_CREATE(-1),
+        ORE_COLOR_EXTRACT(-1),
+        ORE_COLOR_CLUSTER(-1),
+        SCAN_GEOMETRY_BUILD(-1),
+        SCAN_RENDER_SUBMIT(-1),
         PROFILE_SELF(-1);
 
         private final int frameColumn;
@@ -102,6 +106,19 @@ public final class ProfileSession {
     private long efPrepareCalls;
     private long animationSkipped;
     private long rendererCreations;
+    private long oreColorCacheHits;
+    private long oreColorCacheMisses;
+    private long oreColorRebuilt;
+    private long oreColorSamples;
+    private long scanResultsReceived;
+    private long scanBlocksReceived;
+    private long scanResultBytes;
+    private long scanGeometryBlocks;
+    private long scanGeometryVertices;
+    private long scanMainSubmissions;
+    private long scanShadowSkips;
+    private long scanSurfaceSubmissions;
+    private long scanOutlineSubmissions;
 
     ProfileSession(Mode mode, long warmupNanos, long durationNanos, int maxFrames, int maxSamples,
             int maxFirstSeen) {
@@ -271,6 +288,59 @@ public final class ProfileSession {
         }
     }
 
+    void recordOreColor(boolean hit, boolean rebuilt, int samples) {
+        if (this.phase != Phase.RECORDING) {
+            return;
+        }
+        if (hit) {
+            this.oreColorCacheHits++;
+        } else {
+            this.oreColorCacheMisses++;
+        }
+        if (rebuilt) {
+            this.oreColorRebuilt++;
+        }
+        this.oreColorSamples += Math.max(0, samples);
+    }
+
+    void recordScanReceived(int blocks, int bytes) {
+        if (this.phase != Phase.RECORDING) {
+            return;
+        }
+        this.scanResultsReceived++;
+        this.scanBlocksReceived += Math.max(0, blocks);
+        this.scanResultBytes += Math.max(0, bytes);
+    }
+
+    void recordScanGeometry(int blocks, int vertices) {
+        if (this.phase != Phase.RECORDING) {
+            return;
+        }
+        this.scanGeometryBlocks = blocks;
+        this.scanGeometryVertices = vertices;
+    }
+
+    /**
+     * Scan submissions are counted once per pass. A shadow-pass entry is a skip and never also
+     * increments the main or surface counters, so the same geometry is not double-counted.
+     */
+    void recordScanRender(boolean shadowPass, boolean surfaces, boolean outlines) {
+        if (this.phase != Phase.RECORDING) {
+            return;
+        }
+        if (shadowPass) {
+            this.scanShadowSkips++;
+            return;
+        }
+        this.scanMainSubmissions++;
+        if (surfaces) {
+            this.scanSurfaceSubmissions++;
+        }
+        if (outlines) {
+            this.scanOutlineSubmissions++;
+        }
+    }
+
     /**
      * Records the profiler's own frame-boundary bookkeeping cost. One sample is added per frame
      * callback; this does not include the off-state branch in rendering code.
@@ -350,6 +420,14 @@ public final class ProfileSession {
         metricStats.put("ef_prepare_us", this.metrics[Probe.EF_PREPARE.ordinal()].stats(1_000.0));
         metricStats.put("renderer_create_us",
                 this.metrics[Probe.RENDERER_CREATE.ordinal()].stats(1_000.0));
+        metricStats.put("ore_color_extract_us",
+                this.metrics[Probe.ORE_COLOR_EXTRACT.ordinal()].stats(1_000.0));
+        metricStats.put("ore_color_cluster_us",
+                this.metrics[Probe.ORE_COLOR_CLUSTER.ordinal()].stats(1_000.0));
+        metricStats.put("scan_geometry_build_us",
+                this.metrics[Probe.SCAN_GEOMETRY_BUILD.ordinal()].stats(1_000.0));
+        metricStats.put("scan_render_submit_us",
+                this.metrics[Probe.SCAN_RENDER_SUBMIT.ordinal()].stats(1_000.0));
         metricStats.put("profile_self_us",
                 this.metrics[Probe.PROFILE_SELF.ordinal()].stats(1_000.0));
 
@@ -359,7 +437,12 @@ public final class ProfileSession {
 
         Counters counters = new Counters(this.visibilityNormalCalls, this.visibilityEpicFightCalls,
                 this.visibilityMatched, this.visibilityEmpty, this.efPrepareCalls,
-                this.animationSkipped, this.rendererCreations);
+                this.animationSkipped, this.rendererCreations,
+                this.oreColorCacheHits, this.oreColorCacheMisses, this.oreColorRebuilt,
+                this.oreColorSamples, this.scanResultsReceived, this.scanBlocksReceived,
+                this.scanResultBytes, this.scanGeometryBlocks, this.scanGeometryVertices,
+                this.scanMainSubmissions, this.scanShadowSkips, this.scanSurfaceSubmissions,
+                this.scanOutlineSubmissions);
 
         return new ProfileReport(ProfileReport.FORMAT_VERSION, createdAt, this.mode.id(),
                 termination, (int) (this.durationNanos / 1_000_000_000L),
@@ -386,7 +469,11 @@ public final class ProfileSession {
 
     public record Counters(long visibilityNormalCalls, long visibilityEpicFightCalls, long visibilityMatched,
             long visibilityEmpty, long efPrepareCalls, long animationSkipped,
-            long rendererCreations) {
+            long rendererCreations, long oreColorCacheHits, long oreColorCacheMisses,
+            long oreColorRebuilt, long oreColorSamples, long scanResultsReceived,
+            long scanBlocksReceived, long scanResultBytes, long scanGeometryBlocks,
+            long scanGeometryVertices, long scanMainSubmissions, long scanShadowSkips,
+            long scanSurfaceSubmissions, long scanOutlineSubmissions) {
     }
 
     private static final class Metric {

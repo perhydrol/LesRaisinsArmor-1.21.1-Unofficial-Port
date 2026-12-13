@@ -1,0 +1,29 @@
+{
+  "effects": [
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.08"
+      }
+    },
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "fire_reduction",
+      "params": {
+        "category": "fire",
+        "ratio": "0.25"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "burn_time",
+      "params": {
+        "amount": "-0.25",
+        "attribute": "minecraft:generic.burning_time",
+        "operation": "add_multiplied_base"
+      }
+    }
+  ]
+}

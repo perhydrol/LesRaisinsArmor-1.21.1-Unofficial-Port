@@ -1,0 +1,62 @@
+{
+  "accepted_suits": {
+    "boots": [
+      "lrarmor:joker"
+    ],
+    "chestplate": [
+      "lrarmor:joker_armed"
+    ],
+    "helmet": [
+      "lrarmor:joker_armed"
+    ],
+    "leggings": [
+      "lrarmor:joker"
+    ]
+  },
+  "effects": [
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.15"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "sneaking_speed",
+      "params": {
+        "amount": "0.35",
+        "attribute": "minecraft:player.sneaking_speed",
+        "operation": "add_value"
+      }
+    },
+    {
+      "type": "lrarmor:step_silence",
+      "id": "step_silence",
+      "params": {
+        "sneak_only": "false"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "fall_reduction",
+      "params": {
+        "amount": "-0.15",
+        "attribute": "minecraft:generic.fall_damage_multiplier",
+        "operation": "add_multiplied_base"
+      }
+    },
+    {
+      "type": "lrarmor:exposure",
+      "id": "exposure",
+      "params": {
+        "on_attack": "true",
+        "on_hurt": "true",
+        "ticks": "100"
+      }
+    }
+  ],
+  "exclusive_group": "joker",
+  "priority": 30
+}

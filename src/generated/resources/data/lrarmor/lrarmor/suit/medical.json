@@ -1,6 +1,14 @@
 {
   "effects": [
     {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.12"
+      }
+    },
+    {
       "type": "lrarmor:rescue",
       "id": "rescue",
       "params": {

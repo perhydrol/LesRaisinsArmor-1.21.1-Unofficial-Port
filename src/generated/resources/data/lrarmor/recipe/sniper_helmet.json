@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": {
+      "tag": "c:gems/amethyst"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "S": {
+      "tag": "c:leathers"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "QLQ"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:sniper_helmet"
+  }
+}

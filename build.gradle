@@ -52,6 +52,8 @@ neoForge {
             gameDirectory = project.file('run-data')
             systemProperty 'lrarmor.legacyArmorDir',
                     project.file('src/main/legacy/armor_data').getAbsolutePath()
+            systemProperty 'lrarmor.legacyRecipeDir',
+                    project.file('src/main/legacy/recipe_data').getAbsolutePath()
 
             // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
             programArguments.addAll '--mod', project.mod_id, '--all',

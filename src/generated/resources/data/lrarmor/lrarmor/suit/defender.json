@@ -1,12 +1,11 @@
 {
   "effects": [
     {
-      "type": "lrarmor:attribute",
-      "id": "movement_speed",
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
       "params": {
-        "amount": "-0.02",
-        "attribute": "minecraft:generic.movement_speed",
-        "operation": "add_value"
+        "category": "bullet",
+        "ratio": "0.30"
       }
     },
     {
@@ -14,6 +13,23 @@
       "id": "damage_reduction",
       "params": {
         "ratio": "0.15"
+      }
+    },
+    {
+      "type": "lrarmor:damage_vulnerability",
+      "id": "fall_vulnerability",
+      "params": {
+        "category": "fall",
+        "ratio": "0.25"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "movement_speed",
+      "params": {
+        "amount": "-0.05",
+        "attribute": "minecraft:generic.movement_speed",
+        "operation": "add_multiplied_base"
       }
     }
   ]

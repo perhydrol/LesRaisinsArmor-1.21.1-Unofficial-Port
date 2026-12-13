@@ -8,31 +8,61 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "projectile",
+        "params": {
+          "ratio": "0.05",
+          "category": "projectile"
+        }
+      }
+    ]
   },
   "chestplate": {
     "defense": 6,
-    "toughness": 5,
+    "toughness": 3,
     "knockbackResistance": 0,
     "enchantmentValue": 12,
     "maxDurability": 312,
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "health",
+        "params": {
+          "attribute": "minecraft:generic.max_health",
+          "amount": "2",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "leggings": {
-    "defense": 5,
-    "toughness": 2,
+    "defense": 4,
+    "toughness": 1,
     "knockbackResistance": 0,
     "enchantmentValue": 12,
     "maxDurability": 288,
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "knockback",
+        "params": {
+          "attribute": "minecraft:generic.knockback_resistance",
+          "amount": "0.05",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "boots": {
     "defense": 2,
@@ -43,7 +73,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "speed",
+        "params": {
+          "attribute": "minecraft:generic.movement_speed",
+          "amount": "0.05",
+          "operation": "add_multiplied_base"
+        }
+      }
+    ]
   }
 }

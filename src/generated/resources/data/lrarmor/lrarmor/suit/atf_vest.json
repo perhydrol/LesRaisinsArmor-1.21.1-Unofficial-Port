@@ -1,0 +1,37 @@
+{
+  "effects": [
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.25"
+      }
+    },
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "explosion_reduction",
+      "params": {
+        "category": "explosion",
+        "ratio": "0.35"
+      }
+    },
+    {
+      "type": "lrarmor:attribute",
+      "id": "knockback_resistance",
+      "params": {
+        "amount": "0.20",
+        "attribute": "minecraft:generic.knockback_resistance",
+        "operation": "add_value"
+      }
+    },
+    {
+      "type": "lrarmor:damage_vulnerability",
+      "id": "fall_vulnerability",
+      "params": {
+        "category": "fall",
+        "ratio": "0.15"
+      }
+    }
+  ]
+}

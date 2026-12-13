@@ -18,11 +18,19 @@ public final class PluginAccess {
 
     public static ItemStack withPlugins(ItemStack armor, InstalledPlugins plugins) {
         ItemStack copy = armor.copy();
-        if (plugins == null || plugins.isEmpty()) {
-            copy.remove(ModDataComponents.INSTALLED_PLUGINS.get());
-        } else {
-            copy.set(ModDataComponents.INSTALLED_PLUGINS.get(), plugins);
-        }
+        writeInPlace(copy, plugins);
         return copy;
+    }
+
+    /**
+     * Replaces the component on the provided stack without copying it. Callers use this only on the
+     * live stack returned by {@code getItemBySlot}, then synchronize the slot themselves.
+     */
+    public static void writeInPlace(ItemStack armor, InstalledPlugins plugins) {
+        if (plugins == null || plugins.isEmpty()) {
+            armor.remove(ModDataComponents.INSTALLED_PLUGINS.get());
+        } else {
+            armor.set(ModDataComponents.INSTALLED_PLUGINS.get(), plugins);
+        }
     }
 }

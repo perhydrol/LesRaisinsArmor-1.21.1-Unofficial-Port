@@ -165,8 +165,10 @@ class EquipmentResolverTest {
                 .armor("medical_leggings", "medical", ArmorItem.Type.LEGGINGS, List.of("main"),
                         List.of(EMPTY_EFFECT))
                 .armor("medical_boots", "medical", ArmorItem.Type.BOOTS, List.of("main"), List.of(EMPTY_EFFECT))
-                .suit("medical", new SuitDefinition(List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE,
-                        ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS), ArmorItem.Type.CHESTPLATE,
+                .suit("medical", SuitDefinition.simple(
+                        List.of(ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE,
+                                ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS),
+                        ArmorItem.Type.CHESTPLATE,
                         List.of(new EffectSpec(EffectTypes.ATTRIBUTE, "suit_armor",
                                 Map.of("attribute", "minecraft:generic.armor", "amount", "1")))));
     }

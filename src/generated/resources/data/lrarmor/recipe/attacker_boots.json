@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "tag": "c:leathers"
+    },
+    "T": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "S S",
+    "T T",
+    "T T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:attacker_boots"
+  }
+}

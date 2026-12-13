@@ -8,7 +8,17 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "projectile",
+        "params": {
+          "ratio": "0.1",
+          "category": "projectile"
+        }
+      }
+    ]
   },
   "chestplate": {
     "defense": 5,
@@ -19,8 +29,18 @@
     "sound": "minecraft:item.armor.equip_iron",
     "repairIngredient": {
       "item": "minecraft:iron"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "health",
+        "params": {
+          "attribute": "minecraft:generic.max_health",
+          "amount": "2",
+          "operation": "add_value"
+        }
+      }
+    ]
   },
   "leggings": {
     "defense": 1,
@@ -32,7 +52,6 @@
     "repairIngredient": {
       "item": "minecraft:leather"
     }
-
   },
   "boots": {
     "defense": 1,
@@ -44,6 +63,5 @@
     "repairIngredient": {
       "item": "minecraft:leather"
     }
-
   }
 }

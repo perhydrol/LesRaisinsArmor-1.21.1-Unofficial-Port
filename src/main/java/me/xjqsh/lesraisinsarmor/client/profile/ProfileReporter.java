@@ -32,7 +32,11 @@ final class ProfileReporter {
         putModVersion(environment, "neoforge", "neoforge");
         putModVersion(environment, "geckolib", "geckolib");
         putModVersion(environment, "epicfight", "epicfight");
+        putModVersion(environment, "iris", "iris");
+        putModVersion(environment, "sodium", "sodium");
         environment.putIfAbsent("epicfight", "absent");
+        environment.putIfAbsent("iris", "absent");
+        environment.putIfAbsent("sodium", "absent");
         environment.put("java", System.getProperty("java.version", "unknown"));
         return environment;
     }

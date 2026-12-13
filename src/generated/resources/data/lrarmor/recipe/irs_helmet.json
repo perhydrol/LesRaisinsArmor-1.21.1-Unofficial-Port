@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": {
+      "item": "minecraft:black_stained_glass"
+    },
+    "T": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "STS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "lrarmor:irs_helmet"
+  }
+}

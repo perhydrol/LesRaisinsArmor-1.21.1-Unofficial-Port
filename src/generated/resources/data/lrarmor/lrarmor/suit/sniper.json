@@ -1,0 +1,30 @@
+{
+  "effects": [
+    {
+      "type": "lrarmor:damage_reduction",
+      "id": "bullet_reduction",
+      "params": {
+        "category": "bullet",
+        "ratio": "0.12"
+      }
+    },
+    {
+      "type": "lrarmor:visibility",
+      "id": "hidden",
+      "params": {
+        "multiplier": "0.75",
+        "still_multiplier": "0.35",
+        "still_ticks": "40"
+      }
+    },
+    {
+      "type": "lrarmor:exposure",
+      "id": "exposure",
+      "params": {
+        "on_attack": "true",
+        "on_hurt": "true",
+        "ticks": "100"
+      }
+    }
+  ]
+}

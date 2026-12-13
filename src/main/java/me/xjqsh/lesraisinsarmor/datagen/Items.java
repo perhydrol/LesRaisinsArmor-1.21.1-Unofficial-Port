@@ -18,6 +18,8 @@ public class Items {
         event.getGenerator().addProvider(true, new ItemModels(event.getGenerator(), event.getExistingFileHelper()));
         event.getGenerator().addProvider(true, new ArmorDataProvider(event.getGenerator().getPackOutput()));
         event.getGenerator().addProvider(true, new SuitDataProvider(event.getGenerator().getPackOutput()));
+        event.getGenerator().addProvider(true,
+                new ArmorRecipeProvider(event.getGenerator().getPackOutput(), event.getLookupProvider()));
     }
 
     public static class ItemModels extends ItemModelProvider {

@@ -148,6 +148,22 @@ class ProfileSessionTest {
     }
 
     @Test
+    void scanShadowSkipsAreNotCountedAsMainSubmissions() {
+        ProfileSession session = session(ProfileSession.Mode.COLD, 0, 10, 100, 100);
+        session.onFramePre(SECOND);
+        session.recordScanRender(true, false, false);
+        session.recordScanRender(false, false, true);
+        session.recordScanRender(false, true, true);
+        session.onFramePost(SECOND + 1_000_000L);
+
+        ProfileReport report = report(session, "manual", 2 * SECOND);
+        assertEquals(1, report.counters().scanShadowSkips());
+        assertEquals(2, report.counters().scanMainSubmissions());
+        assertEquals(1, report.counters().scanSurfaceSubmissions());
+        assertEquals(2, report.counters().scanOutlineSubmissions());
+    }
+
+    @Test
     void noSamplesStillProducesAnUnavailableMetric() {
         ProfileSession session = session(ProfileSession.Mode.DETAIL, 0, 10, 100, 10);
         session.onFramePre(SECOND);

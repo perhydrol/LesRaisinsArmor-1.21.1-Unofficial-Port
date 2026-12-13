@@ -101,27 +101,20 @@ class DamageEffectEngineTest {
     }
 
     @Test
-    void rescueTriggersStrictlyBelowThreshold() {
-        DamageEffectEngine.IncomingContext below = new DamageEffectEngine.IncomingContext(
-                10, 20, 100, PROFILE);
-        assertEquals(1, DamageEffectEngine.rescueCandidates(below, List.of(rescue(0.3F, 600))).size());
-
-        DamageEffectEngine.IncomingContext exactly = new DamageEffectEngine.IncomingContext(
-                10, 40, 100, PROFILE);
-        assertTrue(DamageEffectEngine.rescueCandidates(exactly, List.of(rescue(0.3F, 600))).isEmpty());
-
-        DamageEffectEngine.IncomingContext slightlyBelow = new DamageEffectEngine.IncomingContext(
-                10.1F, 40, 100, PROFILE);
-        assertEquals(1,
-                DamageEffectEngine.rescueCandidates(slightlyBelow, List.of(rescue(0.3F, 600))).size());
+    void rescueTriggersStrictlyBelowThresholdAfterActualDamage() {
+        assertEquals(1, DamageEffectEngine.rescueCandidatesAfterDamage(
+                10, 100, 10, List.of(rescue(0.3F, 600))).size());
+        assertTrue(DamageEffectEngine.rescueCandidatesAfterDamage(
+                30, 100, 10, List.of(rescue(0.3F, 600))).isEmpty());
+        assertEquals(1, DamageEffectEngine.rescueCandidatesAfterDamage(
+                29.9F, 100, 10.1F, List.of(rescue(0.3F, 600))).size());
     }
 
     @Test
     void multipleRescueSourcesAreEvaluatedBeforeAnyHealing() {
-        DamageEffectEngine.IncomingContext context = new DamageEffectEngine.IncomingContext(
-                10, 20, 100, PROFILE);
         List<EffectContribution> contributions = List.of(rescue("a", 0.3F, 600), rescue("b", 0.3F, 900));
-        assertEquals(2, DamageEffectEngine.rescueCandidates(context, contributions).size());
+        assertEquals(2, DamageEffectEngine.rescueCandidatesAfterDamage(
+                20, 100, 10, contributions).size());
     }
 
     @Test
@@ -144,10 +137,80 @@ class DamageEffectEngineTest {
     }
 
     @Test
-    void zeroIncomingDamageCannotTriggerRescue() {
-        DamageEffectEngine.IncomingContext context = new DamageEffectEngine.IncomingContext(
-                0, 20, 100, PROFILE);
-        assertTrue(DamageEffectEngine.rescueCandidates(context, List.of(rescue(0.3F, 600))).isEmpty());
+    void zeroActualDamageCannotTriggerRescue() {
+        assertTrue(DamageEffectEngine.rescueCandidatesAfterDamage(
+                20, 100, 0, List.of(rescue(0.3F, 600))).isEmpty());
+    }
+
+    @Test
+    void bulletReductionAppliesOnlyToBulletProfile() {
+        DamageProfile bullet = new DamageProfile(id("tacz", "bullet"),
+                Set.of(me.xjqsh.lesraisinsarmor.data.ModTags.BULLETS));
+        ResolvedEffect.DamageReduction reduction = new ResolvedEffect.DamageReduction(0.5F,
+                ResolvedEffect.DamageFilter.ofCategory(ResolvedEffect.DamageFilter.Category.BULLET));
+        DamageEffectEngine.PreResult hit = DamageEffectEngine.reduce(
+                new DamageEffectEngine.PreContext(10, 0, bullet),
+                List.of(contribution("bullet", reduction)));
+        assertEquals(5.0F, hit.newDamage(), 1.0E-6F);
+        DamageEffectEngine.PreResult normal = DamageEffectEngine.reduce(
+                new DamageEffectEngine.PreContext(10, 0, PROFILE),
+                List.of(contribution("bullet", reduction)));
+        assertFalse(normal.changed());
+    }
+
+    @Test
+    void projectileCategoryExcludesBullets() {
+        DamageProfile bullet = new DamageProfile(id("tacz", "bullet"),
+                Set.of(me.xjqsh.lesraisinsarmor.data.ModTags.BULLETS,
+                        net.minecraft.tags.DamageTypeTags.IS_PROJECTILE));
+        ResolvedEffect.DamageReduction reduction = new ResolvedEffect.DamageReduction(0.5F,
+                ResolvedEffect.DamageFilter.ofCategory(ResolvedEffect.DamageFilter.Category.PROJECTILE));
+        DamageEffectEngine.PreResult hit = DamageEffectEngine.reduce(
+                new DamageEffectEngine.PreContext(10, 0, bullet),
+                List.of(contribution("projectile", reduction)));
+        assertFalse(hit.changed());
+    }
+
+    @Test
+    void armorBypassingBulletHalvesTheCombinedBulletReductionRate() {
+        DamageProfile bullet = new DamageProfile(id("tacz", "bullet_ignore_armor"),
+                Set.of(me.xjqsh.lesraisinsarmor.data.ModTags.BULLETS,
+                        net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR));
+        ResolvedEffect.DamageReduction reduction = new ResolvedEffect.DamageReduction(0.2F,
+                ResolvedEffect.DamageFilter.ofCategory(ResolvedEffect.DamageFilter.Category.BULLET));
+        DamageEffectEngine.PreResult result = DamageEffectEngine.reduce(
+                new DamageEffectEngine.PreContext(10, 0, bullet),
+                List.of(contribution("bullet", reduction)));
+        assertEquals(9.0F, result.newDamage(), 1.0E-6F);
+    }
+
+    @Test
+    void generalBulletAndVulnerabilityMultiplyAfterAbsorption() {
+        DamageProfile bullet = new DamageProfile(id("tacz", "bullet"),
+                Set.of(me.xjqsh.lesraisinsarmor.data.ModTags.BULLETS));
+        EffectContribution general = contribution("general",
+                new ResolvedEffect.DamageReduction(0.10F, null));
+        EffectContribution bulletReduction = contribution("bullet",
+                new ResolvedEffect.DamageReduction(0.20F,
+                        ResolvedEffect.DamageFilter.ofCategory(ResolvedEffect.DamageFilter.Category.BULLET)));
+        EffectContribution vulnerability = contribution("vulnerability",
+                new ResolvedEffect.DamageVulnerability(0.10F,
+                        ResolvedEffect.DamageFilter.ofCategory(ResolvedEffect.DamageFilter.Category.BULLET)));
+        DamageEffectEngine.PreResult result = DamageEffectEngine.reduce(
+                new DamageEffectEngine.PreContext(10, 4, bullet),
+                List.of(general, bulletReduction, vulnerability));
+        assertEquals(4.0F + 6.0F * 0.9F * 0.8F * 1.1F, result.newDamage(), 1.0E-5F);
+    }
+
+    @Test
+    void damageImmunityRemovesOnlyTheUnabsorbedPortion() {
+        EffectContribution immunity = contribution("immunity", new ResolvedEffect.DamageImmunity(
+                ResolvedEffect.DamageFilter.ofCategory(ResolvedEffect.DamageFilter.Category.FIRE)));
+        DamageProfile fire = new DamageProfile(id("minecraft", "in_fire"),
+                Set.of(net.minecraft.tags.DamageTypeTags.IS_FIRE));
+        DamageEffectEngine.PreResult result = DamageEffectEngine.reduce(
+                new DamageEffectEngine.PreContext(10, 3, fire), List.of(immunity));
+        assertEquals(3.0F, result.newDamage(), 1.0E-6F);
     }
 
     private static EffectContribution reduction(float ratio) {

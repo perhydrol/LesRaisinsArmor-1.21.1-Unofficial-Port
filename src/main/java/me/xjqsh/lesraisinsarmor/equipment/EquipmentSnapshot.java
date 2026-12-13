@@ -8,12 +8,17 @@ import net.minecraft.world.item.ArmorItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 /**
  * Immutable result of equipment parsing. It contains no ItemStack references and can be reused for
  * any number of effect contributions within the same refresh or damage event.
+ *
+ * <p>Suit entries contain every candidate rule that has at least one matching part. Only entries
+ * with {@link SuitStatus#winner()} contribute effects. Appearance suit counts are separate from
+ * rule identity so mixed suits do not need to pretend their carrier belongs to one series.</p>
  */
 public record EquipmentSnapshot(List<ArmorPiece> pieces, List<SuitStatus> suits, List<String> problems) {
     public EquipmentSnapshot {
@@ -30,8 +35,21 @@ public record EquipmentSnapshot(List<ArmorPiece> pieces, List<SuitStatus> suits,
         return suits.stream().filter(status -> status.suitId().equals(suitId)).findFirst();
     }
 
+    /** Appearance-series part count used by tooltips; not tied to a rule definition. */
     public int suitPartCount(ResourceLocation suitId) {
-        return suit(suitId).map(SuitStatus::count).orElse(0);
+        int count = 0;
+        for (ArmorPiece piece : pieces) {
+            if (piece.suitId().equals(suitId)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public Optional<SuitStatus> winningSuit(String exclusiveGroup) {
+        return suits.stream().filter(status -> status.winner()
+                && status.definition() != null
+                && status.definition().exclusiveGroup().equals(exclusiveGroup)).findFirst();
     }
 
     /** Read-only view of one equipped mod armor piece and its installed plugins. */
@@ -54,15 +72,19 @@ public record EquipmentSnapshot(List<ArmorPiece> pieces, List<SuitStatus> suits,
         }
     }
 
-    /** Current parts of one suit. A missing suit definition never satisfies the effect condition. */
+    /**
+     * One candidate suit rule. {@code parts} is the intersection of required parts that are
+     * currently satisfied; {@code winner} means the rule is complete and was not displaced by a
+     * higher-priority rule in the same exclusive group.
+     */
     public record SuitStatus(ResourceLocation suitId, @Nullable SuitDefinition definition,
-            Set<ArmorItem.Type> parts) {
+            Set<ArmorItem.Type> parts, boolean complete, boolean winner) {
         public SuitStatus {
             parts = parts == null ? Set.of() : Set.copyOf(parts);
         }
 
-        public boolean complete() {
-            return definition != null && definition.isComplete(parts);
+        public boolean contributes() {
+            return complete && winner && definition != null;
         }
 
         public int count() {
@@ -72,5 +94,18 @@ public record EquipmentSnapshot(List<ArmorPiece> pieces, List<SuitStatus> suits,
         public int requiredCount() {
             return definition == null ? 4 : definition.requiredParts().size();
         }
+
+        public ArmorItem.Type carrierSlot() {
+            return definition == null ? ArmorItem.Type.CHESTPLATE : definition.carrierSlot();
+        }
+    }
+
+    /** Appearance series and required slot map used by suit rules. */
+    public Map<ArmorItem.Type, ResourceLocation> appearanceBySlot() {
+        java.util.EnumMap<ArmorItem.Type, ResourceLocation> map = new java.util.EnumMap<>(ArmorItem.Type.class);
+        for (ArmorPiece piece : pieces) {
+            map.put(piece.slot(), piece.suitId());
+        }
+        return map;
     }
 }

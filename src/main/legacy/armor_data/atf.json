@@ -8,7 +8,18 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
+    },
+    "effects": [
+      {
+        "type": "lrarmor:attribute",
+        "id": "burn",
+        "params": {
+          "attribute": "minecraft:generic.burning_time",
+          "amount": "-0.1",
+          "operation": "add_multiplied_base"
+        }
+      }
+    ]
   },
   "chestplate": {
     "defense": 4,
@@ -19,8 +30,17 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "fire",
+        "params": {
+          "ratio": "0.1",
+          "category": "fire"
+        }
+      }
+    ]
   },
   "leggings": {
     "defense": 2,
@@ -31,8 +51,17 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_reduction",
+        "id": "fire",
+        "params": {
+          "ratio": "0.05",
+          "category": "fire"
+        }
+      }
+    ]
   },
   "boots": {
     "defense": 1,
@@ -43,7 +72,15 @@
     "sound": "minecraft:item.armor.equip_leather",
     "repairIngredient": {
       "item": "minecraft:leather"
-    }
-
+    },
+    "effects": [
+      {
+        "type": "lrarmor:damage_immunity",
+        "id": "hot_floor",
+        "params": {
+          "damage_type": "minecraft:hot_floor"
+        }
+      }
+    ]
   }
 }
