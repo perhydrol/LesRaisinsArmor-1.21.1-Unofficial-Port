@@ -1,0 +1,15 @@
+package me.xjqsh.lesraisinsarmor;
+
+/**
+ * Build identity baked in at compile time by the Blossom Gradle plugin.
+ *
+ * <p>The file is generated from {@code src/main/java-templates}; do not edit the generated copy.
+ * See {@code BuildInfo.md} next to the template for why this exists.
+ */
+public final class BuildInfo {
+    public static final String VERSION = "{{ version }}";
+    public static final String GIT_COMMIT = "{{ gitCommit }}";
+
+    private BuildInfo() {
+    }
+}

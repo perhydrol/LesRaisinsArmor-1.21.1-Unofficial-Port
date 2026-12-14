@@ -3,10 +3,22 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'net.neoforged.moddev' version '2.0.150'
+    // Generates a Java source (BuildInfo) from a template so crash reports and logs
+    // can identify the exact build. See src/main/java-templates/me/xjqsh/lesraisinsarmor/BuildInfo.md.
+    id 'net.kyori.blossom' version '2.2.0'
 }
 
 group = mod_group_id
 version = mod_version
+
+def gitCommit = 'unknown'
+try {
+    gitCommit = providers.exec {
+        commandLine 'git', 'rev-parse', '--short=7', 'HEAD'
+    }.standardOutput.asText.get().trim()
+} catch (Exception ignored) {
+    // Building from a source archive without git metadata is still supported.
+}
 
 base {
     archivesName = mod_id + '-' + minecraft_version
@@ -16,8 +28,15 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
-sourceSets.main.resources {
-    srcDir 'src/generated/resources'
+sourceSets.main {
+    resources {
+        srcDir 'src/generated/resources'
+    }
+
+    blossom.javaSources {
+        property 'version', project.version.toString()
+        property 'gitCommit', gitCommit
+    }
 }
 
 neoForge {
@@ -180,7 +199,8 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Title'    : project.name,
                 'Implementation-Version'  : project.jar.archiveVersion,
                 'Implementation-Vendor'   : mod_authors,
-                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                'Git-Hash'               : gitCommit
         ])
     }
 }

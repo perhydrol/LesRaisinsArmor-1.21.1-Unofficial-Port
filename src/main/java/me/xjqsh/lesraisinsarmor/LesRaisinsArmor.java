@@ -23,6 +23,8 @@ public class LesRaisinsArmor {
     public static final String MOD_ID = "lrarmor";
 
     public LesRaisinsArmor(IEventBus modEventBus, ModContainer modContainer) {
+        LOGGER.info("LesRaisinsArmor {} ({})", BuildInfo.VERSION, BuildInfo.GIT_COMMIT);
+
         modContainer.registerConfig(ModConfig.Type.COMMON, CommonConfig.init());
         if (FMLEnvironment.dist.isClient()) {
             modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.init());
