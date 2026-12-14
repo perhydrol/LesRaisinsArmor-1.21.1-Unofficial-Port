@@ -53,7 +53,8 @@ neoForge {
         configureEach {
             gameDirectory = project.file('run')
             systemProperty 'forge.logging.markers', 'REGISTRIES'
-            logLevel = org.slf4j.event.Level.DEBUG
+            // Development logging profile; replaces the generic logLevel default.
+            loggingConfigFile = project.file('log4j.xml')
         }
 
         client {
