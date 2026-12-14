@@ -5,6 +5,7 @@ import me.xjqsh.lesraisinsarmor.equipment.AbilityCache;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
 import me.xjqsh.lesraisinsarmor.equipment.WearerTags;
 import me.xjqsh.lesraisinsarmor.effect.VisibilityTracker;
+import me.xjqsh.lesraisinsarmor.util.ModProfiler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,9 +43,10 @@ public final class EquipmentEventHandler {
         if (!WearerTags.isWearer(living)) {
             return;
         }
-        VisibilityTracker.tick(living);
+        var profiler = living.level().getProfiler();
+        ModProfiler.VISIBILITY.run(profiler, living, VisibilityTracker::tick);
         if ((living.tickCount + living.getId()) % REFRESH_INTERVAL_TICKS == 0) {
-            EquipmentService.refresh(living);
+            ModProfiler.EQUIPMENT_REFRESH.run(profiler, living, EquipmentService::refresh);
         }
     }
 

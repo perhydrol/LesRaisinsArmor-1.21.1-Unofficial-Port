@@ -2,7 +2,7 @@
 
 主动扫描任务的服务端生命周期。
 
-- `ServerTickEvent.Post` 驱动 `ScanService` 队列。
+- `ServerTickEvent.Post` 驱动 `ScanService` 队列，性能分区见 [ModProfiler](../util/ModProfiler.md)。
 - 登出/离开世界离线清理；死亡、维度切换和护甲槽变化在线发送结构化取消。
 - 所有清理只接受 `ServerPlayer` 且只处理服务端关卡事件。单人集成服务器中客户端实体触发的 `LivingDeathEvent`/`EntityLeaveLevelEvent` 不会访问服务端任务表。
 - 普通手持物变化不再取消扫描；`finish` 仍会重新校验来源与组件。

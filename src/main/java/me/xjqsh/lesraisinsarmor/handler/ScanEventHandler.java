@@ -4,6 +4,7 @@ import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
 import me.xjqsh.lesraisinsarmor.network.ScanFeedbackPayload;
 import me.xjqsh.lesraisinsarmor.scan.ScanService;
+import me.xjqsh.lesraisinsarmor.util.ModProfiler;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -23,7 +24,8 @@ public final class ScanEventHandler {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        ScanService.tick(event.getServer());
+        var server = event.getServer();
+        ModProfiler.SCAN_QUEUE.run(server.getProfiler(), server, ScanService::tick);
     }
 
     @SubscribeEvent

@@ -4,6 +4,8 @@
 
 ## 触发点
 
+周期路径的性能分区见 [ModProfiler](../util/ModProfiler.md)。
+
 - `EntityTickEvent.Post`：每 10 tick 调用一次 `EquipmentService.refresh`，正常 20 TPS 下最长约 0.5 秒延迟。
 - 登录、重生、换维度、命令提交、数据包重载：主动调用同一个幂等入口。
 - 登录时同时单播客户端展示用的服务端有效能力开关。
