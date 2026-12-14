@@ -2,6 +2,7 @@ package me.xjqsh.lesraisinsarmor.client.profile;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.client.renderer.ArmorRenderMode;
+import net.neoforged.neoforge.client.ClientCommandHandler;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
@@ -112,13 +113,33 @@ public final class RenderProfiler {
         }
         long start = clock.nanoTime();
         try {
+            boolean warmingUp = current.phase() == ProfileSession.Phase.WARMUP;
             boolean expired = current.onFramePre(start);
             current.recordSelf(clock.nanoTime() - start);
+            if (warmingUp && current.phase() == ProfileSession.Phase.RECORDING
+                    && Boolean.getBoolean("lrarmor.profile.spark")) {
+                startSpark((int) ((current.deadlineNanos() - start) / 1_000_000_000L));
+            }
             if (expired) {
                 finish("auto", current.deadlineNanos());
             }
         } catch (RuntimeException exception) {
             recordProbeFailure(exception);
+        }
+    }
+
+    private static void startSpark(int seconds) {
+        if (seconds <= 10) {
+            LesRaisinsArmor.LOGGER.warn("Skipping spark: timeout must exceed 10 seconds");
+            return;
+        }
+        // Dispatch locally only. A missing client command must never reach a remote server.
+        try {
+            ClientCommandHandler.getDispatcher().execute(
+                    "sparkc profiler start --save-to-file --timeout " + seconds,
+                    ClientCommandHandler.getSource());
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException | RuntimeException exception) {
+            LesRaisinsArmor.LOGGER.warn("Could not request spark capture, continuing render profile", exception);
         }
     }
 

@@ -63,6 +63,14 @@ neoForge {
             client()
         }
 
+        baseline {
+            client()
+            gameDirectory = project.file('run-baseline')
+            systemProperty 'lrarmor.profile.auto', 'true'
+            systemProperty 'lrarmor.profile.spark', 'true'
+            programArguments.addAll '--width', '1920', '--height', '1080'
+        }
+
         server {
             server()
             programArgument '--nogui'
@@ -140,6 +148,13 @@ repositories {
 }
 
 dependencies {
+    // Modrinth version IDs pin the NeoForge artifacts for this client alone.
+    baselineAdditionalRuntimeClasspath 'maven.modrinth:sodium:npJ9iftz'
+    baselineAdditionalRuntimeClasspath 'maven.modrinth:ferrite-core:x7kQWVju'
+    baselineAdditionalRuntimeClasspath 'maven.modrinth:modernfix:bxqTIGhS'
+    baselineAdditionalRuntimeClasspath 'maven.modrinth:immediatelyfast:EJzmEPZV'
+    baselineAdditionalRuntimeClasspath 'maven.modrinth:spark:v5qtqRQi'
+
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 
     // Compile-time only. The compatibility classes are never loaded unless Epic Fight is present.
@@ -157,6 +172,12 @@ dependencies {
     }
 
     def viewers = (project.findProperty('recipe_viewers') ?: 'both').toString().toLowerCase()
+    if (!(viewers in ['jei', 'both'])) {
+        baselineAdditionalRuntimeClasspath("mezz.jei:jei-1.21.1-neoforge:${jei_version}") { transitive = false }
+    }
+    if (!(viewers in ['emi', 'both'])) {
+        baselineAdditionalRuntimeClasspath("dev.emi:emi-neoforge:${emi_version}") { transitive = false }
+    }
     if (viewers == 'jei' || viewers == 'both') {
         runtimeOnly("mezz.jei:jei-1.21.1-neoforge:${jei_version}") {
             transitive = false
