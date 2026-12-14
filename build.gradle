@@ -53,6 +53,8 @@ neoForge {
         configureEach {
             gameDirectory = project.file('run')
             systemProperty 'forge.logging.markers', 'REGISTRIES'
+            // Only namespaces listed here have their GameTest templates registered on the test server.
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // Development logging profile; replaces the generic logLevel default.
             loggingConfigFile = project.file('log4j.xml')
         }
@@ -79,6 +81,13 @@ neoForge {
             programArguments.addAll '--mod', project.mod_id, '--all',
                     '--output', file('src/generated/resources/').getAbsolutePath(),
                     '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        gameTestServer {
+            type = 'gameTestServer'
+            // Separate directory: the client run's mods folder contains client-only mods
+            // (Sodium, Iris) that crash a dedicated server during early loading.
+            gameDirectory = project.file('run-gametest')
         }
     }
 
