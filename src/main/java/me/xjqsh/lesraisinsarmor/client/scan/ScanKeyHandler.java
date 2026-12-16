@@ -2,7 +2,6 @@ package me.xjqsh.lesraisinsarmor.client.scan;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
-import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
 import me.xjqsh.lesraisinsarmor.client.equipment.ClientEquipmentView;
 import me.xjqsh.lesraisinsarmor.client.hud.AbilityHud;
 import me.xjqsh.lesraisinsarmor.compat.viewer.EquipmentCatalog;
@@ -20,7 +19,6 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent;
 import org.lwjgl.glfw.GLFW;
@@ -121,14 +119,6 @@ public final class ScanKeyHandler {
             }
             ScanClientState.clear();
             ClientEquipmentView.invalidate();
-        }
-
-        @SubscribeEvent
-        public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-            if (event.getEntity() instanceof LocalPlayer
-                    && ArmorSlots.EQUIPMENT.contains(event.getSlot())) {
-                ClientEquipmentView.invalidate();
-            }
         }
 
         @SubscribeEvent

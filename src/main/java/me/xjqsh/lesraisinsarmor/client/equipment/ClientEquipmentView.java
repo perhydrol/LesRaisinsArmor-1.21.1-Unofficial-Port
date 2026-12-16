@@ -30,9 +30,10 @@ import java.util.OptionalLong;
 import java.util.UUID;
 
 /**
- * Read-only client loadout view shared by the ability HUD and dynamic tooltips. It performs at most
- * one equipment read per 10 client ticks, plus an early refresh when an equipment change or data
- * update marks it dirty. Render frames only consume the published immutable values.
+ * Read-only client loadout view shared by the ability HUD and dynamic tooltips. It reads the
+ * equipment on a 10-tick fingerprint comparison and refreshes early when data, recipe or session
+ * events mark it dirty. Client equipment-change events do not reach this side, so a loadout change
+ * is detected by the periodic check. Render frames only consume the published immutable values.
  *
  * <p>The cache compares full component patches, not ItemStack references. A same-model replacement
  * or a nested plugin change therefore invalidates it. The stored snapshot contains no ItemStacks,
@@ -100,7 +101,7 @@ public final class ClientEquipmentView {
         }
     }
 
-    /** Called by client equipment/data events; the next tick merges the refresh. */
+    /** Called by client data, recipe and session events; the next tick merges the refresh. */
     public static void invalidate() {
         dirty = true;
     }
@@ -186,9 +187,28 @@ public final class ClientEquipmentView {
     }
 
     private static List<StackStamp> currentStamps(LocalPlayer player) {
-        List<StackStamp> result = new ArrayList<>(ArmorSlots.HUMANOID.size());
+        List<ItemStack> stacks = new ArrayList<>(ArmorSlots.HUMANOID.size());
         for (ArmorItem.Type type : ArmorSlots.HUMANOID) {
-            ItemStack stack = player.getItemBySlot(type.getSlot());
+            stacks.add(player.getItemBySlot(type.getSlot()));
+        }
+        return captureStamps(stacks);
+    }
+
+    /**
+     * Builds the change fingerprint for the four humanoid armor slots in
+     * {@link ArmorSlots#HUMANOID} order. Two snapshots differ whenever the item, the empty
+     * state or any component patch differs; swapping an item back produces a change against
+     * the intermediate state and matches the original one again.
+     */
+    static List<StackStamp> captureStamps(List<ItemStack> stacks) {
+        if (stacks.size() != ArmorSlots.HUMANOID.size()) {
+            throw new IllegalArgumentException("Expected " + ArmorSlots.HUMANOID.size()
+                    + " armor stacks but got " + stacks.size());
+        }
+        List<StackStamp> result = new ArrayList<>(stacks.size());
+        for (int i = 0; i < stacks.size(); i++) {
+            ArmorItem.Type type = ArmorSlots.HUMANOID.get(i);
+            ItemStack stack = stacks.get(i);
             if (stack.isEmpty()) {
                 result.add(new StackStamp(type, null, DataComponentPatch.EMPTY));
                 continue;
