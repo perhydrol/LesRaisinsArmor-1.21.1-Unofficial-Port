@@ -42,6 +42,9 @@ public final class PluginService {
     }
 
     public static Result install(Player player, ArmorItem.Type armorSlot, String pluginSlot) {
+        if (player.level().isClientSide()) {
+            return Result.fail("Server-side player only");
+        }
         ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
         ItemStack held = player.getMainHandItem();
         if (held.isEmpty()) {
@@ -77,6 +80,9 @@ public final class PluginService {
      * new plugin is consumed, keeping the total item count unchanged.
      */
     public static Result replace(Player player, ArmorItem.Type armorSlot, String pluginSlot) {
+        if (player.level().isClientSide()) {
+            return Result.fail("Server-side player only");
+        }
         ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
         ItemStack held = player.getMainHandItem();
         if (held.isEmpty()) {
@@ -111,6 +117,9 @@ public final class PluginService {
     }
 
     public static Result remove(Player player, ArmorItem.Type armorSlot, String pluginSlot) {
+        if (player.level().isClientSide()) {
+            return Result.fail("Server-side player only");
+        }
         ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
         InstalledPlugins current = PluginAccess.read(armorStack);
         InstalledPlugin installed = current.get(pluginSlot).orElse(null);

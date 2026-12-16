@@ -11,6 +11,7 @@
 - 插件快照由 `InstalledPlugin.of` 复制，保留名称、损耗和其他持久组件。
 - 三个成功分支在写完物品后调用 `EquipmentService.commitEquipmentChange`：先失效派生能力与静止状态，再同步刷新属性，因此命令返回后立刻读取就是新装备。失败分支在写入前返回，不改动装备、背包或派生状态。
 - 方法参数为 `Player`，仍只服务端调用；命令传入 `ServerPlayer`，GameTest 使用 mock `Player`。
+- 客户端玩家调用安装、替换、拆卸直接返回失败，不修改客户端背包或装备。
 
 ## 边界
 

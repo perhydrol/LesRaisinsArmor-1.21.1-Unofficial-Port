@@ -50,19 +50,21 @@ public final class EquipmentService {
     }
 
     /**
-     * Transactional entry for equipment this mod just committed. Derived state is cleared before
-     * the synchronous attribute refresh so the next ability read sees the new equipment instead of
-     * waiting for the server equipment-change event or the cache TTL.
+     * Transactional entry for equipment this mod just committed. The derived ability cache is
+     * cleared before the synchronous attribute refresh so the next ability read sees the new
+     * equipment instead of waiting for the server equipment-change event or the cache TTL. The
+     * stillness tracker is intentionally left to the subsequent equipment-change notification, so
+     * the commit does not add a second timer reset.
      */
     public static void commitEquipmentChange(LivingEntity entity) {
         if (entity.level().isClientSide() || !WearerTags.isWearer(entity)) {
             return;
         }
-        invalidateDerived(entity);
+        AbilityCache.clear(entity);
         refresh(entity);
     }
 
-    /** Lightweight invalidation reused by equipment-change notifications and command commits. */
+    /** Lightweight invalidation reused by equipment-change notifications and rule changes. */
     public static void invalidateDerived(LivingEntity entity) {
         AbilityCache.clear(entity);
         VisibilityTracker.clear(entity);

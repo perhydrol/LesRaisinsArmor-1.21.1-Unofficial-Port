@@ -102,8 +102,8 @@ public class EquipmentCommitTests {
     }
 
     @GameTest(template = "platform", timeoutTicks = ModGameTestHelper.TEN_SECONDS)
-    public static void commitAndEquipmentEventDoNotDoubleResetStillness(ModGameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    public static void commitDoesNotResetStillnessAndTheEventReanchorsOnce(ModGameTestHelper helper) {
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Map<ResourceKey<Item>, PluginDefinition> plugins = pluginDataMap();
         ResourceKey<Item> pluginKey = itemKey(ModItems.TEST_PLUGIN.get());
         PluginDefinition previousPlugin = plugins.get(pluginKey);
@@ -115,15 +115,19 @@ public class EquipmentCommitTests {
             helper.assertTrue(installed.success(), "install failed: " + installed.message());
 
             player.tickCount = 100;
+            VisibilityTracker.tick(player);
+            player.tickCount = 120;
             EquipmentService.commitEquipmentChange(player);
-            player.tickCount = 101;
+            helper.assertTrue(VisibilityTracker.stillTicks(player) == 20,
+                    "commit must not reset the stillness timer");
+            player.tickCount = 121;
             EquipmentEventHandler.onEquipmentChange(new LivingEquipmentChangeEvent(player,
                     EquipmentSlot.CHEST, ItemStack.EMPTY, player.getItemBySlot(EquipmentSlot.CHEST)));
             VisibilityTracker.tick(player);
-            player.tickCount = 121;
+            player.tickCount = 141;
             VisibilityTracker.tick(player);
             helper.assertTrue(VisibilityTracker.stillTicks(player) == 20,
-                    "commit and the following equipment event must not delay stillness");
+                    "the equipment event should re-anchor stillness once");
         } finally {
             restorePlugin(plugins, pluginKey, previousPlugin);
         }

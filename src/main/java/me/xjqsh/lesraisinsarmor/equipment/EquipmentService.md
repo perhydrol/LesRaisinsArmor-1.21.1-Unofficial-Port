@@ -13,9 +13,9 @@
 
 ## 提交与失效
 
-- `commitEquipmentChange` 是本 Mod 主动写入装备后的入口：先 `invalidateDerived`（清 `AbilityCache` 与 `VisibilityTracker`），再同步 `refresh` 应用属性差量。
+- `commitEquipmentChange` 是本 Mod 主动写入装备后的入口：先清 `AbilityCache`，再同步 `refresh` 应用属性差量；不改动 `VisibilityTracker`，避免在后续换装事件之外新增第二次静止计时重置。
 - `refresh` 保持周期刷新语义，不做额外清理。
-- `invalidateDerived` 也被 `EquipmentEventHandler` 的死亡与装备变化通知复用；同一 tick 内的重复清理不移动 `VisibilityTracker` 的计时起点，因为 `VisibilityTracker.tick` 在事件之后执行。
+- `invalidateDerived`（清 `AbilityCache` 与 `VisibilityTracker`）被 `EquipmentEventHandler` 的死亡与装备变化通知以及规则切换复用；换装事件到达时由 `VisibilityTracker.tick` 在同一 tick 后重新定锚。
 - `refreshAfterRuleChange` 只针对 COMMON 效果开关变化：对所有穿戴者失效派生状态并按新规则差量刷新属性；仅当护甲属性开关变化时对穿戴者执行 `BaseAttributeSync.repair` 修复已穿戴护甲的基础属性，不清问题日志、不清理效果类型缓存，不等同于数据包重载。
 
 ## 生命周期

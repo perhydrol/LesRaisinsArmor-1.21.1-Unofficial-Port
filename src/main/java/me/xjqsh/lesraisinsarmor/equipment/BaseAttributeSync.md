@@ -15,4 +15,4 @@
 ## 边界
 
 - 正常换装、登录与重生仍由原版装备系统负责；本类不是第二套常规属性路径。
-- `enableArmorAttribute` 是 COMMON 配置，按当前 NeoForge 配置生命周期需要重启生效；因此没有在会话内切换开关后立即撤销基础属性的路径。若未来改为可热重载配置，必须在配置重载事件中调用同一修复入口。
+- `enableArmorAttribute` 可在会话内重载：COMMON 重载检测到该开关变化时，由 `EquipmentService.refreshAfterRuleChange(server, true)` 对穿戴者调用本类修复已穿戴护甲的基础属性；只改套装效果或扫描开关不会走这里。
