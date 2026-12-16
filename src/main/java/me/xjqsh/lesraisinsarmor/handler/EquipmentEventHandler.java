@@ -3,7 +3,7 @@ package me.xjqsh.lesraisinsarmor.handler;
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
 import me.xjqsh.lesraisinsarmor.equipment.WearerTags;
-import me.xjqsh.lesraisinsarmor.effect.VisibilityTracker;
+import me.xjqsh.lesraisinsarmor.runtime.VisibilityTracker;
 import me.xjqsh.lesraisinsarmor.util.ModProfiler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,8 +24,9 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 /**
  * Event adapter for equipment refresh triggers. The staggered 10-tick entity check is the normal
  * path for every tagged living entity; login, respawn, dimension changes, commands and datapack
- * reloads explicitly call the same idempotent service. Equipment-change events only invalidate the
- * derived ability cache; they intentionally do not run a full recompute.
+ * reloads explicitly call the same idempotent service. Equipment-change events only invalidate
+ * derived state; they intentionally do not run a full recompute. Cleanup orchestration is delegated
+ * to {@link EquipmentLifecycle}.
  */
 @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID)
 public final class EquipmentEventHandler {
@@ -73,29 +74,29 @@ public final class EquipmentEventHandler {
 
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
-        EquipmentService.clear(event.getOriginal());
+        EquipmentLifecycle.clear(event.getOriginal());
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         Player player = event.getEntity();
-        EquipmentService.clear(player);
+        EquipmentLifecycle.clear(player);
     }
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        EquipmentService.invalidateDerived(event.getEntity());
+        EquipmentLifecycle.invalidateDerived(event.getEntity());
     }
 
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-        EquipmentService.invalidateDerived(event.getEntity());
+        EquipmentLifecycle.invalidateDerived(event.getEntity());
     }
 
     @SubscribeEvent
     public static void onLeaveLevel(EntityLeaveLevelEvent event) {
         if (event.getEntity() instanceof LivingEntity living) {
-            EquipmentService.clear(living);
+            EquipmentLifecycle.clear(living);
         }
     }
 
@@ -114,13 +115,13 @@ public final class EquipmentEventHandler {
         }
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
-            EquipmentService.reloadAll(server);
+            EquipmentLifecycle.reloadAll(server);
             me.xjqsh.lesraisinsarmor.network.ModNetwork.broadcastAbilityConfig(server);
         }
     }
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
-        EquipmentService.clearAll();
+        EquipmentLifecycle.clearAll();
     }
 }

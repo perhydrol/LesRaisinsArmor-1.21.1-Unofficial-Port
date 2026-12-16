@@ -1,7 +1,7 @@
 package me.xjqsh.lesraisinsarmor.init;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
-import me.xjqsh.lesraisinsarmor.effect.VisibilityTracker;
+import me.xjqsh.lesraisinsarmor.effect.Stillness;
 import me.xjqsh.lesraisinsarmor.equipment.AbilityCache;
 import me.xjqsh.lesraisinsarmor.equipment.AttributeDiff;
 import net.minecraft.resources.ResourceLocation;
@@ -30,9 +30,9 @@ public final class ModAttachments {
                     () -> AttachmentType.builder(
                             () -> Map.<ResourceLocation, AttributeDiff.AttributeDesired>of()).build());
 
-    public static final Supplier<AttachmentType<VisibilityTracker.Stillness>> VISIBILITY_STATE =
+    public static final Supplier<AttachmentType<Stillness>> VISIBILITY_STATE =
             REGISTER.register("visibility_state",
-                    () -> AttachmentType.builder(() -> VisibilityTracker.Stillness.NONE).build());
+                    () -> AttachmentType.builder(() -> Stillness.NONE).build());
 
     private ModAttachments() {
     }

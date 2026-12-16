@@ -10,6 +10,7 @@ import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
 import me.xjqsh.lesraisinsarmor.equipment.PluginValidation;
 import me.xjqsh.lesraisinsarmor.equipment.PluginValidator;
 import me.xjqsh.lesraisinsarmor.init.ModDataComponents;
+import me.xjqsh.lesraisinsarmor.handler.EquipmentLifecycle;
 import me.xjqsh.lesraisinsarmor.item.LrArmorItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Player;
@@ -71,7 +72,7 @@ public final class PluginService {
         ItemStack updatedArmor = PluginAccess.withPlugins(armorStack, updated);
         player.setItemSlot(armorSlot.getSlot(), updatedArmor);
         held.shrink(1);
-        EquipmentService.commitEquipmentChange(player);
+        EquipmentLifecycle.commitEquipmentChange(player);
         return Result.ok("Installed " + pluginSlot + " into " + armorSlot.getName());
     }
 
@@ -112,7 +113,7 @@ public final class PluginService {
         ItemStack updatedArmor = PluginAccess.withPlugins(armorStack, updated);
         player.setItemSlot(armorSlot.getSlot(), updatedArmor);
         held.shrink(1);
-        EquipmentService.commitEquipmentChange(player);
+        EquipmentLifecycle.commitEquipmentChange(player);
         return Result.ok("Replaced " + pluginSlot + " in " + armorSlot.getName());
     }
 
@@ -136,7 +137,7 @@ public final class PluginService {
         InstalledPlugins updated = current.without(pluginSlot);
         ItemStack updatedArmor = PluginAccess.withPlugins(armorStack, updated);
         player.setItemSlot(armorSlot.getSlot(), updatedArmor);
-        EquipmentService.commitEquipmentChange(player);
+        EquipmentLifecycle.commitEquipmentChange(player);
         return Result.ok("Removed " + pluginSlot + " from " + armorSlot.getName());
     }
 

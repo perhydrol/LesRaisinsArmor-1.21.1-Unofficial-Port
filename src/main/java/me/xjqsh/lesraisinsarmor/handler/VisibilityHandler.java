@@ -1,7 +1,7 @@
 package me.xjqsh.lesraisinsarmor.handler;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
-import me.xjqsh.lesraisinsarmor.effect.VisibilityTracker;
+import me.xjqsh.lesraisinsarmor.runtime.VisibilityTracker;
 import me.xjqsh.lesraisinsarmor.equipment.AbilityCache;
 import me.xjqsh.lesraisinsarmor.equipment.EffectStateService;
 import me.xjqsh.lesraisinsarmor.equipment.WearerAbilities;

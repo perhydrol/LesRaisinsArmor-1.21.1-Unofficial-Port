@@ -1,6 +1,6 @@
 package me.xjqsh.lesraisinsarmor.mixin;
 
-import me.xjqsh.lesraisinsarmor.effect.EffectDurationRules;
+import me.xjqsh.lesraisinsarmor.runtime.EffectDurationRules;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;

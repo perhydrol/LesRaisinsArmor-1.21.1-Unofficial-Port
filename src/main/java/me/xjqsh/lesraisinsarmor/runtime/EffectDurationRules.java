@@ -1,5 +1,7 @@
-package me.xjqsh.lesraisinsarmor.effect;
+package me.xjqsh.lesraisinsarmor.runtime;
 
+import me.xjqsh.lesraisinsarmor.effect.EffectContribution;
+import me.xjqsh.lesraisinsarmor.effect.ResolvedEffect;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
 import me.xjqsh.lesraisinsarmor.equipment.WearerTags;
 import me.xjqsh.lesraisinsarmor.mixin.MobEffectInstanceDurationAccessor;

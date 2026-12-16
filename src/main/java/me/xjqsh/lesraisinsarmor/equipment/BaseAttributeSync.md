@@ -15,4 +15,4 @@
 ## 边界
 
 - 正常换装、登录与重生仍由原版装备系统负责；本类不是第二套常规属性路径。
-- `enableArmorAttribute` 可在会话内重载：COMMON 重载检测到该开关变化时，由 `EquipmentService.refreshAfterRuleChange(server, true)` 对穿戴者调用本类修复已穿戴护甲的基础属性；只改套装效果或扫描开关不会走这里。
+- `enableArmorAttribute` 可在会话内重载：COMMON 重载检测到该开关变化时，由 [EquipmentLifecycle](../handler/EquipmentLifecycle.md).refreshAfterRuleChange(server, true) 对穿戴者调用本类修复已穿戴护甲的基础属性；只改套装效果或扫描开关不会走这里。

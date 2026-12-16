@@ -2,7 +2,7 @@ package me.xjqsh.lesraisinsarmor.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import me.xjqsh.lesraisinsarmor.effect.ExhaustionRules;
+import me.xjqsh.lesraisinsarmor.runtime.ExhaustionRules;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

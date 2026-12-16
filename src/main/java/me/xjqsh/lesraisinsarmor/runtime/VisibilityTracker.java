@@ -1,5 +1,6 @@
-package me.xjqsh.lesraisinsarmor.effect;
+package me.xjqsh.lesraisinsarmor.runtime;
 
+import me.xjqsh.lesraisinsarmor.effect.Stillness;
 import me.xjqsh.lesraisinsarmor.equipment.AbilityCache;
 import me.xjqsh.lesraisinsarmor.equipment.WearerAbilities;
 import me.xjqsh.lesraisinsarmor.init.ModAttachments;
@@ -57,12 +58,4 @@ public final class VisibilityTracker {
         return dx * dx + dz * dz > MOVE_EPSILON_SQR;
     }
 
-    /**
-     * Internal tracker payload. {@link #NONE} is a sentinel for an absent timer.
-     */
-    public record Stillness(int sinceTick, double x, double z, boolean crouching, boolean sprinting,
-            boolean onGround, boolean swimming, boolean fallFlying) {
-        public static final Stillness NONE = new Stillness(Integer.MAX_VALUE, 0.0D, 0.0D,
-                false, false, false, false, false);
-    }
 }

@@ -1,4 +1,4 @@
-package me.xjqsh.lesraisinsarmor.effect;
+package me.xjqsh.lesraisinsarmor.runtime;
 
 import me.xjqsh.lesraisinsarmor.equipment.AbilityCache;
 import me.xjqsh.lesraisinsarmor.equipment.EffectStateService;

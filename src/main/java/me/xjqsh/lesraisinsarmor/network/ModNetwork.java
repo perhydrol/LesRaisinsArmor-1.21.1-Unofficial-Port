@@ -2,7 +2,7 @@ package me.xjqsh.lesraisinsarmor.network;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.config.CommonConfig;
-import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
+import me.xjqsh.lesraisinsarmor.handler.EquipmentLifecycle;
 import me.xjqsh.lesraisinsarmor.scan.ScanService;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -121,7 +121,7 @@ public final class ModNetwork {
             return;
         }
         if (plan.effectRules()) {
-            EquipmentService.refreshAfterRuleChange(server, plan.attributeRules());
+            EquipmentLifecycle.refreshAfterRuleChange(server, plan.attributeRules());
         }
         broadcastAbilityConfig(server);
         if (plan.scanRules() && !next.activeScan()) {

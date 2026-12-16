@@ -2,7 +2,7 @@ package me.xjqsh.lesraisinsarmor.compat.presencefootsteps.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import me.xjqsh.lesraisinsarmor.client.GearSteps;
-import me.xjqsh.lesraisinsarmor.effect.StepSilenceRules;
+import me.xjqsh.lesraisinsarmor.runtime.StepSilenceRules;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

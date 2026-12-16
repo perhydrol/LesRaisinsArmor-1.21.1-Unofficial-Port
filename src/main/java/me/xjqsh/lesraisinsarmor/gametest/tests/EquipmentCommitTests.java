@@ -7,15 +7,16 @@ import me.xjqsh.lesraisinsarmor.component.InstalledPlugins;
 import me.xjqsh.lesraisinsarmor.data.ModDataMaps;
 import me.xjqsh.lesraisinsarmor.data.PluginDefinition;
 import me.xjqsh.lesraisinsarmor.effect.EffectTypes;
-import me.xjqsh.lesraisinsarmor.effect.VisibilityTracker;
 import me.xjqsh.lesraisinsarmor.equipment.AbilityCache;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
 import me.xjqsh.lesraisinsarmor.gametest.GameTestGroup;
 import me.xjqsh.lesraisinsarmor.gametest.ModGameTestHelper;
 import me.xjqsh.lesraisinsarmor.handler.EquipmentEventHandler;
+import me.xjqsh.lesraisinsarmor.handler.EquipmentLifecycle;
 import me.xjqsh.lesraisinsarmor.init.ModDataComponents;
 import me.xjqsh.lesraisinsarmor.init.ModItems;
 import me.xjqsh.lesraisinsarmor.plugin.PluginService;
+import me.xjqsh.lesraisinsarmor.runtime.VisibilityTracker;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.resources.ResourceKey;
@@ -117,7 +118,7 @@ public class EquipmentCommitTests {
             player.tickCount = 100;
             VisibilityTracker.tick(player);
             player.tickCount = 120;
-            EquipmentService.commitEquipmentChange(player);
+            EquipmentLifecycle.commitEquipmentChange(player);
             helper.assertTrue(VisibilityTracker.stillTicks(player) == 20,
                     "commit must not reset the stillness timer");
             player.tickCount = 121;

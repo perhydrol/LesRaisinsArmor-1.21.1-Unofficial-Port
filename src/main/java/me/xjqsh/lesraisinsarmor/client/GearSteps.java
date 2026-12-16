@@ -2,7 +2,7 @@ package me.xjqsh.lesraisinsarmor.client;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.config.ClientConfig;
-import me.xjqsh.lesraisinsarmor.effect.StepSilenceRules;
+import me.xjqsh.lesraisinsarmor.runtime.StepSilenceRules;
 import me.xjqsh.lesraisinsarmor.equipment.AbilityCache;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;

@@ -2,7 +2,7 @@ package me.xjqsh.lesraisinsarmor.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import me.xjqsh.lesraisinsarmor.effect.StepSilenceRules;
+import me.xjqsh.lesraisinsarmor.runtime.StepSilenceRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.Entity;
