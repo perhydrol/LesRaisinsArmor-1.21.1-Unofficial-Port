@@ -184,4 +184,53 @@ class ScanRequestTrackerTest {
         assertTrue(ScanRequestTracker.beginRequest(101L, "source/a", true));
         assertFalse(ScanRequestTracker.acceptsResult(12));
     }
+
+    @Test
+    void duplicateStartedAndResultAfterClearingAnAcceptedRequestDoNotReopenIt() {
+        assertTrue(ScanRequestTracker.beginRequest(100L, "source/a", true));
+        ScanRequestTracker.acceptedFeedback(5, "minecraft:overworld", "minecraft:overworld", 600, 101L);
+        assertTrue(ScanRequestTracker.acceptsResult(5));
+        ScanRequestTracker.clearTransient(102L);
+        ScanRequestTracker.acceptedFeedback(5, "minecraft:overworld", "minecraft:overworld", 600, 103L);
+        assertFalse(ScanRequestTracker.hasPending());
+        assertFalse(ScanRequestTracker.isStarted());
+        assertFalse(ScanRequestTracker.acceptsResult(5));
+        ScanRequestTracker.finishResult(5, 104L);
+        assertFalse(ScanRequestTracker.hasPending());
+        assertEquals(5L, ScanRequestTracker.newestFinishedSession());
+    }
+
+    @Test
+    void lateStartedAndResultAfterClearingAnUnstartedRequestStayIgnored() {
+        assertTrue(ScanRequestTracker.beginRequest(100L, "source/a", true));
+        ScanRequestTracker.clearTransient(101L);
+        ScanRequestTracker.acceptedFeedback(1, "minecraft:overworld", "minecraft:overworld", 600, 102L);
+        assertFalse(ScanRequestTracker.hasPending());
+        assertFalse(ScanRequestTracker.isStarted());
+        assertFalse(ScanRequestTracker.acceptsResult(1));
+        ScanRequestTracker.finishResult(1, 103L);
+        assertEquals(1L, ScanRequestTracker.newestFinishedSession());
+    }
+
+    @Test
+    void lateStartedAfterClearingAnUnnumberedRequestCanAttachToAnImmediateResend() {
+        assertTrue(ScanRequestTracker.beginRequest(100L, "source/a", true));
+        ScanRequestTracker.clearTransient(101L);
+        assertTrue(ScanRequestTracker.beginRequest(102L, "source/a", true));
+        ScanRequestTracker.acceptedFeedback(1, "minecraft:overworld", "minecraft:overworld", 600, 103L);
+        assertTrue(ScanRequestTracker.hasPending());
+        assertTrue(ScanRequestTracker.isStarted());
+        assertTrue(ScanRequestTracker.acceptsResult(1));
+    }
+
+    @Test
+    void legacyConnectionAfterClearAcceptsOnlyOneUnsolicitedResultForTheNewRequest() {
+        assertTrue(ScanRequestTracker.beginRequest(100L, "source/a", false));
+        ScanRequestTracker.clearTransient(101L);
+        assertTrue(ScanRequestTracker.beginRequest(102L, "source/a", false));
+        assertTrue(ScanRequestTracker.acceptsResult(2));
+        ScanRequestTracker.finishResult(2, 103L);
+        assertFalse(ScanRequestTracker.acceptsResult(2));
+        assertFalse(ScanRequestTracker.acceptsResult(1));
+    }
 }

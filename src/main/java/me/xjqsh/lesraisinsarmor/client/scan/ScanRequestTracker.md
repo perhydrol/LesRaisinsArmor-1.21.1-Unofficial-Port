@@ -13,3 +13,4 @@
 - 已进入终结水位的迟到 `started`/`cancelled`/结果不能重新打开或关闭下一次请求；重复 `started` 不延长等待上限。
 - 未收到 `started` 就本地超时的请求没有服务端会话号。若它的 `started` 直到下一次请求期间才到达，协议本身无法区分；该窗口只在服务端超过 60 tick 仍未受理时出现。
 - 无未决请求时的无会话拒绝被忽略；换装取消只在仍有未决请求时产生反馈。
+- 回归用例见 [ScanRequestTrackerTest](../../../../../../../test/java/me/xjqsh/lesraisinsarmor/test/ScanRequestTrackerTest.md)：已受理或未获编号的请求清理后，重复 `started`/结果不会复活；清理后立即重发时，无法用会话水位关联旧请求的限制也有覆盖。
