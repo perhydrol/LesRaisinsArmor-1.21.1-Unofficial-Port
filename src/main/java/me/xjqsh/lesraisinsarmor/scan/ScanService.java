@@ -93,11 +93,10 @@ public final class ScanService {
         }
 
         int session = nextSession++;
+        ScanJobParams params = ScanJobParams.from(selection.effect());
         Job job = new Job(id, session, player.serverLevel().dimension(), player.blockPosition(),
                 selection.source(), player.serverLevel().dimension().location(), costStack,
-                BuiltInRegistries.ITEM.getKey(costStack.getItem()),
-                Math.round(selection.effect().radius()), selection.effect().durationTicks(),
-                selection.effect().cooldownTicks(), selection.effect().durabilityCost(), serverTick);
+                BuiltInRegistries.ITEM.getKey(costStack.getItem()), params, serverTick);
         JOBS.put(id, job);
         if (supportsFeedback(player)) {
             int wait = Math.max(1, JOB_TIMEOUT_TICKS - (int) (serverTick - job.startedTick));
@@ -230,7 +229,7 @@ public final class ScanService {
             fail(player, job, ScanFeedbackPayload.Reason.INVALIDATED, true);
             return;
         }
-        if (!ScanAbility.hasDurability(player, costStack, job.durabilityCost)) {
+        if (!ScanAbility.hasDurability(player, costStack, job.params.durabilityCost())) {
             fail(player, job, ScanFeedbackPayload.Reason.DURABILITY, true);
             return;
         }
@@ -238,9 +237,9 @@ public final class ScanService {
                 || costStack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE);
         int before = costStack.getDamageValue();
         if (!free) {
-            costStack.setDamageValue(before + job.durabilityCost);
+            costStack.setDamageValue(before + job.params.durabilityCost());
         }
-        if (!EffectStateService.setCooldown(player, job.source, job.cooldownTicks)) {
+        if (!EffectStateService.setCooldown(player, job.source, job.params.cooldownTicks())) {
             if (!free) {
                 costStack.setDamageValue(before);
             }
@@ -254,7 +253,7 @@ public final class ScanService {
             packed.add(ScanResultPayload.pack(job.center, selected.get(i)));
         }
         ScanResultPayload payload = new ScanResultPayload(job.session, job.dimensionId, job.center,
-                job.durationTicks, packed);
+                job.params.durationTicks(), packed);
         PacketDistributor.sendToPlayer(player, payload);
         if (selected.isEmpty() && !supportsFeedback(player)) {
             player.displayClientMessage(Component.translatable("lrarmor.scan.empty")
@@ -274,10 +273,7 @@ public final class ScanService {
     }
 
     private static boolean sameScan(ResolvedEffect.Scan scan, Job job) {
-        return scan.radius() == job.radius
-                && scan.durationTicks() == job.durationTicks
-                && scan.cooldownTicks() == job.cooldownTicks
-                && scan.durabilityCost() == job.durabilityCost;
+        return job.params.matches(scan);
     }
 
     /**
@@ -329,20 +325,16 @@ public final class ScanService {
         private final ResourceLocation dimensionId;
         private final ItemStack sourceSnapshot;
         private final ResourceLocation sourceItemId;
-        private final int radius;
+        private final ScanJobParams params;
         private final ScanVolume volume;
         private final NearestOres ores;
-        private final int durationTicks;
-        private final int cooldownTicks;
-        private final int durabilityCost;
         private final long startedTick;
         private int cursor;
         private boolean done;
 
         private Job(UUID playerId, int session, ResourceKey<Level> dimension, BlockPos center,
                 EffectSource source, ResourceLocation dimensionId, ItemStack sourceStack,
-                ResourceLocation sourceItemId, int radius, int durationTicks, int cooldownTicks,
-                int durabilityCost, long startedTick) {
+                ResourceLocation sourceItemId, ScanJobParams params, long startedTick) {
             this.playerId = playerId;
             this.session = session;
             this.dimension = dimension;
@@ -351,12 +343,9 @@ public final class ScanService {
             this.dimensionId = dimensionId;
             this.sourceSnapshot = sourceStack.copy();
             this.sourceItemId = sourceItemId;
-            this.radius = radius;
-            this.volume = new ScanVolume(radius);
+            this.params = params;
+            this.volume = new ScanVolume(params.volumeRadius());
             this.ores = new NearestOres(center, MAX_RESULTS);
-            this.durationTicks = durationTicks;
-            this.cooldownTicks = cooldownTicks;
-            this.durabilityCost = durabilityCost;
             this.startedTick = startedTick;
         }
     }
