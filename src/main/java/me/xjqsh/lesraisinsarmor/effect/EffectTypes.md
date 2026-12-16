@@ -15,6 +15,7 @@
 - 未知类型、未知属性、非法数值或非法运算返回 `DataResult.error`，调用方只记录问题并跳过该贡献。
 - 数值必须有限并受上限约束；减伤比例限定 `[0,1]`。
 - 参数保持旧的字符串形式；数值和枚举转换集中在此类，避免每次刷新重复解析：`EffectSpec` 的解析结果带界缓存。
+- 缺省开关只在此处解释（如 `step_silence.sneak_only`、`exposure.on_attack/on_hurt`），目录身份通过 [EffectIdentity](EffectIdentity.md) 读取类型化结果；效果列表去重并按 ID 排序，属性运算、标签前缀和伤害分类共用同一套规范化。
 
 ## 扩展
 

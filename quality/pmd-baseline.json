@@ -112,11 +112,6 @@
       "method": "hide"
     },
     {
-      "path": "src/main/java/me/xjqsh/lesraisinsarmor/compat/viewer/EquipmentCatalog.java",
-      "rule": "CyclomaticComplexity",
-      "class": "EquipmentCatalog"
-    },
-    {
       "path": "src/main/java/me/xjqsh/lesraisinsarmor/datagen/ArmorDataProvider.java",
       "rule": "CyclomaticComplexity",
       "class": "ArmorDataProvider",

@@ -152,6 +152,56 @@ class EquipmentCatalogTest {
     }
 
     @Test
+    void omittedBehaviorSwitchesShareThePageWithExplicitDefaults() {
+        TestDefinitions definitions = new TestDefinitions()
+                .armor("a_helmet", "a", ArmorItem.Type.HELMET, List.of("main"),
+                        List.of(new EffectSpec(EffectTypes.STEP_SILENCE, "step", Map.of())))
+                .armor("b_helmet", "b", ArmorItem.Type.HELMET, List.of("main"),
+                        List.of(new EffectSpec(EffectTypes.STEP_SILENCE, "step",
+                                Map.of("sneak_only", "false"))))
+                .armor("c_helmet", "c", ArmorItem.Type.HELMET, List.of("main"),
+                        List.of(new EffectSpec(EffectTypes.EXPOSURE, "exposure", Map.of())))
+                .armor("d_helmet", "d", ArmorItem.Type.HELMET, List.of("main"),
+                        List.of(new EffectSpec(EffectTypes.EXPOSURE, "exposure",
+                                Map.of("on_attack", "false", "on_hurt", "true"))))
+                .armor("e_helmet", "e", ArmorItem.Type.HELMET, List.of("main"),
+                        List.of(new EffectSpec(EffectTypes.EXPOSURE, "exposure",
+                                Map.of("on_attack", "true"))));
+        var abilities = catalog(definitions, List.of(
+                item(definitions, "a_helmet", null),
+                item(definitions, "b_helmet", null),
+                item(definitions, "c_helmet", null),
+                item(definitions, "d_helmet", null),
+                item(definitions, "e_helmet", null))).abilities();
+
+        assertEquals(3, abilities.size());
+        var silence = abilities.stream()
+                .filter(record -> record.spec().type().equals(EffectTypes.STEP_SILENCE))
+                .findFirst().orElseThrow();
+        assertTrue(silence.varies());
+        assertEquals(2, silence.queryItems().size());
+        var exposureDefault = abilities.stream()
+                .filter(record -> record.spec().type().equals(EffectTypes.EXPOSURE)
+                        && record.queryItems().size() == 2)
+                .findFirst().orElseThrow();
+        assertTrue(exposureDefault.varies());
+    }
+
+    @Test
+    void invalidEffectIsReportedWithoutDroppingValidPages() {
+        TestDefinitions definitions = new TestDefinitions()
+                .armor("a_helmet", "a", ArmorItem.Type.HELMET, List.of("main"),
+                        List.of(new EffectSpec(EffectTypes.DAMAGE_REDUCTION, "bad",
+                                Map.of("ratio", "1.5")), scanEffect()));
+        EquipmentCatalog catalog = catalog(definitions,
+                List.of(item(definitions, "a_helmet", null)));
+
+        assertEquals(1, catalog.abilities().size());
+        assertTrue(catalog.problems().stream()
+                .anyMatch(problem -> problem.contains("damage_reduction ratio must be in [0, 1]")));
+    }
+
+    @Test
     void sameSemanticsWithDifferentValuesShareOnePageAndAreMarkedAsVaries() {
         TestDefinitions definitions = new TestDefinitions()
                 .armor("a_helmet", "a", ArmorItem.Type.HELMET, List.of("main"),

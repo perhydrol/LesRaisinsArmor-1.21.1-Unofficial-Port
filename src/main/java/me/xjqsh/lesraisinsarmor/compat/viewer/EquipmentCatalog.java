@@ -7,6 +7,7 @@ import me.xjqsh.lesraisinsarmor.data.ArmorDefinition;
 import me.xjqsh.lesraisinsarmor.data.PluginDefinition;
 import me.xjqsh.lesraisinsarmor.data.SuitDefinition;
 import me.xjqsh.lesraisinsarmor.effect.EffectSpec;
+import me.xjqsh.lesraisinsarmor.effect.EffectIdentity;
 import me.xjqsh.lesraisinsarmor.effect.EffectTypes;
 import me.xjqsh.lesraisinsarmor.effect.ResolvedEffect;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentDefinitions;
@@ -28,7 +29,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -36,11 +36,9 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 /**
  * Immutable, registry-derived query directory shared by the static tooltip and both recipe viewers.
@@ -406,50 +404,7 @@ public final class EquipmentCatalog {
      * behaviour switches, remain part of the identity.
      */
     private static String identity(EffectSpec spec) {
-        StringBuilder result = new StringBuilder(spec.type().toString())
-                .append('\u0000').append(spec.key());
-        Map<String, String> params = spec.params();
-        appendIdentity(result, "attribute", params.get("attribute"));
-        if (params.containsKey("attribute")) {
-            appendIdentity(result, "operation",
-                    params.getOrDefault("operation", "add_value").toLowerCase(Locale.ROOT));
-        }
-        appendIdentity(result, "damage_type", params.get("damage_type"));
-        String tag = params.get("damage_type_tag");
-        appendIdentity(result, "damage_type_tag",
-                tag == null ? null : tag.startsWith("#") ? tag.substring(1) : tag);
-        String category = params.get("category");
-        appendIdentity(result, "category",
-                category == null ? null : category.toUpperCase(Locale.ROOT));
-        String effects = params.get("effects");
-        appendIdentity(result, "effects",
-                effects == null || effects.isBlank() ? null : canonicalList(effects));
-        if (EffectTypes.STEP_SILENCE.equals(spec.type())) {
-            appendIdentity(result, "sneak_only",
-                    params.getOrDefault("sneak_only", "false").toLowerCase(Locale.ROOT));
-        }
-        if (EffectTypes.EXPOSURE.equals(spec.type())) {
-            appendIdentity(result, "on_attack",
-                    params.getOrDefault("on_attack", "false").toLowerCase(Locale.ROOT));
-            appendIdentity(result, "on_hurt",
-                    params.getOrDefault("on_hurt", "true").toLowerCase(Locale.ROOT));
-        }
-        return result.toString();
-    }
-
-    private static void appendIdentity(StringBuilder result, String key, @Nullable String value) {
-        if (value != null && !value.isBlank()) {
-            result.append('\u0000').append(key).append('=').append(value);
-        }
-    }
-
-    private static String canonicalList(String value) {
-        return Arrays.stream(value.split(","))
-                .map(String::trim)
-                .filter(part -> !part.isEmpty())
-                .distinct()
-                .sorted()
-                .collect(Collectors.joining(","));
+        return EffectIdentity.of(spec);
     }
 
     private <T> void putUnique(Map<ResourceLocation, T> map, ResourceLocation id, T value,

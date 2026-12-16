@@ -9,11 +9,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -206,17 +206,17 @@ public final class EffectTypes {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("Missing required parameter " + name);
         }
-        List<ResourceLocation> result = new ArrayList<>();
+        TreeSet<ResourceLocation> unique = new TreeSet<>();
         for (String part : value.split(",")) {
             String trimmed = part.trim();
             if (!trimmed.isEmpty()) {
-                result.add(parseResource(trimmed, name));
+                unique.add(parseResource(trimmed, name));
             }
         }
-        if (result.isEmpty()) {
+        if (unique.isEmpty()) {
             throw new IllegalArgumentException("Parameter " + name + " has no entries");
         }
-        return result;
+        return List.copyOf(unique);
     }
 
     private static ResourceLocation requiredResource(Map<String, String> params, String name) {
