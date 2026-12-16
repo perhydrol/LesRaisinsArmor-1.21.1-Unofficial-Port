@@ -2,30 +2,20 @@ package me.xjqsh.lesraisinsarmor.handler;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import io.netty.buffer.Unpooled;
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
-import me.xjqsh.lesraisinsarmor.component.EffectStates;
-import me.xjqsh.lesraisinsarmor.component.InstalledPlugin;
-import me.xjqsh.lesraisinsarmor.component.InstalledPlugins;
 import me.xjqsh.lesraisinsarmor.data.ArmorDataMaps;
 import me.xjqsh.lesraisinsarmor.data.ArmorDefinition;
 import me.xjqsh.lesraisinsarmor.data.ModRegistries;
 import me.xjqsh.lesraisinsarmor.data.PluginDefinition;
 import me.xjqsh.lesraisinsarmor.effect.EffectTypes;
-import me.xjqsh.lesraisinsarmor.init.ModDataComponents;
-import me.xjqsh.lesraisinsarmor.init.ModItems;
 import me.xjqsh.lesraisinsarmor.item.LrArmorItem;
 import me.xjqsh.lesraisinsarmor.plugin.PluginService;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
@@ -33,7 +23,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.network.connection.ConnectionType;
 
 import java.util.List;
 
@@ -226,119 +215,24 @@ public final class PluginCommandHandler {
 
     private static int selfTest(CommandContext<CommandSourceStack> context) {
         try {
-            ItemStack pluginStack = new ItemStack(ModItems.TEST_PLUGIN.get());
-            InstalledPlugins value = new InstalledPlugins(List.of(InstalledPlugin.of("main", pluginStack)));
-
-            var ops = context.getSource().getServer().registryAccess()
-                    .createSerializationContext(NbtOps.INSTANCE);
-            Tag encoded = InstalledPlugins.CODEC.encodeStart(ops, value).getOrThrow();
-            InstalledPlugins persisted = InstalledPlugins.CODEC.parse(ops, encoded).getOrThrow();
-
-            RegistryFriendlyByteBuf buffer = RegistryFriendlyByteBuf
-                    .decorator(context.getSource().getServer().registryAccess(), ConnectionType.OTHER)
-                    .apply(Unpooled.buffer());
-            InstalledPlugins.STREAM_CODEC.encode(buffer, value);
-            InstalledPlugins network = InstalledPlugins.STREAM_CODEC.decode(buffer);
-            buffer.release();
-
-            InstalledPlugin first = value.entries().get(0);
-            ItemStack detached = first.copyStack();
-            detached.set(ModDataComponents.EFFECT_STATES.get(), EffectStates.EMPTY);
-            boolean isolated = !ItemStack.isSameItemSameComponents(first.copyStack(), detached);
-
-            boolean nestedRejected;
-            try {
-                ItemStack nestedStack = pluginStack.copy();
-                nestedStack.set(ModDataComponents.INSTALLED_PLUGINS.get(), value);
-                new InstalledPlugin("main", nestedStack);
-                nestedRejected = false;
-            } catch (IllegalArgumentException exception) {
-                nestedRejected = true;
-            }
-
-            boolean limitRejected;
-            try {
-                List<InstalledPlugin> tooMany = new java.util.ArrayList<>();
-                for (int i = 0; i <= InstalledPlugins.MAX_ENTRIES; i++) {
-                    tooMany.add(InstalledPlugin.of("slot" + i, pluginStack));
-                }
-                new InstalledPlugins(tooMany);
-                limitRejected = false;
-            } catch (IllegalArgumentException exception) {
-                limitRejected = true;
-            }
-
-            EffectStates states = EffectStates.EMPTY.withCooldown("rescue", 1234L);
-            Tag stateTag = EffectStates.CODEC.encodeStart(ops, states).getOrThrow();
-            EffectStates decodedStates = EffectStates.CODEC.parse(ops, stateTag).getOrThrow();
-            boolean stateRoundTrip = decodedStates.equals(states)
-                    && decodedStates.isOnCooldown("rescue", 1000L)
-                    && !decodedStates.isOnCooldown("rescue", 1234L);
-
-            boolean persistence = same(value, persisted);
-            boolean networkRoundTrip = same(value, network);
-
-            Item medical = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(
-                    LesRaisinsArmor.MOD_ID, "medical_chestplate"));
-            ItemStack armorStack = new ItemStack(medical);
-            boolean armorStats = armorStack.getMaxDamage() == 192
-                    && armorStack.getEnchantmentValue() == 16
-                    && armorStack.isDamageableItem()
-                    && ArmorDataMaps.armor(armorStack) != null;
-            armorStack.set(ModDataComponents.INSTALLED_PLUGINS.get(), value);
-            armorStack.set(ModDataComponents.EFFECT_STATES.get(), states);
-            Tag armorTag = ItemStack.CODEC.encodeStart(ops, armorStack).getOrThrow();
-            ItemStack armorPersisted = ItemStack.CODEC.parse(ops, armorTag).getOrThrow();
-            boolean armorComponentPersisted = same(value,
-                    armorPersisted.getOrDefault(ModDataComponents.INSTALLED_PLUGINS.get(), InstalledPlugins.EMPTY))
-                    && states.equals(armorPersisted.getOrDefault(ModDataComponents.EFFECT_STATES.get(),
-                            EffectStates.EMPTY));
-
-            RegistryFriendlyByteBuf armorBuffer = RegistryFriendlyByteBuf
-                    .decorator(context.getSource().getServer().registryAccess(), ConnectionType.OTHER)
-                    .apply(Unpooled.buffer());
-            ItemStack.STREAM_CODEC.encode(armorBuffer, armorStack);
-            ItemStack armorNetwork = ItemStack.STREAM_CODEC.decode(armorBuffer);
-            armorBuffer.release();
-            boolean armorComponentNetwork = same(value,
-                    armorNetwork.getOrDefault(ModDataComponents.INSTALLED_PLUGINS.get(), InstalledPlugins.EMPTY))
-                    && states.equals(armorNetwork.getOrDefault(ModDataComponents.EFFECT_STATES.get(),
-                            EffectStates.EMPTY));
-
-            boolean passed = persistence && networkRoundTrip && isolated && nestedRejected && limitRejected
-                    && stateRoundTrip && armorStats && armorComponentPersisted && armorComponentNetwork;
-            boolean finalNestedRejected = nestedRejected;
-            boolean finalLimitRejected = limitRejected;
+            RuntimeSelfCheck.SerializationResult result = RuntimeSelfCheck.checkSerialization(
+                    context.getSource().getServer().registryAccess());
             context.getSource().sendSuccess(() -> Component.literal(
-                    "persist=" + persistence
-                            + " network=" + networkRoundTrip
-                            + " copy_isolated=" + isolated
-                            + " state_roundtrip=" + stateRoundTrip
-                            + " nested_rejected=" + finalNestedRejected
-                            + " limit_rejected=" + finalLimitRejected
-                            + " armor_stats=" + armorStats
-                            + " armor_component_persist=" + armorComponentPersisted
-                            + " armor_component_network=" + armorComponentNetwork), false);
-            return passed ? 1 : 0;
+                    "persist=" + result.persistence()
+                            + " network=" + result.networkRoundTrip()
+                            + " copy_isolated=" + result.copyIsolated()
+                            + " state_roundtrip=" + result.stateRoundTrip()
+                            + " nested_rejected=" + result.nestedRejected()
+                            + " limit_rejected=" + result.limitRejected()
+                            + " armor_stats=" + result.armorStats()
+                            + " armor_component_persist=" + result.armorComponentPersisted()
+                            + " armor_component_network=" + result.armorComponentNetwork()), false);
+            return result.passed() ? 1 : 0;
         } catch (RuntimeException exception) {
             context.getSource().sendFailure(Component.literal(
                     "selftest failed: " + exception));
             return 0;
         }
-    }
-
-    private static boolean same(InstalledPlugins left, InstalledPlugins right) {
-        if (left.entries().size() != right.entries().size()) {
-            return false;
-        }
-        for (int i = 0; i < left.entries().size(); i++) {
-            InstalledPlugin a = left.entries().get(i);
-            InstalledPlugin b = right.entries().get(i);
-            if (!a.equals(b)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static ArmorItem.Type armorSlot(CommandContext<CommandSourceStack> context) {

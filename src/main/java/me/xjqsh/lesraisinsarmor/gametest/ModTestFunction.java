@@ -1,5 +1,6 @@
 package me.xjqsh.lesraisinsarmor.gametest;
 
+import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -120,11 +121,14 @@ public class ModTestFunction {
      * and records the test name on the structure block for later inspection.
      */
     public static Consumer<GameTestHelper> run(String fullName, @NotNull Consumer<GameTestHelper> helper) {
-        return frameworkHelper -> helper
-                .andThen(gameTestHelper -> {
-                    StructureBlockEntity structureBlock = gameTestHelper.getBlockEntity(BlockPos.ZERO);
-                    structureBlock.getPersistentData().putString("LesRaisinsArmorTestFunction", fullName);
-                })
-                .accept(ModGameTestHelper.of(frameworkHelper));
+        return frameworkHelper -> {
+            LesRaisinsArmor.LOGGER.info("Running GameTest {}", fullName);
+            helper
+                    .andThen(gameTestHelper -> {
+                        StructureBlockEntity structureBlock = gameTestHelper.getBlockEntity(BlockPos.ZERO);
+                        structureBlock.getPersistentData().putString("LesRaisinsArmorTestFunction", fullName);
+                    })
+                    .accept(ModGameTestHelper.of(frameworkHelper));
+        };
     }
 }

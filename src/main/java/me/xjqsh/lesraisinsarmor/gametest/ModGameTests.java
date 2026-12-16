@@ -1,6 +1,8 @@
 package me.xjqsh.lesraisinsarmor.gametest;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
+import me.xjqsh.lesraisinsarmor.gametest.tests.ArmorContentTests;
+import me.xjqsh.lesraisinsarmor.gametest.tests.PluginSerializationTests;
 import me.xjqsh.lesraisinsarmor.gametest.tests.SmokeTests;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.TestFunction;
@@ -20,7 +22,9 @@ import java.util.Collection;
 @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID)
 public class ModGameTests {
     private static final Class<?>[] HOLDERS = {
-            SmokeTests.class
+            SmokeTests.class,
+            PluginSerializationTests.class,
+            ArmorContentTests.class
     };
 
     @SubscribeEvent

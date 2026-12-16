@@ -8,6 +8,7 @@
 - 校验签名：必须 `static`、返回 `void`、唯一的参数类型是 `ModGameTestHelper`；类必须有 `@GameTestGroup`；`template` 不能为空。违反者立即抛 `IllegalArgumentException`。
 - 拼接结构路径：`<namespace>:gametest/<path>/<template>`。
 - 把完整方法名写进测试结构方块的持久化数据 `LesRaisinsArmorTestFunction`，方便在游戏里定位正在运行的测试。
+- 执行时以 INFO 级别输出 `Running GameTest <完整方法名>`，使通过测试的类名与方法名也出现在日志里。
 
 ## 契约
 

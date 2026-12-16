@@ -11,7 +11,7 @@
 - `/lrarmor info <armor_slot>`：输出护甲定义、效果和白名单。
 - `/lrarmor plugininfo`：输出主手插件定义与效果解析结果。
 - `/lrarmor dump`：输出物品、护甲、插件、套装定义计数。
-- `/lrarmor selftest`：只读自检组件复制、持久化、网络往返、状态组件和嵌套/上限拒绝。
+- `/lrarmor selftest`：只读自检组件复制、持久化、网络往返、状态组件和嵌套/上限拒绝；检查逻辑在 [RuntimeSelfCheck](RuntimeSelfCheck.md)，输出字段与返回码保持既有兼容行为，不修改玩家或存档。
 
 ## 安全边界
 
