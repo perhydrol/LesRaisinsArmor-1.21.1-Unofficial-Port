@@ -49,10 +49,46 @@ public final class EquipmentService {
         AttributeEffectManager.apply(entity, resolution.contributions());
     }
 
-    public static void clear(LivingEntity entity) {
-        AttributeEffectManager.clear(entity);
+    /**
+     * Transactional entry for equipment this mod just committed. Derived state is cleared before
+     * the synchronous attribute refresh so the next ability read sees the new equipment instead of
+     * waiting for the server equipment-change event or the cache TTL.
+     */
+    public static void commitEquipmentChange(LivingEntity entity) {
+        if (entity.level().isClientSide() || !WearerTags.isWearer(entity)) {
+            return;
+        }
+        invalidateDerived(entity);
+        refresh(entity);
+    }
+
+    /** Lightweight invalidation reused by equipment-change notifications and command commits. */
+    public static void invalidateDerived(LivingEntity entity) {
         AbilityCache.clear(entity);
         VisibilityTracker.clear(entity);
+    }
+
+    public static void clear(LivingEntity entity) {
+        clearRuntimeState(entity);
+    }
+
+    /**
+     * Applies changed effect switches without the datapack repair path: derived state is dropped,
+     * dynamic attributes are diffed against the new rules and, only when the armor attribute switch
+     * changed, base item attributes of wearers are repaired.
+     */
+    public static void refreshAfterRuleChange(MinecraftServer server, boolean repairBaseAttributes) {
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (entity instanceof LivingEntity living && WearerTags.isWearer(living)) {
+                    invalidateDerived(living);
+                    if (repairBaseAttributes) {
+                        BaseAttributeSync.repair(living);
+                    }
+                    refresh(living);
+                }
+            }
+        }
     }
 
     public static void clearAll() {
@@ -67,9 +103,7 @@ public final class EquipmentService {
         for (ServerLevel level : server.getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
                 if (entity instanceof LivingEntity living) {
-                    AttributeEffectManager.clear(living);
-                    AbilityCache.clear(living);
-                    VisibilityTracker.clear(living);
+                    clearRuntimeState(living);
                     if (WearerTags.isWearer(living)) {
                         BaseAttributeSync.repair(living);
                         refresh(living);
@@ -77,6 +111,11 @@ public final class EquipmentService {
                 }
             }
         }
+    }
+
+    private static void clearRuntimeState(LivingEntity entity) {
+        AttributeEffectManager.clear(entity);
+        invalidateDerived(entity);
     }
 
     public static void logProblems(List<String> problems) {

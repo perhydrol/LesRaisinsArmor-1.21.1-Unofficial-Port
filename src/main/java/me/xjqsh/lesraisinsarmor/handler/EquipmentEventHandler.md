@@ -11,6 +11,7 @@
 - 登录时同时单播客户端展示用的服务端有效能力开关。
 - 退出与 `Clone`：清除旧实体的动态属性缓存；新实体在登录/重生事件重建。
 - `OnDatapackSyncEvent` 且目标玩家为 `null`：服务端 `/reload` 后修复基础属性、刷新所有在线玩家并重新广播有效开关。
+- `LivingEquipmentChangeEvent` 与死亡：复用 `EquipmentService.invalidateDerived` 轻量失效，不全量重算；本 Mod 自己提交的换装已在写入处同步失效并刷新，通知只是后续兜底。
 - 服务端停止：清空弱引用缓存与问题记录。
 
 ## 明确不做

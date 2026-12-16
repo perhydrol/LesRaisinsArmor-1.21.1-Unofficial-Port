@@ -1,7 +1,6 @@
 package me.xjqsh.lesraisinsarmor.handler;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
-import me.xjqsh.lesraisinsarmor.equipment.AbilityCache;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
 import me.xjqsh.lesraisinsarmor.equipment.WearerTags;
 import me.xjqsh.lesraisinsarmor.effect.VisibilityTracker;
@@ -85,14 +84,12 @@ public final class EquipmentEventHandler {
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        AbilityCache.clear(event.getEntity());
-        VisibilityTracker.clear(event.getEntity());
+        EquipmentService.invalidateDerived(event.getEntity());
     }
 
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-        AbilityCache.clear(event.getEntity());
-        VisibilityTracker.clear(event.getEntity());
+        EquipmentService.invalidateDerived(event.getEntity());
     }
 
     @SubscribeEvent

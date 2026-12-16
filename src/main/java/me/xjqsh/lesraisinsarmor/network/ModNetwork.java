@@ -2,6 +2,7 @@ package me.xjqsh.lesraisinsarmor.network;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.config.CommonConfig;
+import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
 import me.xjqsh.lesraisinsarmor.scan.ScanService;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,6 +12,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Payload registration. Client-bound handlers are plain common hooks; the actual client caches are
@@ -22,6 +24,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  */
 @EventBusSubscriber(modid = LesRaisinsArmor.MOD_ID)
 public final class ModNetwork {
+    @Nullable
+    private static AbilityConfigPayload lastAbilityConfig;
+
     private ModNetwork() {
     }
 
@@ -64,22 +69,68 @@ public final class ModNetwork {
                 CommonConfig.enableArmorSetEffect.get(), CommonConfig.enableActiveScan.get());
     }
 
+    record ConfigApplyPlan(boolean effectRules, boolean attributeRules, boolean scanRules) {
+        static final ConfigApplyPlan NONE = new ConfigApplyPlan(false, false, false);
+
+        boolean unchanged() {
+            return !effectRules && !scanRules;
+        }
+    }
+
+    static ConfigApplyPlan planConfigChange(@Nullable AbilityConfigPayload previous,
+            AbilityConfigPayload next) {
+        if (next.equals(previous)) {
+            return ConfigApplyPlan.NONE;
+        }
+        boolean attributeRules = previous == null
+                || previous.attributeEffects() != next.attributeEffects();
+        boolean effectRules = attributeRules || previous == null
+                || previous.suitEffects() != next.suitEffects();
+        boolean scanRules = previous == null || previous.activeScan() != next.activeScan();
+        return new ConfigApplyPlan(effectRules, attributeRules, scanRules);
+    }
+
+    @SubscribeEvent
+    public static void onCommonConfigLoading(ModConfigEvent.Loading event) {
+        if (isModCommonConfig(event.getConfig())) {
+            lastAbilityConfig = abilityConfig();
+        }
+    }
+
     @SubscribeEvent
     public static void onCommonConfigReload(ModConfigEvent.Reloading event) {
-        if (event.getConfig().getType() != ModConfig.Type.COMMON) {
+        if (!isModCommonConfig(event.getConfig())) {
             return;
         }
+        AbilityConfigPayload next = abilityConfig();
         MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
+            lastAbilityConfig = next;
             return;
         }
         // Config reloads are not guaranteed to run on the server thread. Packet sends and the
         // static scan-job maps are server-thread owned, so hop before touching either.
-        server.execute(() -> {
-            broadcastAbilityConfig(server);
-            if (!CommonConfig.enableActiveScan.get()) {
-                ScanService.cancelAllForReload(server);
-            }
-        });
+        server.execute(() -> applyCommonConfig(server, next));
+    }
+
+    private static void applyCommonConfig(MinecraftServer server, AbilityConfigPayload next) {
+        AbilityConfigPayload previous = lastAbilityConfig;
+        lastAbilityConfig = next;
+        ConfigApplyPlan plan = planConfigChange(previous, next);
+        if (plan.unchanged()) {
+            return;
+        }
+        if (plan.effectRules()) {
+            EquipmentService.refreshAfterRuleChange(server, plan.attributeRules());
+        }
+        broadcastAbilityConfig(server);
+        if (plan.scanRules() && !next.activeScan()) {
+            ScanService.cancelAllForReload(server);
+        }
+    }
+
+    private static boolean isModCommonConfig(ModConfig config) {
+        return config.getType() == ModConfig.Type.COMMON
+                && LesRaisinsArmor.MOD_ID.equals(config.getModId());
     }
 }

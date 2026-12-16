@@ -12,7 +12,7 @@ import me.xjqsh.lesraisinsarmor.equipment.PluginValidator;
 import me.xjqsh.lesraisinsarmor.init.ModDataComponents;
 import me.xjqsh.lesraisinsarmor.item.LrArmorItem;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
@@ -41,7 +41,7 @@ public final class PluginService {
     private PluginService() {
     }
 
-    public static Result install(ServerPlayer player, ArmorItem.Type armorSlot, String pluginSlot) {
+    public static Result install(Player player, ArmorItem.Type armorSlot, String pluginSlot) {
         ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
         ItemStack held = player.getMainHandItem();
         if (held.isEmpty()) {
@@ -68,7 +68,7 @@ public final class PluginService {
         ItemStack updatedArmor = PluginAccess.withPlugins(armorStack, updated);
         player.setItemSlot(armorSlot.getSlot(), updatedArmor);
         held.shrink(1);
-        EquipmentService.refresh(player);
+        EquipmentService.commitEquipmentChange(player);
         return Result.ok("Installed " + pluginSlot + " into " + armorSlot.getName());
     }
 
@@ -76,7 +76,7 @@ public final class PluginService {
      * Explicit replacement transaction. The previous plugin must fit in the inventory before the
      * new plugin is consumed, keeping the total item count unchanged.
      */
-    public static Result replace(ServerPlayer player, ArmorItem.Type armorSlot, String pluginSlot) {
+    public static Result replace(Player player, ArmorItem.Type armorSlot, String pluginSlot) {
         ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
         ItemStack held = player.getMainHandItem();
         if (held.isEmpty()) {
@@ -106,11 +106,11 @@ public final class PluginService {
         ItemStack updatedArmor = PluginAccess.withPlugins(armorStack, updated);
         player.setItemSlot(armorSlot.getSlot(), updatedArmor);
         held.shrink(1);
-        EquipmentService.refresh(player);
+        EquipmentService.commitEquipmentChange(player);
         return Result.ok("Replaced " + pluginSlot + " in " + armorSlot.getName());
     }
 
-    public static Result remove(ServerPlayer player, ArmorItem.Type armorSlot, String pluginSlot) {
+    public static Result remove(Player player, ArmorItem.Type armorSlot, String pluginSlot) {
         ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
         InstalledPlugins current = PluginAccess.read(armorStack);
         InstalledPlugin installed = current.get(pluginSlot).orElse(null);
@@ -127,11 +127,11 @@ public final class PluginService {
         InstalledPlugins updated = current.without(pluginSlot);
         ItemStack updatedArmor = PluginAccess.withPlugins(armorStack, updated);
         player.setItemSlot(armorSlot.getSlot(), updatedArmor);
-        EquipmentService.refresh(player);
+        EquipmentService.commitEquipmentChange(player);
         return Result.ok("Removed " + pluginSlot + " from " + armorSlot.getName());
     }
 
-    public static List<ListEntry> list(ServerPlayer player, ArmorItem.Type armorSlot) {
+    public static List<ListEntry> list(Player player, ArmorItem.Type armorSlot) {
         ItemStack armorStack = player.getItemBySlot(armorSlot.getSlot());
         ArmorDefinition armor = ArmorDataMaps.armor(armorStack);
         InstalledPlugins installed = PluginAccess.read(armorStack);
@@ -147,7 +147,7 @@ public final class PluginService {
         return result;
     }
 
-    private static Result validateNewPlugin(ServerPlayer player, ArmorItem.Type armorSlot, String pluginSlot,
+    private static Result validateNewPlugin(Player player, ArmorItem.Type armorSlot, String pluginSlot,
             ItemStack armorStack, ItemStack held) {
         if (!(armorStack.getItem() instanceof LrArmorItem)) {
             return Result.fail("No mod armor in " + armorSlot.getName());

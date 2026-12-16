@@ -2,6 +2,7 @@ package me.xjqsh.lesraisinsarmor.gametest;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.gametest.tests.ArmorContentTests;
+import me.xjqsh.lesraisinsarmor.gametest.tests.EquipmentCommitTests;
 import me.xjqsh.lesraisinsarmor.gametest.tests.PluginSerializationTests;
 import me.xjqsh.lesraisinsarmor.gametest.tests.SmokeTests;
 import net.minecraft.gametest.framework.GameTestGenerator;
@@ -24,7 +25,8 @@ public class ModGameTests {
     private static final Class<?>[] HOLDERS = {
             SmokeTests.class,
             PluginSerializationTests.class,
-            ArmorContentTests.class
+            ArmorContentTests.class,
+            EquipmentCommitTests.class
     };
 
     @SubscribeEvent

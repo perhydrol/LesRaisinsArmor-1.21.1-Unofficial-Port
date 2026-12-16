@@ -11,10 +11,17 @@
 
 问题记录按文本去重，避免每 10 tick 刷屏；数据包重载时清空。
 
+## 提交与失效
+
+- `commitEquipmentChange` 是本 Mod 主动写入装备后的入口：先 `invalidateDerived`（清 `AbilityCache` 与 `VisibilityTracker`），再同步 `refresh` 应用属性差量。
+- `refresh` 保持周期刷新语义，不做额外清理。
+- `invalidateDerived` 也被 `EquipmentEventHandler` 的死亡与装备变化通知复用；同一 tick 内的重复清理不移动 `VisibilityTracker` 的计时起点，因为 `VisibilityTracker.tick` 在事件之后执行。
+- `refreshAfterRuleChange` 只针对 COMMON 效果开关变化：对所有穿戴者失效派生状态并按新规则差量刷新属性；仅当护甲属性开关变化时对穿戴者执行 `BaseAttributeSync.repair` 修复已穿戴护甲的基础属性，不清问题日志、不清理效果类型缓存，不等同于数据包重载。
+
 ## 生命周期
 
 - 能力、已应用属性和静止计时分别保存在实体的非持久附件中，不维护跨实体静态 map。
-- `clear` 逐实体移除附件；`reloadAll` 先清理每个已加载实体，再修正原版基础属性并刷新动态效果。
+- `clear` 与 `reloadAll` 共用同一份运行时清理清单；`reloadAll` 先清理每个已加载实体，再修正原版基础属性并刷新动态效果。
 - `clearAll` 只清问题日志；服务器停止或客户端断开时实体实例本身会被丢弃。
 
 ## 边界
