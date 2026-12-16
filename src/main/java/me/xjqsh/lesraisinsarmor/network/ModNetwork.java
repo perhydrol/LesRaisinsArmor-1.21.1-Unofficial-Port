@@ -37,7 +37,7 @@ public final class ModNetwork {
                 .playToServer(ScanRequestPayload.TYPE, ScanRequestPayload.STREAM_CODEC,
                         (payload, context) -> context.enqueueWork(() -> {
                             if (context.player() instanceof ServerPlayer player) {
-                                ScanService.request(player);
+                                ScanService.request(player, new ServerScanOutput(player));
                             }
                         }))
                 .playToClient(ScanResultPayload.TYPE, ScanResultPayload.STREAM_CODEC,
@@ -125,7 +125,7 @@ public final class ModNetwork {
         }
         broadcastAbilityConfig(server);
         if (plan.scanRules() && !next.activeScan()) {
-            ScanService.cancelAllForReload(server);
+            ScanService.cancelAllForReload(server, ServerScanOutput::new);
         }
     }
 

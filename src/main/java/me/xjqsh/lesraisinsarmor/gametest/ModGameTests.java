@@ -4,6 +4,7 @@ import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.gametest.tests.ArmorContentTests;
 import me.xjqsh.lesraisinsarmor.gametest.tests.EquipmentCommitTests;
 import me.xjqsh.lesraisinsarmor.gametest.tests.PluginSerializationTests;
+import me.xjqsh.lesraisinsarmor.gametest.tests.ScanServiceTests;
 import me.xjqsh.lesraisinsarmor.gametest.tests.SmokeTests;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.TestFunction;
@@ -26,7 +27,8 @@ public class ModGameTests {
             SmokeTests.class,
             PluginSerializationTests.class,
             ArmorContentTests.class,
-            EquipmentCommitTests.class
+            EquipmentCommitTests.class,
+            ScanServiceTests.class
     };
 
     @SubscribeEvent

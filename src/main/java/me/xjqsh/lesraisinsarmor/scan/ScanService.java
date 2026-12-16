@@ -8,12 +8,8 @@ import me.xjqsh.lesraisinsarmor.effect.ResolvedEffect;
 import me.xjqsh.lesraisinsarmor.equipment.EffectStateService;
 import me.xjqsh.lesraisinsarmor.equipment.EquipmentService;
 import me.xjqsh.lesraisinsarmor.equipment.ScanAbility;
-import me.xjqsh.lesraisinsarmor.network.ScanFeedbackPayload;
-import me.xjqsh.lesraisinsarmor.network.ScanResultPayload;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -22,26 +18,27 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * Server-authoritative IRS scan transactions. Requests carry no client data. Scans walk a loaded,
  * budgeted sphere on the server thread and are charged only at commit, after the center, dimension,
- * equipment, cooldown and durability are revalidated.
+ * equipment, cooldown, durability and result encodability are revalidated.
  *
  * <p>The client HUD and the server use {@link ScanAbility#first} for source selection. Structured
- * feedback is optional: clients without the feedback channel keep the original action-bar and
- * empty request/result protocol.</p>
+ * feedback and result packets are produced by an injected {@link ScanOutput}; business code never
+ * imports payloads or sends packets itself. Clients without the feedback channel keep the original
+ * action-bar and empty request/result protocol through the network adapter.</p>
  */
 public final class ScanService {
     private static final int GLOBAL_BUDGET_PER_TICK = 4096;
-    private static final int MAX_RESULTS = ScanResultPayload.MAX_RESULTS;
+    private static final int MAX_RESULTS = ScanResult.MAX_POSITIONS;
     private static final int MIN_REQUEST_INTERVAL = 10;
     private static final int JOB_TIMEOUT_TICKS = 600;
 
@@ -53,7 +50,7 @@ public final class ScanService {
     private ScanService() {
     }
 
-    public static void request(ServerPlayer player) {
+    public static void request(ServerPlayer player, ScanOutput output) {
         if (player == null || player.level().isClientSide() || player.isSpectator() || !player.isAlive()) {
             return;
         }
@@ -63,32 +60,32 @@ public final class ScanService {
             return;
         }
         LAST_REQUEST.put(id, serverTick);
-        if (!supportsResult(player)) {
+        if (!output.canReceiveResult()) {
             // Never charge a scan whose result channel cannot deliver the geometry.
-            deny(player, ScanFeedbackPayload.Reason.INCOMPATIBLE);
+            output.rejected(ScanFailure.INCOMPATIBLE);
             return;
         }
         if (!CommonConfig.enableActiveScan.get()) {
-            deny(player, ScanFeedbackPayload.Reason.DISABLED);
+            output.rejected(ScanFailure.DISABLED);
             return;
         }
         if (JOBS.containsKey(id)) {
-            deny(player, ScanFeedbackPayload.Reason.BUSY);
+            output.rejected(ScanFailure.BUSY);
             return;
         }
 
         ScanAbility selection = select(player);
         if (selection == null) {
-            deny(player, ScanFeedbackPayload.Reason.NO_ABILITY);
+            output.rejected(ScanFailure.NO_ABILITY);
             return;
         }
         if (EffectStateService.isOnCooldown(player, selection.source())) {
-            deny(player, ScanFeedbackPayload.Reason.COOLDOWN);
+            output.rejected(ScanFailure.COOLDOWN);
             return;
         }
         ItemStack costStack = player.getItemBySlot(selection.source().armorSlot().getSlot());
         if (!ScanAbility.hasDurability(player, costStack, selection.effect().durabilityCost())) {
-            deny(player, ScanFeedbackPayload.Reason.DURABILITY);
+            output.rejected(ScanFailure.DURABILITY);
             return;
         }
 
@@ -98,13 +95,13 @@ public final class ScanService {
                 selection.source(), player.serverLevel().dimension().location(), costStack,
                 BuiltInRegistries.ITEM.getKey(costStack.getItem()), params, serverTick);
         JOBS.put(id, job);
-        if (supportsFeedback(player)) {
+        if (output.canReceiveFeedback()) {
             int wait = Math.max(1, JOB_TIMEOUT_TICKS - (int) (serverTick - job.startedTick));
-            send(player, ScanFeedbackPayload.started(session, job.dimensionId, wait));
+            output.accepted(session, job.dimensionId, wait);
         }
     }
 
-    public static void tick(MinecraftServer server) {
+    public static void tick(MinecraftServer server, Function<ServerPlayer, ScanOutput> outputs) {
         serverTick++;
         if (JOBS.isEmpty()) {
             return;
@@ -122,7 +119,7 @@ public final class ScanService {
             }
             int use = Math.min(share, budget);
             budget -= use;
-            process(server, job, use);
+            process(server, job, use, outputs);
             if (job.done) {
                 JOBS.remove(job.playerId);
             }
@@ -136,13 +133,13 @@ public final class ScanService {
     }
 
     /** Online cancellation with a structured reason when the client supports feedback. */
-    public static void cancel(ServerPlayer player, ScanFeedbackPayload.Reason reason) {
+    public static void cancel(ServerPlayer player, ScanFailure reason, ScanOutput output) {
         if (player == null) {
             return;
         }
         Job job = JOBS.remove(player.getUUID());
-        if (job != null && supportsFeedback(player)) {
-            send(player, ScanFeedbackPayload.cancelled(job.session, reason));
+        if (job != null) {
+            output.cancelled(job.session, reason, false);
         }
     }
 
@@ -152,37 +149,40 @@ public final class ScanService {
     }
 
     /** Datapack reload invalidates in-flight definitions, so online jobs end explicitly. */
-    public static void cancelAllForReload(MinecraftServer server) {
+    public static void cancelAllForReload(MinecraftServer server,
+            Function<ServerPlayer, ScanOutput> outputs) {
         for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-            cancel(player, ScanFeedbackPayload.Reason.INVALIDATED);
+            cancel(player, ScanFailure.INVALIDATED, outputs.apply(player));
         }
         LAST_REQUEST.clear();
     }
 
-    private static void process(MinecraftServer server, Job job, int budget) {
+    private static void process(MinecraftServer server, Job job, int budget,
+            Function<ServerPlayer, ScanOutput> outputs) {
         ServerPlayer player = server.getPlayerList().getPlayer(job.playerId);
         if (player == null) {
             job.done = true;
             return;
         }
+        ScanOutput output = outputs.apply(player);
         if (!player.isAlive()) {
-            fail(player, job, ScanFeedbackPayload.Reason.DEATH, false);
+            fail(job, ScanFailure.DEATH, false, output);
             return;
         }
         if (player.isSpectator()) {
-            fail(player, job, ScanFeedbackPayload.Reason.CANCELLED, false);
+            fail(job, ScanFailure.CANCELLED, false, output);
             return;
         }
         if (!player.serverLevel().dimension().equals(job.dimension)) {
-            fail(player, job, ScanFeedbackPayload.Reason.DIMENSION, false);
+            fail(job, ScanFailure.DIMENSION, false, output);
             return;
         }
         if (player.blockPosition().distSqr(job.center) > 4.0D) {
-            fail(player, job, ScanFeedbackPayload.Reason.CANCELLED, false);
+            fail(job, ScanFailure.CANCELLED, false, output);
             return;
         }
         if (serverTick - job.startedTick > JOB_TIMEOUT_TICKS) {
-            fail(player, job, ScanFeedbackPayload.Reason.TIMEOUT, false);
+            fail(job, ScanFailure.TIMEOUT, false, output);
             return;
         }
         ServerLevel level = player.serverLevel();
@@ -206,33 +206,42 @@ public final class ScanService {
             job.ores.offer(pos);
         }
         if (job.cursor >= total) {
-            finish(player, job);
+            finish(player, job, output);
             job.done = true;
         }
     }
 
-    private static void finish(ServerPlayer player, Job job) {
-        if (!supportsResult(player)) {
-            fail(player, job, ScanFeedbackPayload.Reason.INCOMPATIBLE, false);
+    private static void finish(ServerPlayer player, Job job, ScanOutput output) {
+        if (!output.canReceiveResult()) {
+            fail(job, ScanFailure.INCOMPATIBLE, false, output);
             return;
         }
         ScanAbility current = select(player);
         if (current == null || !current.source().equals(job.source)
                 || !sameScan(current.effect(), job)
                 || EffectStateService.isOnCooldown(player, job.source)) {
-            fail(player, job, ScanFeedbackPayload.Reason.INVALIDATED, true);
+            fail(job, ScanFailure.INVALIDATED, true, output);
             return;
         }
         ItemStack costStack = player.getItemBySlot(job.source.armorSlot().getSlot());
         if (!job.sourceItemId.equals(BuiltInRegistries.ITEM.getKey(costStack.getItem()))
                 || !ItemStack.isSameItemSameComponents(costStack, job.sourceSnapshot)) {
-            fail(player, job, ScanFeedbackPayload.Reason.INVALIDATED, true);
+            fail(job, ScanFailure.INVALIDATED, true, output);
             return;
         }
         if (!ScanAbility.hasDurability(player, costStack, job.params.durabilityCost())) {
-            fail(player, job, ScanFeedbackPayload.Reason.DURABILITY, true);
+            fail(job, ScanFailure.DURABILITY, true, output);
             return;
         }
+        List<BlockPos> selected = job.ores.sorted();
+        ScanResult result = new ScanResult(job.session, job.dimensionId, job.center,
+                job.params.durationTicks(), selected);
+        ScanOutput.Prepared prepared = output.prepare(result);
+        if (prepared == null) {
+            fail(job, ScanFailure.RESULT_UNAVAILABLE, true, output);
+            return;
+        }
+
         boolean free = player.getAbilities().instabuild
                 || costStack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE);
         int before = costStack.getDamageValue();
@@ -243,33 +252,16 @@ public final class ScanService {
             if (!free) {
                 costStack.setDamageValue(before);
             }
-            fail(player, job, ScanFeedbackPayload.Reason.STATE_FAILED, true);
+            fail(job, ScanFailure.STATE_FAILED, true, output);
             return;
         }
 
-        List<BlockPos> selected = job.ores.sorted();
-        List<Integer> packed = new ArrayList<>(Math.min(MAX_RESULTS, selected.size()));
-        for (int i = 0; i < selected.size() && i < MAX_RESULTS; i++) {
-            packed.add(ScanResultPayload.pack(job.center, selected.get(i)));
-        }
-        ScanResultPayload payload = new ScanResultPayload(job.session, job.dimensionId, job.center,
-                job.params.durationTicks(), packed);
-        PacketDistributor.sendToPlayer(player, payload);
-        if (selected.isEmpty() && !supportsFeedback(player)) {
-            player.displayClientMessage(Component.translatable("lrarmor.scan.empty")
-                    .withStyle(ChatFormatting.GRAY), true);
-        }
+        output.succeeded(prepared, result.positions().isEmpty());
     }
 
-    private static void fail(ServerPlayer player, Job job, ScanFeedbackPayload.Reason reason,
-            boolean notifyOldClients) {
+    private static void fail(Job job, ScanFailure reason, boolean notifyOldClients, ScanOutput output) {
         job.done = true;
-        if (supportsFeedback(player)) {
-            send(player, ScanFeedbackPayload.cancelled(job.session, reason));
-        } else if (notifyOldClients) {
-            player.displayClientMessage(Component.translatable(oldClientKey(reason))
-                    .withStyle(ChatFormatting.GRAY), true);
-        }
+        output.cancelled(job.session, reason, notifyOldClients);
     }
 
     private static boolean sameScan(ResolvedEffect.Scan scan, Job job) {
@@ -283,37 +275,6 @@ public final class ScanService {
     private static ScanAbility select(ServerPlayer player) {
         List<EffectContribution> contributions = EquipmentService.resolve(player).contributions();
         return ScanAbility.first(contributions);
-    }
-
-    private static boolean supportsResult(ServerPlayer player) {
-        return player.connection.hasChannel(ScanResultPayload.TYPE);
-    }
-
-    private static boolean supportsFeedback(ServerPlayer player) {
-        return player.connection.hasChannel(ScanFeedbackPayload.TYPE);
-    }
-
-    private static void deny(ServerPlayer player, ScanFeedbackPayload.Reason reason) {
-        if (supportsFeedback(player)) {
-            send(player, ScanFeedbackPayload.denied(reason));
-        } else {
-            player.displayClientMessage(Component.translatable(oldClientKey(reason))
-                    .withStyle(ChatFormatting.GRAY), true);
-        }
-    }
-
-    /** H2a clients only know the original action-bar keys. */
-    private static String oldClientKey(ScanFeedbackPayload.Reason reason) {
-        return switch (reason) {
-            case NO_ABILITY -> "lrarmor.scan.no_helmet";
-            case STATE_FAILED, TIMEOUT, CANCELLED, DIMENSION, DEATH, EQUIPMENT_CHANGED ->
-                    "lrarmor.scan.invalidated";
-            default -> reason.translationKey();
-        };
-    }
-
-    private static void send(ServerPlayer player, ScanFeedbackPayload payload) {
-        PacketDistributor.sendToPlayer(player, payload);
     }
 
     private static final class Job {

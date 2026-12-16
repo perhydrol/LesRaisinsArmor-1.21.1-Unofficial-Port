@@ -1,6 +1,7 @@
 package me.xjqsh.lesraisinsarmor.network;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
+import me.xjqsh.lesraisinsarmor.scan.ScanResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -16,9 +17,9 @@ import java.util.List;
  */
 public record ScanResultPayload(int session, ResourceLocation dimension, BlockPos center,
         int durationTicks, List<Integer> packedOffsets) implements CustomPacketPayload {
-    public static final int MAX_RESULTS = 256;
+    public static final int MAX_RESULTS = ScanResult.MAX_POSITIONS;
     public static final int OFFSET_RANGE = 16;
-    public static final int MAX_DURATION_TICKS = 200;
+    public static final int MAX_DURATION_TICKS = ScanResult.MAX_DURATION_TICKS;
 
     public static final Type<ScanResultPayload> TYPE = new Type<>(id("scan_result"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ScanResultPayload> STREAM_CODEC =

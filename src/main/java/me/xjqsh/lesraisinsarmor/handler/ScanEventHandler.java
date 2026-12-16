@@ -2,7 +2,8 @@ package me.xjqsh.lesraisinsarmor.handler;
 
 import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.armor.ArmorSlots;
-import me.xjqsh.lesraisinsarmor.network.ScanFeedbackPayload;
+import me.xjqsh.lesraisinsarmor.network.ServerScanOutput;
+import me.xjqsh.lesraisinsarmor.scan.ScanFailure;
 import me.xjqsh.lesraisinsarmor.scan.ScanService;
 import me.xjqsh.lesraisinsarmor.util.ModProfiler;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +26,8 @@ public final class ScanEventHandler {
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         var server = event.getServer();
-        ModProfiler.SCAN_QUEUE.run(server.getProfiler(), server, ScanService::tick);
+        ModProfiler.SCAN_QUEUE.run(server.getProfiler(), server,
+                runtime -> ScanService.tick(runtime, ServerScanOutput::new));
     }
 
     @SubscribeEvent
@@ -40,14 +42,14 @@ public final class ScanEventHandler {
         // Scan jobs only exist for server players. Client-side and non-player deaths must never
         // touch the server job maps in an integrated server JVM.
         if (event.getEntity() instanceof ServerPlayer player) {
-            ScanService.cancel(player, ScanFeedbackPayload.Reason.DEATH);
+            ScanService.cancel(player, ScanFailure.DEATH, new ServerScanOutput(player));
         }
     }
 
     @SubscribeEvent
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ScanService.cancel(player, ScanFeedbackPayload.Reason.DIMENSION);
+            ScanService.cancel(player, ScanFailure.DIMENSION, new ServerScanOutput(player));
         }
     }
 
@@ -55,7 +57,7 @@ public final class ScanEventHandler {
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
         if (event.getEntity() instanceof ServerPlayer player
                 && ArmorSlots.EQUIPMENT.contains(event.getSlot())) {
-            ScanService.cancel(player, ScanFeedbackPayload.Reason.EQUIPMENT_CHANGED);
+            ScanService.cancel(player, ScanFailure.EQUIPMENT_CHANGED, new ServerScanOutput(player));
         }
     }
 
@@ -72,7 +74,7 @@ public final class ScanEventHandler {
     @SubscribeEvent
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         if (event.getPlayer() == null) {
-            ScanService.cancelAllForReload(event.getPlayerList().getServer());
+            ScanService.cancelAllForReload(event.getPlayerList().getServer(), ServerScanOutput::new);
         }
     }
 
