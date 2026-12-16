@@ -45,3 +45,16 @@ For behavior requiring a Minecraft world, follow `gametest/tests/SmokeTests.java
 Register each new test class in `ModGameTests.HOLDERS` or the server will skip
 it. See the [registration guide](src/main/java/me/xjqsh/lesraisinsarmor/gametest/ModGameTests.md).
 
+here is others mods's src code in othersMods :
+
+Bookshelf-1.21.1
+emi-1.21
+epicfight-1.21.1
+geckolib-cce098
+ImmediatelyFast-1.21
+Iris-1.21.1
+ModernUI-MC-1.21.1
+NeoForge-21.1
+Presence-Footsteps-NeoForge-neoforge-1.21.1
+sodium-1.21.1-stable
+TouhouLittleMaid-1.21

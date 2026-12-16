@@ -1,0 +1,143 @@
+{
+  "violations": [
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/EffectDescriptions.java",
+      "rule": "CognitiveComplexity",
+      "class": "EffectDescriptions",
+      "method": "describe"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/EffectDescriptions.java",
+      "rule": "CyclomaticComplexity",
+      "class": "EffectDescriptions",
+      "method": "describe"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/hud/AbilityHud.java",
+      "rule": "CyclomaticComplexity",
+      "class": "AbilityHud"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/hud/AbilityHud.java",
+      "rule": "CognitiveComplexity",
+      "class": "AbilityHud",
+      "method": "tick"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/hud/AbilityHud.java",
+      "rule": "CyclomaticComplexity",
+      "class": "AbilityHud",
+      "method": "tick"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/hud/AbilityHud.java",
+      "rule": "NPathComplexity",
+      "class": "AbilityHud",
+      "method": "tick"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/profile/ProfileSession.java",
+      "rule": "CyclomaticComplexity",
+      "class": "ProfileSession"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/profile/RenderProfiler.java",
+      "rule": "CyclomaticComplexity",
+      "class": "RenderProfiler"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/renderer/PlayerPartVisibility.java",
+      "rule": "CognitiveComplexity",
+      "class": "PlayerPartVisibility",
+      "method": "hide"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/renderer/PlayerPartVisibility.java",
+      "rule": "CyclomaticComplexity",
+      "class": "PlayerPartVisibility",
+      "method": "hide"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/renderer/PlayerPartVisibility.java",
+      "rule": "NPathComplexity",
+      "class": "PlayerPartVisibility",
+      "method": "hide"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/renderer/PlayerPartVisibility.java",
+      "rule": "NPathComplexity",
+      "class": "PlayerPartVisibility",
+      "method": "restore"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/scan/OreColorAlgorithm.java",
+      "rule": "CognitiveComplexity",
+      "class": "OreColorAlgorithm",
+      "method": "pick"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/scan/OreColorAlgorithm.java",
+      "rule": "CyclomaticComplexity",
+      "class": "OreColorAlgorithm",
+      "method": "pick"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/scan/OreColorAlgorithm.java",
+      "rule": "NPathComplexity",
+      "class": "OreColorAlgorithm",
+      "method": "pick"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/scan/OreColorExtractor.java",
+      "rule": "NPathComplexity",
+      "class": "OreColorExtractor",
+      "method": "prepare"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/client/scan/OreColorService.java",
+      "rule": "CognitiveComplexity",
+      "class": "OreColorService",
+      "method": "rebuild"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/compat/epicfight/EpicFightClientCompat.java",
+      "rule": "CyclomaticComplexity",
+      "class": "EpicFightClientCompat",
+      "method": "hide"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/compat/epicfight/EpicFightClientCompat.java",
+      "rule": "NPathComplexity",
+      "class": "EpicFightClientCompat",
+      "method": "hide"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/compat/viewer/EquipmentCatalog.java",
+      "rule": "CyclomaticComplexity",
+      "class": "EquipmentCatalog"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/datagen/ArmorDataProvider.java",
+      "rule": "CyclomaticComplexity",
+      "class": "ArmorDataProvider",
+      "method": "buildDefinition"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/effect/EffectTypes.java",
+      "rule": "CyclomaticComplexity",
+      "class": "EffectTypes"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/equipment/EquipmentResolver.java",
+      "rule": "CognitiveComplexity",
+      "class": "EquipmentResolver",
+      "method": "resolveSuits"
+    },
+    {
+      "path": "src/main/java/me/xjqsh/lesraisinsarmor/equipment/EquipmentResolver.java",
+      "rule": "NPathComplexity",
+      "class": "EquipmentResolver",
+      "method": "resolveSuits"
+    }
+  ]
+}

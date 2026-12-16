@@ -132,12 +132,11 @@ public final class DamageEffectEngine {
             return List.of();
         }
         List<RescueTrigger> result = new ArrayList<>();
-        double threshold = maxHealth * 0.3D;
         for (EffectContribution contribution : contributions) {
             if (!(contribution.effect() instanceof ResolvedEffect.Rescue rescue)) {
                 continue;
             }
-            threshold = maxHealth * (double) rescue.threshold();
+            double threshold = maxHealth * (double) rescue.threshold();
             if (health < threshold - 1.0E-4D) {
                 result.add(new RescueTrigger(contribution, rescue));
             }

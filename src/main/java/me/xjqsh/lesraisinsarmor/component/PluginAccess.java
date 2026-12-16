@@ -1,6 +1,5 @@
 package me.xjqsh.lesraisinsarmor.component;
 
-import me.xjqsh.lesraisinsarmor.component.InstalledPlugins;
 import me.xjqsh.lesraisinsarmor.init.ModDataComponents;
 import net.minecraft.world.item.ItemStack;
 

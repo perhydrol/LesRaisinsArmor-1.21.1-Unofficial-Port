@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -128,7 +127,6 @@ public final class OreColorService {
             failRebuild(taskGeneration);
             return;
         }
-        int reused = 0;
         for (Block block : blocks) {
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
             long start = RenderProfiler.begin(ProfileSession.Probe.ORE_COLOR_EXTRACT);
@@ -149,7 +147,6 @@ public final class OreColorService {
             if (matches(cached, prepared)) {
                 nextColors.put(id, cached.argb());
                 nextEntries.put(id, cached);
-                reused++;
                 RenderProfiler.recordOreColor(true, false, 0);
             } else {
                 misses.add(prepared);

@@ -125,6 +125,7 @@ public final class OreColorCache {
             try {
                 Files.deleteIfExists(temp);
             } catch (IOException ignored) {
+                // Best-effort cleanup; the write failure below is already logged.
             }
             if (LOGGED_WRITE_FAILURE.compareAndSet(false, true)) {
                 LesRaisinsArmor.LOGGER.warn("Could not write ore colour cache {}", FILE, exception);

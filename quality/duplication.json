@@ -1,0 +1,6 @@
+{
+  "minTokens": 80,
+  "directories": [
+    "src/main/java"
+  ]
+}

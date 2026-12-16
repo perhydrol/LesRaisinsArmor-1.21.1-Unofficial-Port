@@ -1,0 +1,14 @@
+{
+  "defaultMaxWords": 2000,
+  "budgets": {
+    "README-cn.md": 2600,
+    "README.md": 1800
+  },
+  "duplicate": {
+    "minChars": 80,
+    "crossFileExempt": [
+      "README.md",
+      "README-cn.md"
+    ]
+  }
+}

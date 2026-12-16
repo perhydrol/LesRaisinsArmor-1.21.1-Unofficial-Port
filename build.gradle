@@ -2,6 +2,8 @@ plugins {
     id 'java-library'
     id 'eclipse'
     id 'idea'
+    id 'checkstyle'
+    id 'pmd'
     id 'net.neoforged.moddev' version '2.0.150'
     // Generates a Java source (BuildInfo) from a template so crash reports and logs
     // can identify the exact build. See src/main/java-templates/me/xjqsh/lesraisinsarmor/BuildInfo.md.
@@ -112,6 +114,7 @@ neoForge {
 }
 
 repositories {
+    mavenCentral()
     maven {
         name = 'GeckoLib'
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
@@ -240,3 +243,5 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xlint:deprecation']
 }
+
+apply from: 'gradle/quality.gradle'

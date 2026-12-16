@@ -1,0 +1,28 @@
+{
+  "baseRef": "origin/neoforge-1.21.1",
+  "fallbackBaseRefs": [
+    "origin/HEAD"
+  ],
+  "maxChangedFiles": 25,
+  "maxChangedLines": 1200,
+  "allowlist": [
+    "src/**",
+    "gradle/**",
+    "gradle.properties",
+    "build.gradle",
+    "settings.gradle",
+    "quality/**",
+    ".githooks/**",
+    ".github/**",
+    "AGENTS.md",
+    "README*.md",
+    "build.md",
+    "wiki/**",
+    "doc/**",
+    ".editorconfig",
+    ".gitattributes",
+    ".gitignore",
+    "LICENSE",
+    "log4j.xml"
+  ]
+}

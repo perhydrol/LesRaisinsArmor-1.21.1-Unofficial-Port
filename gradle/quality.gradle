@@ -1,0 +1,643 @@
+import groovy.json.JsonSlurper
+import groovy.xml.XmlSlurper
+import java.nio.charset.StandardCharsets
+import java.util.regex.Pattern
+
+// Local quality gate shared by `gradlew qualityGate` and the pre-push hook.
+// Every failure prints machine-readable, actionable reasons so developers and
+// AI agents can fix the change without guessing. Config lives under quality/.
+// Design notes: gradle/quality.gradle.md
+
+def qualityRoot = rootProject.projectDir
+
+def qualityFile = { String relative ->
+    new File(qualityRoot, relative)
+}
+
+def loadJson = { String relative ->
+    def f = qualityFile(relative)
+    if (!f.isFile()) {
+        throw new GradleException("[quality] missing configuration file ${relative}; restore it from version control before running the quality gate.")
+    }
+    try {
+        return new JsonSlurper().parseText(f.getText('UTF-8'))
+    } catch (Exception e) {
+        throw new GradleException("[quality] cannot parse ${relative}: ${e.message}")
+    }
+}
+
+def gitRaw = { List<String> args ->
+    def command = (['git'] + args).collect { it.toString() } as String[]
+    def pb = new ProcessBuilder(command)
+    pb.directory(qualityRoot)
+    pb.redirectErrorStream(true)
+    def proc
+    try {
+        proc = pb.start()
+    } catch (Exception e) {
+        throw new GradleException("[quality] cannot run git (${command.join(' ')}): ${e.message}")
+    }
+    proc.outputStream.close()
+    def bytes = proc.inputStream.bytes
+    def code = proc.waitFor()
+    return [status: code, text: new String(bytes, StandardCharsets.UTF_8)]
+}
+
+def gitRequired = { List<String> args ->
+    def result = gitRaw(args)
+    if (result.status != 0) {
+        throw new GradleException("[quality] git ${args.join(' ')} failed (exit ${result.status}): ${result.text.trim()}")
+    }
+    return result.text
+}
+
+def relativePath = { String rawPath ->
+    if (rawPath == null || rawPath.trim().isEmpty()) return rawPath
+    def file = new File(rawPath)
+    def path = file.isAbsolute() ? file.toPath() : new File(qualityRoot, rawPath).toPath()
+    try {
+        return qualityRoot.toPath().relativize(path).toString().replace('\\', '/')
+    } catch (Exception ignored) {
+        return rawPath.replace('\\', '/')
+    }
+}
+
+// Resolve the commit range for change-scope and protected-test checks.
+// Precedence: -Pquality.baseRef=... > QUALITY_BASE_REF > quality/change-scope.json.
+// The hook sets QUALITY_BASE_REF to the remote's previous SHA so a push is
+// checked against exactly the commits being pushed.
+def resolveDiffBase = { Map scopeCfg, String label ->
+    def candidates = []
+    if (project.hasProperty('quality.baseRef')) candidates << project.property('quality.baseRef').toString()
+    if (System.getenv('QUALITY_BASE_REF')) candidates << System.getenv('QUALITY_BASE_REF')
+    if (scopeCfg.baseRef) candidates << scopeCfg.baseRef.toString()
+    ((scopeCfg.fallbackBaseRefs ?: []) as List).each { candidates << it.toString() }
+
+    def tried = []
+    for (String candidate : candidates) {
+        if (candidate == null || candidate.trim().isEmpty()) continue
+        def rev = gitRaw(['rev-parse', '--verify', '--quiet', "${candidate}^{commit}"])
+        if (rev.status != 0) {
+            tried << "${candidate} (not a commit)"
+            continue
+        }
+        def sha = rev.text.trim().split(/\r?\n/).last().trim()
+        def merge = gitRaw(['merge-base', sha, 'HEAD'])
+        if (merge.status != 0) {
+            tried << "${candidate} (no merge base with HEAD)"
+            continue
+        }
+        def mergeSha = merge.text.trim().split(/\r?\n/).last().trim()
+        return [ref: candidate, sha: sha, mergeBase: mergeSha]
+    }
+
+    throw new GradleException("[quality:${label}] cannot resolve a diff base commit. Tried: ${tried ? tried.join(', ') : '(no candidates)'}. " +
+            "Fix: pass -Pquality.baseRef=<ref>, set QUALITY_BASE_REF, or update baseRef/fallbackBaseRefs in quality/change-scope.json.")
+}
+
+def committedNameStatus = { String mergeBase ->
+    def output = gitRequired(['-c', 'core.quotepath=false', 'diff', '--no-ext-diff', '--no-textconv',
+                              '--no-renames', '--name-status', mergeBase, 'HEAD', '--'])
+    return output.readLines()
+            .findAll { it.trim() }
+            .collect { line ->
+                def parts = line.split('\t', 2)
+                [status: parts[0].trim(), path: parts.length > 1 ? parts[1].trim() : '']
+            }
+            .findAll { it.path }
+}
+
+def numstat = { String mergeBase ->
+    def output = gitRequired(['-c', 'core.quotepath=false', 'diff', '--no-ext-diff', '--no-textconv',
+                              '--no-renames', '--numstat', mergeBase, 'HEAD', '--'])
+    return output.readLines()
+            .findAll { it.trim() }
+            .collect { line ->
+                def parts = line.split('\t', 3)
+                def binary = parts[0].trim() == '-'
+                return [
+                        path   : parts.length > 2 ? parts[2] : '',
+                        added  : binary ? 0 : Integer.parseInt(parts[0].trim()),
+                        deleted: binary ? 0 : Integer.parseInt(parts[1].trim()),
+                        binary : binary,
+                ]
+            }
+            .findAll { it.path }
+}
+
+def globToRegex = { String glob ->
+    def sb = new StringBuilder('^')
+    int i = 0
+    while (i < glob.length()) {
+        char c = glob.charAt(i)
+        if (c == '*') {
+            if (i + 1 < glob.length() && glob.charAt(i + 1) == '*') {
+                sb.append('.*')
+                i += 2
+                if (i < glob.length() && glob.charAt(i) == '/') {
+                    sb.append('/?')
+                    i++
+                }
+            } else {
+                sb.append('[^/]*')
+                i++
+            }
+        } else if (c == '?') {
+            sb.append('[^/]')
+            i++
+        } else {
+            sb.append(Pattern.quote(String.valueOf(c)))
+            i++
+        }
+    }
+    sb.append('$')
+    return Pattern.compile(sb.toString())
+}
+
+def trackedMarkdown = {
+    def output = gitRequired(['-c', 'core.quotepath=false', 'ls-files', '-z', '*.md'])
+    return output.split('\u0000').findAll { it }.toList().sort()
+}
+
+// ---------------------------------------------------------------------------
+// Document checks: word budget + repeated paragraphs
+// ---------------------------------------------------------------------------
+
+tasks.register('verifyDocBudgets') {
+    group = 'verification'
+    description = 'Enforce per-document word ceilings from quality/doc-budgets.json.'
+    doLast {
+        def cfg = loadJson('quality/doc-budgets.json') as Map
+        int defaultMax = (cfg.defaultMaxWords ?: 2000) as int
+        Map budgets = (cfg.budgets ?: [:]) as Map
+        def files = trackedMarkdown()
+        def failures = []
+        int checked = 0
+
+        files.each { String path ->
+            def file = qualityFile(path)
+            if (!file.isFile()) return
+            checked++
+            def text = file.getText('UTF-8')
+            // CJK characters count one word each; contiguous ASCII identifiers count as one word.
+            def cjk = (text =~ /[\u3400-\u9fff\uf900-\ufaff]/).count
+            def rest = text.replaceAll(/[\u3400-\u9fff\uf900-\ufaff]/, ' ')
+            def tokens = (rest =~ /[A-Za-z0-9_]+/).count
+            int words = cjk + tokens
+            boolean overridden = budgets.containsKey(path)
+            def rawCeiling = overridden ? budgets[path] : defaultMax
+            if (!(rawCeiling instanceof Number) || ((Number) rawCeiling).intValue() <= 0) {
+                failures << "[quality:doc-budget] ${path}: invalid ceiling ${rawCeiling} in quality/doc-budgets.json (must be a positive integer).\n  fix: set a positive integer ceiling or remove the override."
+                return
+            }
+            int ceiling = ((Number) rawCeiling).intValue()
+            if (words > ceiling) {
+                failures << "[quality:doc-budget] ${path}: ${words} words exceeds ceiling ${ceiling} by ${words - ceiling} " +
+                        "(${overridden ? 'quality/doc-budgets.json budgets' : 'defaultMaxWords'}).\n" +
+                        "  fix: condense the document or move detail to its proper owner; keep one home per fact. " +
+                        "If growth is intentional, raise the ceiling in quality/doc-budgets.json so the change is visible in review."
+            }
+        }
+
+        if (failures) {
+            println ''
+            failures.each { println it }
+            throw new GradleException("[quality:doc-budget] FAILED: ${failures.size()} document(s) over budget. Fix the items above; see quality/README.md.")
+        }
+        println "[quality:doc-budget] OK: ${checked} tracked markdown file(s) within budget (default ${defaultMax} words)."
+    }
+}
+
+tasks.register('verifyDocDuplicates') {
+    group = 'verification'
+    description = 'Fail when a markdown paragraph is repeated within a document or across documents.'
+    doLast {
+        def cfg = loadJson('quality/doc-budgets.json') as Map
+        def dupCfg = (cfg.duplicate ?: [:]) as Map
+        int minChars = (dupCfg.minChars ?: 80) as int
+        def exempt = ((dupCfg.crossFileExempt ?: []) as List).collect { it.toString() } as Set
+        def files = trackedMarkdown()
+        def occurrences = new LinkedHashMap<String, List<Map>>()
+
+        files.each { String path ->
+            def file = qualityFile(path)
+            if (!file.isFile()) return
+            def text = file.getText('UTF-8')
+            // Blank out fenced code blocks while preserving line numbers.
+            def masked = text.replaceAll(/(?s)```.*?```/) { String match -> match.replaceAll(/[^\n]/, ' ') }
+            def lines = masked.readLines()
+            def current = new StringBuilder()
+            int paragraphStart = 1
+            def flush = {
+                def normalized = current.toString().replaceAll(/\s+/, ' ').trim()
+                if (normalized.length() >= minChars) {
+                    occurrences.computeIfAbsent(normalized) { [] }.add([path: path, line: paragraphStart])
+                }
+                current.setLength(0)
+            }
+            lines.eachWithIndex { String line, int index ->
+                if (line.trim().isEmpty()) {
+                    if (current.length() > 0) {
+                        flush()
+                        paragraphStart = index + 2
+                    }
+                } else {
+                    if (current.length() == 0) paragraphStart = index + 1
+                    if (current.length() > 0) current.append('\n')
+                    current.append(line)
+                }
+            }
+            if (current.length() > 0) flush()
+        }
+
+        def failures = []
+        occurrences.each { String normalized, List<Map> locations ->
+            def preview = normalized.length() > 90 ? normalized.substring(0, 90) + '...' : normalized
+            def byFile = locations.groupBy { it.path }
+            byFile.each { String path, List<Map> fileLocations ->
+                if (fileLocations.size() > 1) {
+                    def where = fileLocations.collect { "${it.path}:${it.line}" }.join(', ')
+                    failures << "[quality:doc-duplicate] paragraph repeated within ${path} at ${where}\n" +
+                            "  preview: \"${preview}\"\n" +
+                            "  fix: keep a single copy and replace the other with a short summary or link."
+                }
+            }
+            def distinctFiles = locations.collect { it.path }.unique()
+            if (distinctFiles.size() > 1 && !distinctFiles.every { exempt.contains(it) }) {
+                def where = locations.collect { "${it.path}:${it.line}" }.join(', ')
+                failures << "[quality:doc-duplicate] paragraph repeated across files at ${where}\n" +
+                        "  preview: \"${preview}\"\n" +
+                        "  fix: give the fact one owning document and link to it; if this is an intentional translation pair, add both paths to duplicate.crossFileExempt in quality/doc-budgets.json."
+            }
+        }
+
+        if (failures) {
+            println ''
+            failures.each { println it }
+            throw new GradleException("[quality:doc-duplicate] FAILED: ${failures.size()} repeated paragraph(s). Fix the items above; see quality/README.md.")
+        }
+        println "[quality:doc-duplicate] OK: ${files.size()} tracked markdown file(s) checked (minChars=${minChars})."
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Change scope: allowlist + diff budget
+// ---------------------------------------------------------------------------
+
+tasks.register('verifyChangeScope') {
+    group = 'verification'
+    description = 'Enforce the path allowlist and changed-files/changed-lines budgets for committed changes.'
+    doLast {
+        def cfg = loadJson('quality/change-scope.json') as Map
+        def base = resolveDiffBase(cfg, 'change-scope')
+        def entries = committedNameStatus(base.mergeBase)
+        def changedPaths = entries.collect { it.path }.unique().sort()
+        int maxFiles = (cfg.maxChangedFiles ?: 25) as int
+        int maxLines = (cfg.maxChangedLines ?: 1200) as int
+        def patterns = ((cfg.allowlist ?: []) as List).collect { globToRegex(it.toString()) }
+        def violations = []
+
+        println "[quality:change-scope] base ${base.ref} (${base.sha.take(8)}), merge-base ${base.mergeBase.take(8)}: ${changedPaths.size()} file(s)"
+
+        changedPaths.each { String path ->
+            if (!patterns.any { it.matcher(path).matches() }) {
+                violations << "[quality:change-scope] path outside allowlist: ${path}\n" +
+                        "  fix: move the change under an allowed path (quality/change-scope.json allowlist) or add the new area's pattern in a separate, justified change."
+            }
+        }
+
+        def stats = numstat(base.mergeBase)
+        int totalAdded = stats.sum { it.added } ?: 0
+        int totalDeleted = stats.sum { it.deleted } ?: 0
+        int totalLines = totalAdded + totalDeleted
+        if (changedPaths.size() > maxFiles) {
+            violations << "[quality:change-scope] ${changedPaths.size()} changed files exceeds budget ${maxFiles}.\n" +
+                    "  fix: split the work into smaller commits/branches, or raise maxChangedFiles in quality/change-scope.json with a reason."
+        }
+        if (totalLines > maxLines) {
+            violations << "[quality:change-scope] ${totalLines} changed lines (+${totalAdded}/-${totalDeleted}) exceeds budget ${maxLines}.\n" +
+                    "  fix: separate refactoring from behavior changes or split the change; if the size is legitimate, raise maxChangedLines in quality/change-scope.json with a reason in the commit message."
+        }
+
+        if (violations) {
+            println ''
+            violations.each { println it }
+            if (stats) {
+                println '  largest file contributions:'
+                stats.sort { -(it.added + it.deleted) }.take(10).each { s ->
+                    println "    +${s.added}/-${s.deleted}${s.binary ? ' (binary)' : ''} ${s.path}"
+                }
+            }
+            throw new GradleException("[quality:change-scope] FAILED: ${violations.size()} violation(s) against budgets files<=${maxFiles}, lines<=${maxLines}. Fix the items above; see quality/README.md.")
+        }
+        println "[quality:change-scope] OK: ${changedPaths.size()} files, +${totalAdded}/-${totalDeleted} lines within budgets (files<=${maxFiles}, lines<=${maxLines})."
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Protected regression tests
+// ---------------------------------------------------------------------------
+
+tasks.register('verifyProtectedTests') {
+    group = 'verification'
+    description = 'Fail when a protected regression test is deleted or loses @Test methods; warn on protected test edits.'
+    doLast {
+        def cfg = loadJson('quality/protected-tests.json') as Map
+        def protectedPatterns = ((cfg.protected ?: ['src/test/java/**/*.java']) as List).collect { globToRegex(it.toString()) }
+        def allowDeletePatterns = ((cfg.allowDelete ?: []) as List).collect { globToRegex(it.toString()) }
+        def roots = ((cfg.testRoots ?: ['src/test/java/']) as List).collect { it.toString() }
+        def scopeCfg = loadJson('quality/change-scope.json') as Map
+        def base = resolveDiffBase(scopeCfg, 'protected-tests')
+        def entries = committedNameStatus(base.mergeBase)
+        def failures = []
+        def warnings = []
+
+        entries.each { Map entry ->
+            def path = entry.path
+            if (!roots.any { path.startsWith(it) }) return
+            boolean isProtected = protectedPatterns.any { it.matcher(path).matches() } &&
+                    !allowDeletePatterns.any { it.matcher(path).matches() }
+            if (entry.status == 'D') {
+                if (isProtected) {
+                    failures << "[quality:protected-tests] protected regression test deleted: ${path}\n" +
+                            "  fix: restore the test. If the behavior is intentionally removed, add the path to allowDelete in quality/protected-tests.json in a separate, human-reviewed change and explain why in the commit message."
+                } else {
+                    warnings << "test file deleted (not in protected list): ${path}"
+                }
+            } else if (entry.status == 'M') {
+                if (isProtected) {
+                    def diffOut = gitRequired(['diff', '--no-ext-diff', '--no-textconv', '--unified=0', base.mergeBase, 'HEAD', '--', path])
+                    int removedTestAnnotations = diffOut.readLines().count { line ->
+                        line.startsWith('-') && !line.startsWith('---') && (line ==~ /^-.*@(Test|ParameterizedTest|RepeatedTest|TestFactory)\b/)
+                    }
+                    if (removedTestAnnotations > 0) {
+                        failures << "[quality:protected-tests] protected regression test ${path} removes ${removedTestAnnotations} @Test annotation(s).\n" +
+                                "  fix: restore the deleted test methods; do not make failures disappear by deleting tests."
+                    } else {
+                        warnings << "protected regression test modified: ${path} (confirm the behavior change is justified)"
+                    }
+                } else {
+                    warnings << "test file modified (not in protected list): ${path}"
+                }
+            }
+        }
+
+        if (warnings) {
+            println ''
+            warnings.each { println "[quality:protected-tests] WARN ${it}" }
+        }
+        if (failures) {
+            println ''
+            failures.each { println it }
+            throw new GradleException("[quality:protected-tests] FAILED: ${failures.size()} protected test violation(s). Fix the items above; see quality/README.md.")
+        }
+        println "[quality:protected-tests] OK: no protected tests deleted or stripped of @Test methods."
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Syntax/style/type analysis: Checkstyle (lint), PMD (unused/complexity), CPD
+// ---------------------------------------------------------------------------
+
+checkstyle {
+    toolVersion = '10.26.1'
+}
+
+pmd {
+    toolVersion = '7.30.0'
+    consoleOutput = false
+    ignoreFailures = true
+}
+
+configurations {
+    cpdTool {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    pmd 'net.sourceforge.pmd:pmd-core:7.30.0'
+    pmd 'net.sourceforge.pmd:pmd-java:7.30.0'
+    pmd 'net.sourceforge.pmd:pmd-ant:7.30.0'
+    cpdTool 'net.sourceforge.pmd:pmd-cli:7.30.0'
+    cpdTool 'net.sourceforge.pmd:pmd-java:7.30.0'
+}
+
+def checkstyleConfigFile = qualityFile('quality/checkstyle.xml')
+def pmdRuleSetFile = qualityFile('quality/pmd-ruleset.xml')
+
+tasks.withType(Checkstyle).configureEach {
+    configFile = checkstyleConfigFile
+    ignoreFailures = true
+    reports {
+        xml.required = true
+        html.required = false
+    }
+}
+
+tasks.withType(Pmd).configureEach {
+    ruleSets = []
+    ruleSetFiles = project.files(pmdRuleSetFile)
+    ignoreFailures = true
+    reports {
+        xml.required = true
+        html.required = false
+    }
+}
+
+tasks.register('verifyLint') {
+    group = 'verification'
+    description = 'Fail on Checkstyle lint violations with file:line reasons.'
+    dependsOn tasks.named('checkstyleMain'), tasks.named('checkstyleTest')
+    doLast {
+        def violations = []
+        ['main', 'test'].each { sourceSet ->
+            def report = qualityFile("build/reports/checkstyle/${sourceSet}.xml")
+            if (!report.isFile()) return
+            def xml = new XmlSlurper(false, false).parse(report)
+            xml.file.each { fileNode ->
+                def path = relativePath(fileNode.@name.text())
+                fileNode.error.each { err ->
+                    def source = err.@source.text()
+                    def rule = source.contains('.') ? source.tokenize('.').last() : source
+                    if (rule.endsWith('Check')) rule = rule.substring(0, rule.length() - 5)
+                    violations << [
+                            path : path,
+                            line : err.@line.text(),
+                            col  : err.@column.text(),
+                            msg  : err.@message.text(),
+                            rule : rule,
+                    ]
+                }
+            }
+        }
+        if (violations) {
+            println ''
+            violations.each { v ->
+                println "[quality:lint] ${v.path}:${v.line}:${v.col}: ${v.msg} [${v.rule}]"
+            }
+            throw new GradleException("[quality:lint] FAILED: ${violations.size()} Checkstyle violation(s). Fix the listed file:line locations (rules: quality/checkstyle.xml). " +
+                    "Do not suppress unless intentional; if a rule is wrong for this codebase, change quality/checkstyle.xml with justification.")
+        }
+        println '[quality:lint] OK: Checkstyle found no violations.'
+    }
+}
+
+def pmdBaselineKey = { Map entry ->
+    [entry.path ?: '', entry.rule ?: '', entry.className ?: entry['class'] ?: '', entry.method ?: '', entry.variable ?: ''].join('|')
+}
+
+tasks.register('verifyPmd') {
+    group = 'verification'
+    description = 'Fail on new PMD unused-code and complexity violations with file:line reasons.'
+    dependsOn tasks.named('pmdMain'), tasks.named('pmdTest')
+    doLast {
+        def baselineCfg = loadJson('quality/pmd-baseline.json') as Map
+        def baselineKeys = [:]
+        ((baselineCfg.violations ?: []) as List).each { Map entry -> baselineKeys[pmdBaselineKey(entry)] = entry }
+        def baselineUsed = [] as Set
+        def violations = []
+
+        ['main', 'test'].each { sourceSet ->
+            def report = qualityFile("build/reports/pmd/${sourceSet}.xml")
+            if (!report.isFile()) return
+            def xml = new XmlSlurper(false, false).parse(report)
+            xml.file.each { fileNode ->
+                def path = relativePath(fileNode.@name.text())
+                fileNode.violation.each { v ->
+                    def violation = [
+                            path     : path,
+                            line     : v.@beginline.text(),
+                            rule     : v.@rule.text(),
+                            className: v.@class.text(),
+                            method   : v.@method.text(),
+                            variable : v.@variable.text(),
+                            msg      : v.text().trim().replaceAll(/\s+/, ' '),
+                    ]
+                    def key = pmdBaselineKey(violation)
+                    if (baselineKeys.containsKey(key)) {
+                        baselineUsed.add(key)
+                    } else {
+                        violations << violation
+                    }
+                }
+            }
+            xml.error.each { err ->
+                def path = relativePath(err.@filename.text())
+                violations << [
+                        path     : path,
+                        line     : err.@beginline.text(),
+                        rule     : 'PmdError',
+                        className: '',
+                        method   : '',
+                        variable : '',
+                        msg      : err.@msg.text(),
+                ]
+            }
+        }
+
+        def stale = baselineKeys.keySet().findAll { !baselineUsed.contains(it) }
+        if (stale) {
+            println ''
+            stale.sort().each { key ->
+                def entry = baselineKeys[key]
+                println "[quality:pmd] WARN baseline entry no longer reports a violation: ${entry.path} [${entry.rule}] " +
+                        "${entry['class'] ?: ''}${entry.method ? '.' + entry.method : ''}. " +
+                        "Remove it from quality/pmd-baseline.json so the baseline keeps ratcheting down."
+            }
+        }
+        if (violations) {
+            println ''
+            violations.each { v ->
+                println "[quality:pmd] ${v.path}:${v.line}: ${v.msg} [${v.rule}]"
+            }
+            throw new GradleException("[quality:pmd] FAILED: ${violations.size()} new PMD violation(s). " +
+                    "Unused code: delete it or use it. Complexity: split the method/class into smaller units. " +
+                    "Fix the listed file:line locations (rules: quality/pmd-ruleset.xml). " +
+                    "Do not add new entries to quality/pmd-baseline.json; it only shrinks as existing violations are paid down.")
+        }
+        println "[quality:pmd] OK: no new PMD violations (${baselineUsed.size()} known baseline violation(s) grandfathered in quality/pmd-baseline.json)."
+    }
+}
+
+def cpdConfig = loadJson('quality/duplication.json') as Map
+def cpdMinTokens = (cpdConfig.minTokens ?: 80) as int
+def cpdDirectories = ((cpdConfig.directories ?: ['src/main/java']) as List).collect { it.toString() }
+def cpdArguments = [
+        'cpd',
+        '--language', 'java',
+        '--minimum-tokens', String.valueOf(cpdMinTokens),
+        '--format', 'text',
+        '--fail-on-violation',
+]
+cpdDirectories.each { dir ->
+    cpdArguments << '--dir'
+    cpdArguments << dir
+}
+
+def cpdAnalyze = tasks.register('cpdAnalyze', JavaExec) {
+    classpath = configurations.cpdTool
+    mainClass = 'net.sourceforge.pmd.cli.PmdCli'
+    args = cpdArguments
+    ignoreExitValue = true
+}
+
+tasks.register('verifyDuplication') {
+    group = 'verification'
+    description = 'Fail on duplicated Java code blocks detected by PMD CPD.'
+    dependsOn cpdAnalyze
+    doLast {
+        def result = cpdAnalyze.get().executionResult.get()
+        if (result.exitValue != 0) {
+            throw new GradleException("[quality:duplication] FAILED: duplicated Java code blocks found (PMD CPD, minTokens=${cpdMinTokens}, dirs=${cpdDirectories.join(', ')}). " +
+                    "Extract the repeated block into one shared helper and call it from both places. " +
+                    "If the block is generated, exclude its directory in quality/duplication.json with justification.")
+        }
+        println "[quality:duplication] OK: no duplicated Java blocks at minTokens=${cpdMinTokens}."
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Test logging, aggregate gate, and Git hook distribution
+// ---------------------------------------------------------------------------
+
+tasks.named('test', Test).configure {
+    testLogging {
+        events = ['failed']
+        exceptionFormat = 'full'
+        showCauses = true
+        showStackTraces = true
+    }
+}
+
+tasks.register('qualityGate') {
+    group = 'verification'
+    description = 'Run all local pre-push checks: compile, tests, lint, PMD, duplication, docs, change budget, protected tests.'
+    dependsOn(
+            'compileJava',
+            'compileTestJava',
+            'test',
+            'verifyLint',
+            'verifyPmd',
+            'verifyDuplication',
+            'verifyDocBudgets',
+            'verifyDocDuplicates',
+            'verifyChangeScope',
+            'verifyProtectedTests',
+    )
+}
+
+tasks.register('installGitHooks') {
+    group = 'development'
+    description = 'Install the tracked Git hooks by pointing core.hooksPath at .githooks.'
+    doLast {
+        def result = gitRaw(['config', 'core.hooksPath', '.githooks'])
+        if (result.status != 0) {
+            throw new GradleException("[quality:hooks] failed to set core.hooksPath: ${result.text.trim()}")
+        }
+        def configured = gitRequired(['config', '--get', 'core.hooksPath']).trim()
+        println "[quality:hooks] installed: core.hooksPath=${configured}"
+        println '[quality:hooks] pre-push runs gradlew qualityGate; use git push --no-verify only when a human accepts skipping the gate.'
+    }
+}

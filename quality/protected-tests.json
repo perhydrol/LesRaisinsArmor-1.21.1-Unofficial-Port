@@ -1,0 +1,9 @@
+{
+  "testRoots": [
+    "src/test/java/"
+  ],
+  "protected": [
+    "src/test/java/**/*.java"
+  ],
+  "allowDelete": []
+}
