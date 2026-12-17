@@ -41,7 +41,7 @@ public class ScanServiceTests {
             int damageBefore = damage(player, costSlot);
             ScanService.request(player, output);
             helper.assertTrue(output.events.size() == 1, "rate-limited duplicate must be silent");
-            runTicks(helper, output);
+            runUntilTerminal(helper, player, output);
             helper.assertTrue(output.succeeded, "scan should finish");
             helper.assertTrue(output.prepared != null, "a successful result must be prepared");
             helper.assertTrue(output.successCount == 1, "success result must be sent once");
@@ -49,7 +49,7 @@ public class ScanServiceTests {
             helper.assertTrue(damage(player, costSlot) > damageBefore,
                     "successful commit should charge durability");
             int damageAfter = damage(player, costSlot);
-            runTicks(helper, output);
+            advanceTicks(helper, player, output, 12);
             helper.assertTrue(output.successCount == 1, "finished job must not send again");
             helper.assertTrue(damage(player, costSlot) == damageAfter,
                     "finished job must not charge again");
@@ -73,7 +73,7 @@ public class ScanServiceTests {
             helper.assertTrue(output.rejectedReason == ScanFailure.INCOMPATIBLE,
                     "missing result channel should reject");
             helper.assertTrue(output.acceptedSession == -1, "rejected request must not be accepted");
-            runTicks(helper, output);
+            runUntilTerminal(helper, player, output);
             helper.assertTrue(!output.succeeded, "rejected request must not produce a result");
             helper.assertTrue(damage(player, costSlot) == damageBefore,
                     "rejected request must not charge");
@@ -95,19 +95,19 @@ public class ScanServiceTests {
             EquipmentSlot costSlot = costSlot(player);
             int damageBefore = damage(player, costSlot);
             missingChannel.resultSupported = false;
-            runTicks(helper, missingChannel);
+            runUntilTerminal(helper, player, missingChannel);
             helper.assertTrue(missingChannel.cancelledReason == ScanFailure.INCOMPATIBLE,
                     "settlement without result channel should fail");
             helper.assertTrue(!missingChannel.succeeded, "no result should be sent");
             helper.assertTrue(damage(player, costSlot) == damageBefore,
                     "failed settlement must not charge");
 
-            ScanService.cancelAll();
+            ScanService.cancel(player.getUUID());
             RecordingOutput unencodable = new RecordingOutput();
             unencodable.failPrepare = true;
             ScanService.request(player, unencodable);
             helper.assertTrue(unencodable.acceptedSession >= 1, "second request should be accepted");
-            runTicks(helper, unencodable);
+            runUntilTerminal(helper, player, unencodable);
             helper.assertTrue(unencodable.cancelledReason == ScanFailure.RESULT_UNAVAILABLE,
                     "unencodable result should fail before charging");
             helper.assertTrue(!unencodable.succeeded, "no result should be sent");
@@ -156,7 +156,7 @@ public class ScanServiceTests {
             output.onPrepare = () -> player.setItemSlot(otherSlot, ItemStack.EMPTY);
             ScanService.request(player, output);
             helper.assertTrue(output.acceptedSession >= 1, "request should be accepted");
-            runTicks(helper, output);
+            runUntilTerminal(helper, player, output);
             helper.assertTrue(output.cancelledReason == ScanFailure.STATE_FAILED,
                     "cooldown write failure should report state failure");
             helper.assertTrue(!output.succeeded, "prepared result must be dropped on commit failure");
@@ -180,7 +180,7 @@ public class ScanServiceTests {
             output.feedbackSupported = false;
             ScanService.request(player, output);
             helper.assertTrue(output.acceptedSession == -1, "legacy peer must not get started feedback");
-            runTicks(helper, output);
+            runUntilTerminal(helper, player, output);
             helper.assertTrue(output.succeeded, "legacy peer should still get the result");
             helper.assertTrue(output.cancelledSession == -1, "legacy peer must not get cancel feedback");
             helper.assertTrue(output.rejectedReason == null, "legacy peer must not get denial feedback");
@@ -190,10 +190,24 @@ public class ScanServiceTests {
         helper.succeed();
     }
 
-    private static void runTicks(ModGameTestHelper helper, RecordingOutput output) {
+    private static void runUntilTerminal(ModGameTestHelper helper, ServerPlayer player,
+            RecordingOutput output) {
         for (int i = 0; i < 20 && !output.succeeded && output.cancelledSession == -1; i++) {
-            ScanService.tick(helper.getLevel().getServer(), player -> output);
+            tick(helper, player, output);
         }
+    }
+
+    private static void advanceTicks(ModGameTestHelper helper, ServerPlayer player,
+            RecordingOutput output, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            tick(helper, player, output);
+        }
+    }
+
+    private static void tick(ModGameTestHelper helper, ServerPlayer player, RecordingOutput output) {
+        ScanService.tick(helper.getLevel().getServer(),
+                candidate -> candidate.getUUID().equals(player.getUUID())
+                        ? output : new RecordingOutput());
     }
 
     private static void equipIrs(ServerPlayer player) {
