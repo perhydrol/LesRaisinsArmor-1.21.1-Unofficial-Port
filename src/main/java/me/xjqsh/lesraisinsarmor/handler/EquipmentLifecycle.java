@@ -53,8 +53,8 @@ public final class EquipmentLifecycle {
             for (Entity entity : level.getAllEntities()) {
                 if (entity instanceof LivingEntity living) {
                     clear(living);
+                    BaseAttributeSync.repair(living);
                     if (WearerTags.isWearer(living)) {
-                        BaseAttributeSync.repair(living);
                         EquipmentService.refresh(living);
                     }
                 }
@@ -70,11 +70,14 @@ public final class EquipmentLifecycle {
     public static void refreshAfterRuleChange(MinecraftServer server, boolean repairBaseAttributes) {
         for (ServerLevel level : server.getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
-                if (entity instanceof LivingEntity living && WearerTags.isWearer(living)) {
+                if (!(entity instanceof LivingEntity living)) {
+                    continue;
+                }
+                if (repairBaseAttributes) {
+                    BaseAttributeSync.repair(living);
+                }
+                if (WearerTags.isWearer(living)) {
                     invalidateDerived(living);
-                    if (repairBaseAttributes) {
-                        BaseAttributeSync.repair(living);
-                    }
                     EquipmentService.refresh(living);
                 }
             }

@@ -4,6 +4,7 @@ import me.xjqsh.lesraisinsarmor.LesRaisinsArmor;
 import me.xjqsh.lesraisinsarmor.component.EffectStates;
 import me.xjqsh.lesraisinsarmor.component.InstalledPlugin;
 import me.xjqsh.lesraisinsarmor.component.InstalledPlugins;
+import me.xjqsh.lesraisinsarmor.config.CommonConfig;
 import me.xjqsh.lesraisinsarmor.data.ModDataMaps;
 import me.xjqsh.lesraisinsarmor.data.PluginDefinition;
 import me.xjqsh.lesraisinsarmor.effect.EffectTypes;
@@ -18,10 +19,12 @@ import me.xjqsh.lesraisinsarmor.init.ModItems;
 import me.xjqsh.lesraisinsarmor.plugin.PluginService;
 import me.xjqsh.lesraisinsarmor.runtime.VisibilityTracker;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -131,6 +134,45 @@ public class EquipmentCommitTests {
                     "the equipment event should re-anchor stillness once");
         } finally {
             restorePlugin(plugins, pluginKey, previousPlugin);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "platform", timeoutTicks = ModGameTestHelper.TEN_SECONDS)
+    public static void ruleSwitchRepairsNonWearerBaseAttributes(ModGameTestHelper helper) {
+        boolean original = CommonConfig.enableArmorAttribute.get();
+        Zombie zombie = null;
+        try {
+            CommonConfig.enableArmorAttribute.set(true);
+            zombie = new Zombie(helper.getLevel());
+            BlockPos pos = helper.absolutePos(BlockPos.ZERO);
+            zombie.setPos(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
+            helper.getLevel().addFreshEntity(zombie);
+            zombie.tick();
+            AttributeInstance armor = zombie.getAttribute(Attributes.ARMOR);
+            helper.assertTrue(armor != null, "zombie should have an armor attribute");
+            double baseline = armor.getValue();
+
+            zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(item(ARMOR_ITEM)));
+            zombie.tick();
+            double equipped = armor.getValue();
+            helper.assertTrue(equipped > baseline, "mod armor should raise base armor value");
+
+            CommonConfig.enableArmorAttribute.set(false);
+            EquipmentLifecycle.refreshAfterRuleChange(helper.getLevel().getServer(), true);
+            helper.assertTrue(armor.getValue() == baseline,
+                    "non-wearer armor attributes should be removed on config off");
+
+            CommonConfig.enableArmorAttribute.set(true);
+            EquipmentLifecycle.refreshAfterRuleChange(helper.getLevel().getServer(), true);
+            helper.assertTrue(armor.getValue() == equipped,
+                    "non-wearer armor attributes should be restored on config on");
+        } finally {
+            CommonConfig.enableArmorAttribute.set(original);
+            if (zombie != null) {
+                zombie.discard();
+            }
+            EquipmentLifecycle.refreshAfterRuleChange(helper.getLevel().getServer(), true);
         }
         helper.succeed();
     }

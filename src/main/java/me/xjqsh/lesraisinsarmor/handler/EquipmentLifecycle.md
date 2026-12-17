@@ -7,8 +7,8 @@
 - `commitEquipmentChange`：本 Mod 主动提交装备后清 `AbilityCache` 再 `EquipmentService.refresh`；不动 `VisibilityTracker`，由后续换装通知重置一次静止计时。
 - `invalidateDerived`：换装/死亡通知与规则切换共用，清 `AbilityCache` 与 `VisibilityTracker`。
 - `clear`：清动态属性、能力缓存与静止状态，用于退出、`Clone`、离开世界。
-- `reloadAll`：数据包重载/`/reload` 路径，清问题日志与效果类型缓存，逐实体清理运行时状态，再对穿戴者执行基础属性修复并刷新。
-- `refreshAfterRuleChange`：COMMON 效果开关变化路径，只处理穿戴者；仅护甲属性开关变化时执行基础属性修复，不做数据包重载的日志/类型缓存清理。
+- `reloadAll`：数据包重载/`/reload` 路径，清问题日志与效果类型缓存，逐实体清理运行时状态，对每个 `LivingEntity` 执行基础属性修复，再刷新 wearer 标签内的动态效果。
+- `refreshAfterRuleChange`：COMMON 效果开关变化路径；仅护甲属性开关变化时对每个 `LivingEntity`（包括僵尸等非 wearer，只要穿着本模组护甲）执行基础属性修复，能力缓存失效和动态效果刷新仍只作用于 wearer 标签内实体，不做数据包重载的日志/类型缓存清理。
 - `clearAll`：服务器停止时委托 `EquipmentService.clearAll` 清问题日志。
 
 ## 依赖方向
