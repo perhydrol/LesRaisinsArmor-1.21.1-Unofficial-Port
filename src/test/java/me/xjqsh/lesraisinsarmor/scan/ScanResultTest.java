@@ -34,6 +34,16 @@ class ScanResultTest {
     }
 
     @Test
+    void centerIsCopiedIndependentlyOfTheCaller() {
+        BlockPos.MutableBlockPos center = new BlockPos.MutableBlockPos(10, 64, -5);
+        ScanResult result = new ScanResult(1, OVERWORLD, center, 100,
+                List.of(new BlockPos(11, 64, -5)));
+        center.move(100, 0, 0);
+
+        assertEquals(new BlockPos(10, 64, -5), result.center());
+    }
+
+    @Test
     void invalidValuesAndOversizedResultsAreRejected() {
         assertThrows(IllegalArgumentException.class, () -> new ScanResult(-1, OVERWORLD,
                 BlockPos.ZERO, 100, List.of()));

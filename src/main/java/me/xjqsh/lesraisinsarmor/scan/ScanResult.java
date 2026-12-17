@@ -27,6 +27,8 @@ public record ScanResult(int session, ResourceLocation dimension, BlockPos cente
         if (durationTicks < 1 || durationTicks > MAX_DURATION_TICKS) {
             throw new IllegalArgumentException("Invalid scan duration");
         }
+        BlockPos sortCenter = center.immutable();
+        center = sortCenter;
         if (positions == null || positions.size() > MAX_POSITIONS) {
             throw new IllegalArgumentException("Scan result count exceeds " + MAX_POSITIONS);
         }
@@ -37,7 +39,7 @@ public record ScanResult(int session, ResourceLocation dimension, BlockPos cente
             }
             copy.add(position.immutable());
         }
-        copy.sort(Comparator.comparingDouble((BlockPos pos) -> pos.distSqr(center))
+        copy.sort(Comparator.comparingDouble((BlockPos pos) -> pos.distSqr(sortCenter))
                 .thenComparingInt(BlockPos::getX)
                 .thenComparingInt(BlockPos::getY)
                 .thenComparingInt(BlockPos::getZ));
