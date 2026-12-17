@@ -9,6 +9,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EffectIdentityTest {
     @Test
@@ -32,8 +33,8 @@ class EffectIdentityTest {
             ResolvedEffect resolved = EffectTypes.resolve(spec).getOrThrow();
             assertEquals(EffectIdentity.legacy(spec), EffectIdentity.typed(spec, resolved),
                     "typed identity drifted for " + entry.getKey());
-            assertEquals(EffectIdentity.legacy(spec), EffectIdentity.of(spec),
-                    "page identity drifted for " + entry.getKey());
+            assertEquals(EffectIdentity.typed(spec, resolved), EffectIdentity.of(spec),
+                    "normal definitions must use the typed identity for " + entry.getKey());
         }
     }
 
@@ -128,6 +129,14 @@ class EffectIdentityTest {
         assertNotEquals(EffectIdentity.legacy(unqualified),
                 EffectIdentity.typed(unqualified, resolved));
         assertEquals(EffectIdentity.legacy(unqualified), EffectIdentity.of(unqualified));
+        assertTrue(EffectIdentity.needsLegacyCompatibility(unqualified));
+
+        EffectSpec extraLegacyParam = new EffectSpec(EffectTypes.VISIBILITY, "hidden",
+                Map.of("multiplier", "0.5", "effects", "minecraft:poison"));
+        assertNotEquals(EffectIdentity.legacy(extraLegacyParam),
+                EffectIdentity.typed(extraLegacyParam,
+                        EffectTypes.resolve(extraLegacyParam).getOrThrow()));
+        assertEquals(EffectIdentity.legacy(extraLegacyParam), EffectIdentity.of(extraLegacyParam));
     }
 
     private static EffectSpec scan(String radius) {

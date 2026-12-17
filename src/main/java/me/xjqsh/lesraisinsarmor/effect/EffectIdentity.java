@@ -13,25 +13,75 @@ import java.util.stream.Collectors;
 
 /**
  * Semantic identity of an effect, shared by viewer grouping. Balance values stay out of the
- * identity; targets and behaviour switches stay in. For valid definitions the identity is built
- * from the decoder's typed result so defaults and normalization come from one place. The typed
- * encoding is adopted only when it matches the historical raw-parameter encoding; any drift keeps
- * the historical encoding so existing viewer page IDs stay stable, and the conflict is pinned by
- * tests. Invalid definitions keep the historical encoding so their error reporting and grouping
- * paths do not change.
+ * identity; targets and behaviour switches stay in. Normal valid definitions use the decoder's
+ * typed result so defaults and normalization have one source. Invalid definitions keep the
+ * historical encoding for their existing error paths. Historical ID conflicts (unqualified
+ * resource IDs and unrelated parameters the old encoding still included) use an explicit
+ * compatibility branch so existing viewer page IDs stay stable; tests pin both paths.
  */
 public final class EffectIdentity {
     private EffectIdentity() {
     }
 
     public static String of(EffectSpec spec) {
-        String legacy = legacy(spec);
         DataResult<ResolvedEffect> resolved = EffectTypes.resolve(spec);
         if (resolved.error().isPresent()) {
-            return legacy;
+            return legacy(spec);
         }
-        String typed = typed(spec, resolved.result().orElseThrow());
-        return legacy.equals(typed) ? typed : legacy;
+        if (needsLegacyCompatibility(spec)) {
+            return legacy(spec);
+        }
+        return typed(spec, resolved.result().orElseThrow());
+    }
+
+    /**
+     * Explicit compatibility list for historical encodings that the typed form would change:
+     * unqualified resource IDs (default namespace) and legacy generic keys that the effect type
+     * does not semantically use. Normal qualified definitions never take this branch.
+     */
+    static boolean needsLegacyCompatibility(EffectSpec spec) {
+        Map<String, String> params = spec.params();
+        ResourceLocation type = spec.type();
+        boolean attribute = EffectTypes.ATTRIBUTE.equals(type);
+        if (!attribute && (params.containsKey("attribute") || params.containsKey("operation"))) {
+            return true;
+        }
+        boolean filter = EffectTypes.DAMAGE_REDUCTION.equals(type)
+                || EffectTypes.DAMAGE_VULNERABILITY.equals(type)
+                || EffectTypes.DAMAGE_IMMUNITY.equals(type);
+        if (!filter && (params.containsKey("damage_type")
+                || params.containsKey("damage_type_tag") || params.containsKey("category"))) {
+            return true;
+        }
+        boolean effectList = EffectTypes.EFFECT_IMMUNITY.equals(type)
+                || EffectTypes.EFFECT_DURATION.equals(type);
+        if (!effectList && params.containsKey("effects")) {
+            return true;
+        }
+        if (unqualified(params.get("attribute")) || unqualified(params.get("damage_type"))) {
+            return true;
+        }
+        String tag = params.get("damage_type_tag");
+        if (tag != null) {
+            String normalized = tag.startsWith("#") ? tag.substring(1) : tag;
+            if (unqualified(normalized)) {
+                return true;
+            }
+        }
+        String effects = params.get("effects");
+        if (effects != null) {
+            for (String part : effects.split(",")) {
+                String trimmed = part.trim();
+                if (!trimmed.isEmpty() && unqualified(trimmed)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean unqualified(@Nullable String value) {
+        return value != null && !value.isBlank() && !value.contains(":");
     }
 
     static String legacy(EffectSpec spec) {
