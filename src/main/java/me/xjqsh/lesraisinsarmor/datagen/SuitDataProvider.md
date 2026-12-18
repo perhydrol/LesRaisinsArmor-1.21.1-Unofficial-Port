@@ -1,6 +1,6 @@
 # SuitDataProvider
 
-生成内置 `lrarmor:suit` 注册表条目。
+生成内置 `lrarmor:suit` 注册表条目。狙击者暴露条件和 DEA 两档抗性由套装数据配置，详见[套装说明](../../../../../../../README-cn.md)。
 
 ## 输出
 

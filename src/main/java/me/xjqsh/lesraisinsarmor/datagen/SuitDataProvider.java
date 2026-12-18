@@ -115,7 +115,7 @@ public final class SuitDataProvider implements DataProvider {
                 Map.of(),
                 damageReduction("bullet_reduction", bulletReward("sniper"), bullet()),
                 visibility("hidden", "0.75", "40", "0.35"),
-                exposure("exposure", "100", "true", "true")));
+                exposure("exposure", "100", "false", "true")));
         result.put(MEDICAL, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
                 damageReduction("bullet_reduction", bulletReward("medical"), bullet()),
@@ -136,12 +136,12 @@ public final class SuitDataProvider implements DataProvider {
         result.put(DEA, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
                 damageReduction("bullet_reduction", bulletReward("dea"), bullet()),
-                effectImmunity("dea_immunity", "minecraft:poison", "minecraft:nausea")));
+                effectDuration("dea_duration", "0.60", "minecraft:weakness", "minecraft:slowness")));
         result.put(DEA_ARMED, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),
                 damageReduction("bullet_reduction", bulletReward("dea_armed"), bullet()),
                 effectImmunity("dea_armed_immunity", "minecraft:nausea"),
-                effectDuration("dea_duration", "0.60", "minecraft:poison", "minecraft:weakness",
+                effectDuration("dea_duration", "0.60", "minecraft:weakness",
                         "minecraft:slowness", "minecraft:blindness")));
         result.put(FBI, rule(allParts, ArmorItem.Type.CHESTPLATE, 0, "",
                 Map.of(),

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WearerAbilitiesVisibilityTest {
     private static final WearerAbilities SNIPER = new WearerAbilities(
             null, false, 0.75D, 0.95D, 40, 0.35D, 0.95D, 100,
-            true, true, null, 1.0D, 1.0D);
+            false, true, null, 1.0D, 1.0D);
 
     @Test
     void suitStealthOnlyAppliesWhileCrouching() {

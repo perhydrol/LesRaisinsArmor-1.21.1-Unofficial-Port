@@ -21,7 +21,7 @@
       "type": "lrarmor:exposure",
       "id": "exposure",
       "params": {
-        "on_attack": "true",
+        "on_attack": "false",
         "on_hurt": "true",
         "ticks": "100"
       }

@@ -61,14 +61,14 @@ The **Bullet resistance** column shows the default damage reduction against stan
 | Attacker | Move faster and gain armor toughness and knockback resistance. Sprinting drains hunger faster. | 20% |
 | Defender | Take less damage from most sources, but move slightly slower and take more fall damage. | 30% |
 | Scout | Move faster and step up higher blocks without jumping. Base protection is low. | 10% |
-| Sniper | Mobs have a harder time spotting you while sneaking. Stay still for 2 seconds to strengthen the effect. Attacking or taking damage breaks concealment for 5 seconds. | 12% |
+| Sniper | Mobs have a harder time spotting you while sneaking. Stay still for 2 seconds to strengthen the effect. Taking damage breaks concealment for 5 seconds. | 12% |
 | Medical | If a hit leaves you below 30% health, gain Regeneration IV for 5 seconds. Cooldown is 30 seconds. | 12% |
 | Chemical Protective | Gain immunity to Poison and Nausea, but burn longer if set on fire. | 5% |
 | Armored Chemical | Gain a full seal and take less magic damage, but more fire damage. | 18% |
 | ATF Service | Take less fire damage and burn for less time. | 8% |
 | ATF Special | Resist explosions and knockback, but take more fall damage. | 25% |
-| DEA Service | Gain immunity to Poison and Nausea. | 8% |
-| DEA Special | Gain immunity to Nausea. Poison, Weakness, Slowness, and Blindness wear off sooner. | 20% |
+| DEA Service | Weakness and Slowness last 40% less time. | 8% |
+| DEA Special | Gain immunity to Nausea. Weakness, Slowness, and Blindness last 40% less time. | 20% |
 | FBI Service | Gain general damage reduction. | 12% |
 | FBI Special | Take less damage from bullets and other projectiles, but more from magic. | 35% |
 | IRS Service | Gain Luck, mine faster, and unlock ore scanning. | 5% |

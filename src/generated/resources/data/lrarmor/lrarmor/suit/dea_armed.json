@@ -19,7 +19,7 @@
       "type": "lrarmor:effect_duration",
       "id": "dea_duration",
       "params": {
-        "effects": "minecraft:poison,minecraft:weakness,minecraft:slowness,minecraft:blindness",
+        "effects": "minecraft:weakness,minecraft:slowness,minecraft:blindness",
         "multiplier": "0.60"
       }
     }

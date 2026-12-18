@@ -9,10 +9,11 @@
       }
     },
     {
-      "type": "lrarmor:effect_immunity",
-      "id": "dea_immunity",
+      "type": "lrarmor:effect_duration",
+      "id": "dea_duration",
       "params": {
-        "effects": "minecraft:poison,minecraft:nausea"
+        "effects": "minecraft:weakness,minecraft:slowness",
+        "multiplier": "0.60"
       }
     }
   ]
