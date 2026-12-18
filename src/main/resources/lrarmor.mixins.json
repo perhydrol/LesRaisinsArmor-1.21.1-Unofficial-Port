@@ -10,6 +10,7 @@
     "ServerPlayerExhaustionMixin"
   ],
   "client": [
+    "client.CreativeSearchMixin",
     "client.GearStepMixin",
     "client.ClientConfigurationResourcesMixin",
     "client.LivingEntityRendererMixin",
