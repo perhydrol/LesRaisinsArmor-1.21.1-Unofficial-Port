@@ -16,6 +16,7 @@ public class Items {
     @SubscribeEvent
     public static void dataGen(GatherDataEvent event) {
         event.getGenerator().addProvider(true, new ItemModels(event.getGenerator(), event.getExistingFileHelper()));
+        event.getGenerator().addProvider(event.includeServer(), new ArmorItemTagsProvider(event));
         event.getGenerator().addProvider(true, new ArmorDataProvider(event.getGenerator().getPackOutput()));
         event.getGenerator().addProvider(true, new SuitDataProvider(event.getGenerator().getPackOutput()));
         event.getGenerator().addProvider(true,

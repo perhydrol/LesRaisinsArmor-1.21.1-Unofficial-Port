@@ -1,0 +1,20 @@
+{
+  "values": [
+    "lrarmor:armored_chemical_chestplate",
+    "lrarmor:attacker_chestplate",
+    "lrarmor:chemical_protective_chestplate",
+    "lrarmor:defender_chestplate",
+    "lrarmor:medical_chestplate",
+    "lrarmor:scout_chestplate",
+    "lrarmor:sniper_chestplate",
+    "lrarmor:dea_armed_chestplate",
+    "lrarmor:dea_chestplate",
+    "lrarmor:atf_chestplate",
+    "lrarmor:atf_vest_chestplate",
+    "lrarmor:irs_chestplate",
+    "lrarmor:fbi_chestplate",
+    "lrarmor:fbi_armed_chestplate",
+    "lrarmor:joker_chestplate",
+    "lrarmor:joker_armed_chestplate"
+  ]
+}

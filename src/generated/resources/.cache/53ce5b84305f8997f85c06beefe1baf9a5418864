@@ -1,0 +1,7 @@
+// 1.21.1	2026-12-18T16:10:58.8705598	Tags for minecraft:item mod id lrarmor
+10ec5b48286f8d5c1d05d0b7e2c316a65c900071 data/minecraft/tags/item/enchantable/chest_armor.json
+d6ac58b3624a5a0edcbadb09b0122ad65e19b1a6 data/minecraft/tags/item/enchantable/durability.json
+d6ac58b3624a5a0edcbadb09b0122ad65e19b1a6 data/minecraft/tags/item/enchantable/equippable.json
+d5ae55d0deb4d424b83bd454b38377057d224ffc data/minecraft/tags/item/enchantable/foot_armor.json
+2b548bbfd465a8f614dfbf0db88a3d595aa7a263 data/minecraft/tags/item/enchantable/head_armor.json
+cc453ff0d994dd123f259b209666f843ba76d744 data/minecraft/tags/item/enchantable/leg_armor.json

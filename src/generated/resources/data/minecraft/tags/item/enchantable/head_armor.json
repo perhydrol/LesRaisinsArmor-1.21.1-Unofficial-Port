@@ -1,0 +1,20 @@
+{
+  "values": [
+    "lrarmor:armored_chemical_helmet",
+    "lrarmor:attacker_helmet",
+    "lrarmor:chemical_protective_helmet",
+    "lrarmor:defender_helmet",
+    "lrarmor:medical_helmet",
+    "lrarmor:scout_helmet",
+    "lrarmor:sniper_helmet",
+    "lrarmor:dea_armed_helmet",
+    "lrarmor:dea_helmet",
+    "lrarmor:atf_helmet",
+    "lrarmor:atf_vest_helmet",
+    "lrarmor:irs_helmet",
+    "lrarmor:fbi_helmet",
+    "lrarmor:fbi_armed_helmet",
+    "lrarmor:joker_helmet",
+    "lrarmor:joker_armed_helmet"
+  ]
+}
