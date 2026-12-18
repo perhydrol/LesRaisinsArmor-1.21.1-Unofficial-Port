@@ -108,7 +108,7 @@
     "tooltip.lrarmor.step_silence_sneak": "潜行脚步静默",
     "tooltip.lrarmor.visibility": "可见度 ×%s",
     "tooltip.lrarmor.visibility_still": "可见度 ×%s（静止 %s tick 后 ×%s）",
-    "tooltip.lrarmor.exposure": "%s时暴露 %s tick",
+    "tooltip.lrarmor.exposure": "%2$s时暴露 %1$s tick",
     "tooltip.lrarmor.exposure_both": "攻击或受伤",
     "tooltip.lrarmor.exposure_attack": "攻击",
     "tooltip.lrarmor.exposure_hurt": "受伤",
